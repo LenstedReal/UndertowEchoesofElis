@@ -2,6 +2,8 @@
 # 書式：キー = 値   ·   \n は改行   ·   # で始まる行はコメント。原文：en.txt
 
 boot.presents = LenstedReal 提供
+boot.opening.1 = 海は、与えられたものを離さない。
+boot.opening.2 = 夜によっては、それを歌にして返す。
 boot.warning.title = プレイする前に
 boot.warning.body = 『Undertow』は、悲しみと罪悪感を描く、静かに迫る心理ホラーゲームです。子どもの失踪、溺死、親の死といった題材を扱います。\n\n突然の大きな音、明滅する光、カメラの揺れ、画面の歪みが含まれます。これらはいつでも設定で弱めることができます。\n\nヘッドホンをつけて、暗い部屋で。耳を澄ませてください。
 boot.press_any = いずれかのキーを押してください
@@ -79,6 +81,7 @@ ui.tab.display = 画面
 ui.tab.audio = サウンド
 ui.tab.controls = 操作
 ui.reset_tab = このページを初期化
+ui.reset_tab_body = このページのすべての設定を初期値に戻しますか？
 ui.on = オン
 ui.off = オフ
 ui.unlimited = 無制限

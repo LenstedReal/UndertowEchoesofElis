@@ -1,5 +1,22 @@
 # Değişiklikler
 
+## 0.5.0 — 1 Aralık 2026
+
+Açılış sahnesi ve oyunun kendi fare imleci. 0.4.0'daki her şey bu sürümde de var. **Bu sürüm de 1.0.0 değildir** ve gerçek Unity'de henüz denenmedi (kalanlar: `KNOWN_ISSUES.md` → "1.0.0 için kalanlar").
+
+- **Açılış sahnesi:** stüdyo kartından sonra, ana menüden önce. Siyah üzerinde iki satır belirir ve söner; ardından geminin çanı bir kez vururken başlık gelir ("UNDERTOW", altında "Echoes of Vanessa") ve başlığın altındaki ince çizgi ortadan dışa doğru kendini çizer. Tema müziği başlıkla birlikte girer. Herhangi bir tuş ya da fare tıklaması doğrudan menüye geçer; ekranın altında bunu söyleyen soluk bir satır durur. İki satır 10 dilde yazıldı.
+- **Fare imleci:** koyu kenarlı, kehribar çizgili fildişi bir ok; koyu menülerde kolay bulunur. 32 x 32 pikseli kodun içinde saklıdır, içe aktarma ayarı gerektirmez. Bir şey ters giderse sistemin kendi imleci kalır.
+- **Günlük**, onu açan tuşla da kapanır (önceden yalnızca Esc ile kapanıyordu).
+- **Ayarlar:** sayfayı sıfırlama tuşu (R) artık önce onay sorar; tek tuşla bütün sayfa silinmez (10 dilde).
+- Sürüm 0.5.0. Yerelleştirme: 10 dilin her birinde 716 anahtar.
+
+### Bu sürümde ne çalıştırıldı
+- **Derleme kapısı yeniden kuruldu:** oyunun bütün kodu, Unity'nin gerçek C# kaynak koduna karşı derlendi (UnityCsReference 6000.3 dalı, HDRP ve Core 6000.3, Input System 1.11.2; uGUI için yalnızca 1.0.0 kaynağı bulunabildi). Oyun (player) yapılandırması: 60 dosya, **0 hata, 0 uyarı**; editör yapılandırması: 65 dosya, **0 hata, 0 uyarı** (eskimiş API uyarıları dahil). Kapının duyarlılığı, bilerek yazılmış 10 hatalı satırla denendi: 10'unu da yakaladı.
+- Mantık testleri: **53/53 geçti** (.NET 8 üzerinde kendi küçük test koşucumla; Unity Test Runner'da değil).
+- İmleç verisi .NET'te çözüldü: 4096 bayt (32 x 32 x 4), beklenen boyut.
+- Yerelleştirme betiği: 10 tabloda 716'şar anahtar; eksik, fazla, yinelenen ya da boş yok; kodun kullandığı anahtarların hepsi tabloda.
+- **Çalıştırılmayanlar:** Unity'nin kendisiyle build (shader derleme, içe aktarma, HDRP varlığı), başsız benzetim (yeniden kurulmaya başlandı, bitmedi) ve gerçek cihaz testi. Açılış sahnesi ve imleç hiçbir ekranda görülmedi; açılışın süreleri ve yazı boyutları hesapla seçildi.
+
 ## 0.4.0 — 1 Aralık 2026
 
 Eski bilgisayarlar için gerçek grafik ayarları, donmayan yükleme ve dünyadaki yazıların düzeltilmesi. İlk gerçek oynanış geri bildirimindeki şikâyetlere yanıt: oyunun yer yer donakalması, eski bilgisayarda takılma, tebeşir yazısının duvarda görünmemesi, dil ekranındaki "(taslak)" yazısı, yetersiz emeği geçenler.

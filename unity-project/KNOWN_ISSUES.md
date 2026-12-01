@@ -1,4 +1,4 @@
-# Bilinen durumlar ve sınırlar — v0.4.0 (1 Aralık 2026)
+# Bilinen durumlar ve sınırlar — v0.5.0 (1 Aralık 2026)
 
 Bu liste, yapılmamış ya da burada doğrulanamamış her şeyi açıkça yazar.
 
@@ -8,14 +8,14 @@ Bu liste, yapılmamış ya da burada doğrulanamamış her şeyi açıkça yazar
 - **0.3.1:** aynı makinede açıldı, görüntü doğru. Parlaklık ekranı yalnızca klavye/kolla geçildiği için telefondan ilerlenemedi → 0.3.2.
 - **0.3.2:** ana menüye kadar gelindi; menü görseli üst üste binmişti, açılış ekranlarının sırası karışık göründü → 0.3.3'te düzeltildi.
 - **Eski bir bilgisayarda oynanış (büyük olasılıkla 0.3.2, dokunmatik tuşlu sürüm):** oyun açıldı ve oynandı. Yer yer dondu, hafif takıldı, açılış ekranları gecikti; bir kez Windows mavi ekran verip yeniden başladı; tebeşir yazısı duvarda görünmüyordu → 0.4.0 donmalara, takılmaya ve yazılara yöneliktir. **Mavi ekranın sebebi bilinmiyor** (aşağıda).
-- **0.3.3 ve 0.4.0 henüz hiçbir gerçek makinede açılmadı.** Aşağıdaki "Doğrulanmadı" bölümü bu sürümler için geçerlidir.
+- **0.3.3, 0.4.0 ve 0.5.0 henüz hiçbir gerçek makinede açılmadı.** Aşağıdaki "Doğrulanmadı" bölümü bu sürümler için geçerlidir.
 
 ## 0.4.0'da nasıl test edildi
 
 Çalışma sırasında bulut ortamı sıfırlandı; commit edilmemiş değişiklikler ve test araçları kayboldu. Değişiklikler yeniden yazıldı, araçlar yeniden kurulmadı. Bu yüzden 0.4.0'ın güvencesi 0.3.3'ünkinden **zayıftır**:
 
 - Sıfırlamadan önce: grafik ayarları, aşamalı yükleme ve dünyadaki yazı sistemi derleme kapısından geçti (0 hata); grafik ayarları ve yükleme başsız benzetimde koştu (201 kontrolün 200'ü; kalan biri eski kalite numaralandırmasını bekleyen test beklentisiydi).
-- Sıfırlamadan sonra: yeniden yazılan kod yalnızca Unity'siz **fark denetiminden** geçti (0.3.3'e göre yeni sözdizimi/tip hatası yok). Derleme kapısı, 53 mantık testi ve başsız benzetim 0.4.0 koduyla **koşulmadı**.
+- Sıfırlamadan sonra: yeniden yazılan kod yalnızca Unity'siz **fark denetiminden** geçti (0.3.3'e göre yeni sözdizimi/tip hatası yok). 0.5.0'da derleme kapısı Unity'nin gerçek kaynak koduna karşı yeniden kuruldu: 0.4.0 ve 0.5.0'ın bütün kodu oyun ve editör yapılandırmasında **0 hata, 0 uyarı** ile derlendi; 53 mantık testi geçti. Başsız benzetim **yeniden kurulmadı**: dört bölüm, üç son ve kayıt bu kodla baştan sona koşulmadı.
 - Dünyadaki yazı sistemi (duvara oturtma, dile göre görsel, saydam mürekkep malzemeleri) hiç çalıştırılmadı ve hiç görülmedi. İlk gerçek build'de bakılacak ilk yer burasıdır: yazı duvarın içinde kalabilir, ters ya da soluk görünebilir.
 - Otomatik çizim ölçeği ve yeni kalite kademeleri gerçek donanımda ölçülmedi; eşik değerleri hesapla seçildi.
 
@@ -25,13 +25,13 @@ Bir oyun tek başına Windows'u mavi ekrana düşüremez; mavi ekranı sürücü
 
 ## 1.0.0 için kalanlar
 
-1. Gerçek bir açılış: logodan sonra oyuna özgü giriş sahnesi ve Yeni Oyun girişi; açılış ekranlarının geçişleri.
+1. Yeni Oyun'dan önce bölüme özgü giriş sahnesi. (Menüden önceki açılış sahnesi 0.5.0'da eklendi; gerçek ekranda henüz görülmedi.)
 2. Parlaklık (gama) ekranının yenilenmesi.
 3. Görseller: gemi duvarları hâlâ düz levha, yelkenler kare yama; kaplama ve geometri ayrıntısı; fener ışığının rengi fazla kırmızı-turuncu.
 4. İnsan figürü (şimdilik yalnızca siluet).
-5. Özel fare imleci.
-6. Kontrol hatırlatma kartı, günlüğü kapatma tuşları, ayarları sıfırlarken onay.
-7. Derleme kapısı ve başsız benzetimin yeniden kurulması; dört bölüm, üç son ve kayıt sisteminin 0.4.0 koduyla baştan sona koşulması.
+5. Fare imleci 0.5.0'da eklendi; gerçek ekranda henüz görülmedi. Etkileşim sırasında değişen imleç (el, büyüteç) yok.
+6. Küçük kullanım düzeltmeleri 0.5.0'da yapıldı (günlük kendi tuşuyla kapanır, sayfa sıfırlama onay sorar); gerçek ekranda henüz denenmedi.
+7. Başsız benzetimin yeniden kurulması (derleme kapısı 0.5.0'da kuruldu); dört bölüm, üç son ve kayıt sisteminin baştan sona koşulması.
 8. Gerçek donanımda ölçüm (2026 üst seviye bir bilgisayar ve 10 yıllık bir bilgisayar) ve mavi ekranın teşhisi.
 
 ## 0.3.3'te nasıl test edildi

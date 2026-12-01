@@ -4,6 +4,8 @@
 
 # ---------------------------------------------------------------- açılış
 boot.presents = LenstedReal sunar
+boot.opening.1 = Deniz, aldığını saklar.
+boot.opening.2 = Bazı geceler, sesini geri getirir.
 boot.warning.title = Oynamadan önce
 boot.warning.body = Undertow; yas ve suçluluk üzerine, yavaş ilerleyen psikolojik bir korku oyunudur. Kayıp bir çocuk, boğulma ve bir ebeveynin ölümü gibi konular içerir.\n\nAni yüksek sesler, titreşen ışıklar, kamera sarsıntısı ve görüntü bozulmaları vardır. Bunların hepsini ayarlardan istediğin zaman azaltabilirsin.\n\nKulaklıkla, karanlıkta oyna. Dikkatle dinle.
 boot.press_any = Devam etmek için bir tuşa bas
@@ -84,6 +86,7 @@ ui.tab.display = Görüntü
 ui.tab.audio = Ses
 ui.tab.controls = Kontroller
 ui.reset_tab = Bu sayfayı sıfırla
+ui.reset_tab_body = Bu sayfadaki bütün ayarlar varsayılana dönsün mü?
 ui.on = Açık
 ui.off = Kapalı
 ui.unlimited = Sınırsız

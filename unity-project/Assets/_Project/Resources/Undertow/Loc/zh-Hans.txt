@@ -2,6 +2,8 @@
 # 格式：键 = 值   ·   \n 表示换行   ·   以 # 开头的行为注释。源文本：en.txt
 
 boot.presents = LenstedReal 出品
+boot.opening.1 = 大海会留住交给它的一切。
+boot.opening.2 = 有些夜晚，它会把那声音唱回来。
 boot.warning.title = 开始之前
 boot.warning.body = 《Undertow》是一款节奏缓慢的心理恐怖游戏，讲述悲伤与愧疚。游戏涉及儿童失踪、溺水以及亲人离世等内容。\n\n游戏中包含突然的巨响、闪烁的灯光、镜头晃动和画面扭曲。这些效果都可以随时在设置中调低。\n\n请戴上耳机，在黑暗中游玩。仔细聆听。
 boot.press_any = 按任意键继续
@@ -79,6 +81,7 @@ ui.tab.display = 显示
 ui.tab.audio = 音频
 ui.tab.controls = 操作
 ui.reset_tab = 重置本页
+ui.reset_tab_body = 将此页的所有选项恢复为默认值？
 ui.on = 开
 ui.off = 关
 ui.unlimited = 无限制

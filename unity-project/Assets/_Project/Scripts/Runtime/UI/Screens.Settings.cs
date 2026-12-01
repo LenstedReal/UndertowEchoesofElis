@@ -281,7 +281,8 @@ namespace Undertow
             var g = Gamepad.current;
             if ((k != null && k.qKey.wasPressedThisFrame) || (g != null && g.leftShoulder.wasPressedThisFrame)) SetTab(_tab - 1);
             else if ((k != null && k.eKey.wasPressedThisFrame) || (g != null && g.rightShoulder.wasPressedThisFrame)) SetTab(_tab + 1);
-            else if ((k != null && k.rKey.wasPressedThisFrame) || (g != null && g.buttonWest.wasPressedThisFrame)) ResetTab();
+            else if ((k != null && k.rKey.wasPressedThisFrame) || (g != null && g.buttonWest.wasPressedThisFrame))
+                Game.UI.Push(new ConfirmScreen(Game.Loc["ui.reset_tab"], Game.Loc["ui.reset_tab_body"], ResetTab, null));   // one key press must not wipe a page
             var es = EventSystem.current;
             var sel = es != null && es.currentSelectedGameObject != null ? es.currentSelectedGameObject.GetComponent<Selectable>() : null;
             _desc.text = sel != null && _help.TryGetValue(sel, out var key) ? Game.Loc[key] : "";

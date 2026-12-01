@@ -16,6 +16,7 @@ namespace Undertow
         {
             var s = Game.Settings;
             Game.UI.SetFade(1f);
+            PointerArt.Apply();
             // A black curtain behind the first-run screens: the menu backdrop (ship, fog, music box)
             // must not flash between language, warning and brightness, and only appears with the menu.
             var curtain = UIKit.Image(Game.UI.ScreenLayer, "BootCurtain", Color.black);
@@ -49,6 +50,7 @@ namespace Undertow
             }
             s.Save(Game.Saves.SettingsPath);
             yield return Splash();
+            yield return Opening();
             Done = true;
             if (curtain != null) UnityEngine.Object.Destroy(curtain.gameObject);
             Game.UI.Replace(new MainMenu());
@@ -81,6 +83,68 @@ namespace Undertow
                 group.alpha = Mathf.Clamp01(a);
                 if (e > 0.6f && AnyPressed()) break;
                 yield return null;
+            }
+            UnityEngine.Object.Destroy(layer.gameObject);
+        }
+
+        /// <summary>
+        /// The opening, each time the game starts: two lines on black, then the title while the ship's bell
+        /// strikes once and the theme comes in. Any key skips straight to the menu.
+        /// </summary>
+        static IEnumerator Opening()
+        {
+            var layer = UIKit.Stretch(UIKit.Rect(Game.UI.OverlayLayer, "Opening"));
+            var bg = UIKit.Image(layer, "Bg", Color.black);
+            UIKit.Stretch((RectTransform)bg.transform);
+            // the fade overlay sits above; draw the opening on top of it
+            layer.SetAsLastSibling();
+            // nobody should have to sit through it twice
+            var skip = UIKit.Label(layer, "Skip", Game.Loc["boot.press_any"], 20, FontRole.Ui, TextAnchor.MiddleCenter, UIKit.Faint);
+            UIKit.Anchor((RectTransform)skip.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 60), new Vector2(1200, 40));
+            bool skipped = false;
+            string[] lines = { Game.Loc["boot.opening.1"], Game.Loc["boot.opening.2"] };
+            for (int i = 0; i < lines.Length && !skipped; i++)
+            {
+                var card = UIKit.Stretch(UIKit.Rect(layer, "Line" + i));
+                var group = card.gameObject.AddComponent<CanvasGroup>();
+                group.alpha = 0f;
+                var t = UIKit.Label(card, "Text", lines[i], 40, FontRole.Document, TextAnchor.MiddleCenter, UIKit.Ink);
+                UIKit.Anchor((RectTransform)t.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1500, 140));
+                if (i == 1) Game.Audio.Play2D("sfx_hull_creak_2", Bus.Effects, 0.3f);
+                const float total = 4.4f;
+                for (float e = 0f; e < total; e += Time.unscaledDeltaTime)
+                {
+                    float a = e < 1.3f ? e / 1.3f : (e > total - 1.1f ? (total - e) / 1.1f : 1f);
+                    group.alpha = Mathf.Clamp01(a);
+                    if (e > 0.5f && AnyPressed()) { skipped = true; break; }
+                    yield return null;
+                }
+                UnityEngine.Object.Destroy(card.gameObject);
+            }
+            if (!skipped)
+            {
+                var card = UIKit.Stretch(UIKit.Rect(layer, "Title"));
+                var group = card.gameObject.AddComponent<CanvasGroup>();
+                group.alpha = 0f;
+                var name = UIKit.Label(card, "Name", "UNDERTOW", 120, FontRole.Title, TextAnchor.MiddleCenter, UIKit.Ink);
+                UIKit.Anchor((RectTransform)name.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 44), new Vector2(1600, 180));
+                var rule = UIKit.Image(card, "Rule", UIKit.Accent);
+                var ruleRt = (RectTransform)rule.transform;
+                UIKit.Anchor(ruleRt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -56), new Vector2(0, 2));
+                var sub = UIKit.Label(card, "Sub", Game.Loc["ui.subtitle"], 38, FontRole.Document, TextAnchor.MiddleCenter, UIKit.Accent);
+                UIKit.Anchor((RectTransform)sub.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -104), new Vector2(1400, 70));
+                Game.Audio.Play2D("sfx_ship_bell", Bus.Effects, 0.5f);
+                if (!Game.Audio.MusicPlaying) Game.Audio.PlayMusic("mus_menu", 3f, 0.8f);
+                const float hold = 5.2f;
+                for (float e = 0f; e < hold; e += Time.unscaledDeltaTime)
+                {
+                    float a = e < 1.6f ? e / 1.6f : (e > hold - 1.2f ? (hold - e) / 1.2f : 1f);
+                    group.alpha = Mathf.Clamp01(a);
+                    // the line under the title draws itself outwards from the middle
+                    ruleRt.sizeDelta = new Vector2(Mathf.SmoothStep(0f, 520f, Mathf.Clamp01((e - 0.6f) / 2.2f)), 2f);
+                    if (e > 0.5f && AnyPressed()) break;
+                    yield return null;
+                }
             }
             UnityEngine.Object.Destroy(layer.gameObject);
         }

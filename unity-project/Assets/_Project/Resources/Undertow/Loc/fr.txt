@@ -2,6 +2,8 @@
 # Format : clé = valeur   ·   \n est un saut de ligne   ·   les lignes commençant par # sont des commentaires. Source : en.txt
 
 boot.presents = LenstedReal présente
+boot.opening.1 = La mer garde ce qu'on lui donne.
+boot.opening.2 = Certaines nuits, elle le chante encore.
 boot.warning.title = Avant de jouer
 boot.warning.body = Undertow est un jeu d'horreur psychologique lent, qui parle de deuil et de culpabilité. Il aborde la disparition d'un enfant, la noyade et la mort d'un parent.\n\nIl contient des bruits soudains et forts, des lumières qui vacillent, des secousses de caméra et des distorsions de l'image. Tout cela peut être atténué à tout moment dans les options.\n\nJouez avec un casque, dans le noir. Écoutez bien.
 boot.press_any = Appuyez sur une touche pour continuer
@@ -79,6 +81,7 @@ ui.tab.display = Affichage
 ui.tab.audio = Audio
 ui.tab.controls = Commandes
 ui.reset_tab = Réinitialiser cette page
+ui.reset_tab_body = Rétablir les valeurs par défaut de toutes les options de cette page ?
 ui.on = Activé
 ui.off = Désactivé
 ui.unlimited = Illimité

@@ -288,6 +288,8 @@ namespace Undertow
             {
                 bool back = (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) ||
                             (Gamepad.current != null && (Gamepad.current.buttonEast.wasPressedThisFrame || Gamepad.current.startButton.wasPressedThisFrame && top is PauseMenu));
+                // the journal also closes with the key that opened it (it opened on an earlier frame: no screen was up then)
+                if (!back && top is JournalScreen && Game.Input.Journal.WasPressedThisFrame()) back = true;
                 if (back) top.OnBack();
                 else top.Tick();
                 if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject == null && Game.Input.UsingGamepad)
