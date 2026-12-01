@@ -20,18 +20,7 @@ namespace Undertow
         public static readonly Color Moon = new Color(0.62f, 0.72f, 0.9f);
         public static readonly Color Sea = new Color(0.4f, 0.9f, 0.92f);
 
-        public static int ShadowRes(bool important)
-        {
-            int q = Game.Settings != null ? Game.Settings.Quality : 2;
-            if (!important) return q >= 3 ? 512 : (q >= 2 ? 256 : 0);
-            switch (q)
-            {
-                case 0: return 256;
-                case 1: return 512;
-                case 2: return 1024;
-                default: return 2048;
-            }
-        }
+        public static int ShadowRes(bool important) => Gfx.ShadowRes(important);
 
         static Light Make(string name, Transform parent, Vector3 pos, Quaternion rot, LightType type, out HDAdditionalLightData hd)
         {
@@ -40,6 +29,14 @@ namespace Undertow
             go.transform.localPosition = pos;
             go.transform.localRotation = rot;
             hd = go.AddHDLight(type);
+            if (type != LightType.Directional)
+            {
+                // far lights cost a shadow map and a place in the light list for nothing: fade them out with distance
+                hd.fadeDistance = Gfx.LightFadeDistance;
+                hd.shadowFadeDistance = Gfx.ShadowFadeDistance;
+                hd.volumetricFadeDistance = Gfx.LightFadeDistance * 0.8f;
+                s_all.Add(hd);
+            }
             return go.GetComponent<Light>();
         }
 
@@ -62,12 +59,14 @@ namespace Undertow
         // ---- shadow casters follow the quality preset even when it is changed in the middle of a chapter
         struct Caster { public Light L; public HDAdditionalLightData Hd; public bool Important, Directional; }
         static readonly System.Collections.Generic.List<Caster> s_casters = new System.Collections.Generic.List<Caster>();
+        static readonly System.Collections.Generic.List<HDAdditionalLightData> s_all = new System.Collections.Generic.List<HDAdditionalLightData>();
         static int s_quality = -1;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
             s_casters.Clear();
+            s_all.Clear();
             s_quality = -1;
         }
 
@@ -80,15 +79,23 @@ namespace Undertow
         /// <summary>Call when settings change: lights that already exist take the shadow settings of the new quality preset.</summary>
         public static void Reapply()
         {
-            int q = Game.Settings != null ? Game.Settings.Quality : 2;
+            int q = Game.Settings != null ? Game.Settings.Quality * 10 + Game.Settings.Shadows : 32;
             if (q == s_quality) return;
             s_quality = q;
             for (int i = s_casters.Count - 1; i >= 0; i--)
             {
                 var c = s_casters[i];
                 if (c.L == null || c.Hd == null) { s_casters.RemoveAt(i); continue; }
-                if (c.Directional) c.Hd.EnableShadows(q >= 1);
+                if (c.Directional) c.Hd.EnableShadows(Gfx.DirectionalShadows);
                 else ApplyShadows(c.Hd, true, c.Important);
+            }
+            for (int i = s_all.Count - 1; i >= 0; i--)
+            {
+                var hd = s_all[i];
+                if (hd == null) { s_all.RemoveAt(i); continue; }
+                hd.fadeDistance = Gfx.LightFadeDistance;
+                hd.shadowFadeDistance = Gfx.ShadowFadeDistance;
+                hd.volumetricFadeDistance = Gfx.LightFadeDistance * 0.8f;
             }
         }
 
@@ -129,7 +136,7 @@ namespace Undertow
             l.intensity = lux;
             hd.volumetricDimmer = 1f;
             hd.affectsVolumetric = true;
-            hd.EnableShadows(shadows && (Game.Settings == null || Game.Settings.Quality >= 1));
+            hd.EnableShadows(shadows && Gfx.DirectionalShadows);
             if (shadows) Remember(l, hd, true, true);
             return l;
         }

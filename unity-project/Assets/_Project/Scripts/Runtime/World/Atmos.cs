@@ -40,6 +40,7 @@ namespace Undertow
         ChromaticAberration _ca, _sca;
         DepthOfField _dof;
         MotionBlur _blur;
+        Bloom _bloom;
         ScreenSpaceAmbientOcclusion _ssao;
         ContactShadows _contact;
         Vignette _sVignette;
@@ -105,6 +106,7 @@ namespace Undertow
             bloom.intensity.Override(p.Bloom);
             bloom.scatter.Override(0.68f);
             bloom.threshold.Override(0.6f);
+            _bloom = bloom;
 
             var color = _gp.Add<ColorAdjustments>(false);
             color.saturation.Override(p.Saturation);
@@ -191,12 +193,17 @@ namespace Undertow
             _sGrain.active = s.FilmGrain;
             _ca.active = s.ChromaticAberration;
             _sca.active = s.ChromaticAberration;
-            _blur.intensity.Override(s.MotionBlur ? 0.4f : 0f);
-            _ssao.active = s.Quality >= 1;
-            _contact.active = s.Quality >= 2;
-            int level = s.Quality >= 3 ? (int)ScalableSettingLevelParameter.Level.High : (s.Quality >= 1 ? (int)ScalableSettingLevelParameter.Level.Medium : (int)ScalableSettingLevelParameter.Level.Low);
-            _fog.quality.Override(level);
-            _ssao.quality.Override(level);
+            _blur.intensity.Override(s.MotionBlur ? 0.45f : 0f);
+            _blur.active = s.MotionBlur;
+            _bloom.active = s.Bloom;
+            _ssao.active = s.AmbientOcclusion;
+            _contact.active = s.Shadows >= 2 && s.Quality >= 3;
+            // fog: 0 = plain distance fog (no volumetric light, the cheapest), 1..3 = volumetric at low / medium / high
+            _fog.enableVolumetricFog.Override(s.Fog >= 1);
+            int fogLevel = s.Fog >= 3 ? (int)ScalableSettingLevelParameter.Level.High : (s.Fog == 2 ? (int)ScalableSettingLevelParameter.Level.Medium : (int)ScalableSettingLevelParameter.Level.Low);
+            _fog.quality.Override(fogLevel);
+            int aoLevel = s.Quality >= 4 ? (int)ScalableSettingLevelParameter.Level.High : (s.Quality >= 3 ? (int)ScalableSettingLevelParameter.Level.Medium : (int)ScalableSettingLevelParameter.Level.Low);
+            _ssao.quality.Override(aoLevel);
             LightKit.Reapply();
         }
 

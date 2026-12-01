@@ -281,6 +281,22 @@ namespace Undertow
             bc.size = size;
         }
 
+        /// <summary>Radius of the main mast of Act I at the height of the carving (foot -4.3 m, 29 m tall, 0.54 m tapering to 60 %).</summary>
+        const float MainMastRadiusAtCarving = 0.54f * (1f - 0.4f * (1.45f + 4.3f) / 29f);
+
+        /// <summary>
+        /// Moves a wall-mounted thing so its back (local z = 0) sits 'lift' in front of whatever solid surface is
+        /// behind it. Item positions are given to the centimetre, wall faces are not always where the number says.
+        /// </summary>
+        static void SnapToWall(Transform t, float lift)
+        {
+            Physics.SyncTransforms();
+            var fwd = t.forward;
+            var origin = t.position + fwd * 0.45f;
+            if (Physics.Raycast(origin, -fwd, out var hit, 0.95f, PlayerRig.LosMask, QueryTriggerInteraction.Ignore))
+                t.position = hit.point + fwd * lift;
+        }
+
         static GameObject Child(PropMesh pm, string name, Transform parent, Vector3 local, Quaternion rot)
         {
             var c = pm.Spawn(name, parent, local, rot);
@@ -343,13 +359,43 @@ namespace Undertow
                 case "chalk":
                 case "windowplaque":
                 {
+                    // the words themselves are on the wall, the mast or the plaque (Writing), in the player's language
                     go = Root(w, it, parent, point, out ia);
-                    string mat = it.Prop == "chalk" ? "chalk" : (it.Act == 2 ? "carving2" : (it.Prop == "windowplaque" ? "plaque" : "carving"));
-                    var pm = new PropMesh();
-                    pm[mat].QuadUV(new Vector3(-0.45f, -0.18f, 0.01f), new Vector3(0.45f, -0.18f, 0.01f), new Vector3(0.45f, 0.18f, 0.01f), new Vector3(-0.45f, 0.18f, 0.01f),
-                        new Vector2(0, 0), new Vector2(1, 0), new Vector2(1, 1), new Vector2(0, 1));
-                    pm.Spawn("text", go.transform, Vector3.zero, Quaternion.identity);
-                    Trigger(go, new Vector3(0, 0, 0.1f), new Vector3(1.0f, 0.5f, 0.3f));
+                    if (it.Prop == "chalk")
+                    {
+                        SnapToWall(go.transform, 0.006f);
+                        Writing.Flat(go.transform, it.Id, "ink_chalk", 1.5f, 0.6f, Vector3.zero, Quaternion.identity);
+                        Trigger(go, new Vector3(0, 0, 0.12f), new Vector3(1.6f, 0.8f, 0.3f));
+                    }
+                    else if (it.Prop == "windowplaque")
+                    {
+                        SnapToWall(go.transform, 0f);
+                        var plate = new PropMesh();
+                        plate["darkmetal"].Box(new Vector3(0, 0, 0.012f), new Vector3(1.04f, 0.44f, 0.024f), Quaternion.identity);
+                        plate["brass"].Box(new Vector3(0, 0, 0.006f), new Vector3(1.1f, 0.5f, 0.012f), Quaternion.identity);
+                        plate.Spawn("plate", go.transform, Vector3.zero, Quaternion.identity);
+                        Writing.Flat(go.transform, it.Id, "ink_engrave_light", 0.94f, 0.36f, new Vector3(0, 0, 0.028f), Quaternion.identity);
+                        Trigger(go, new Vector3(0, 0, 0.12f), new Vector3(1.2f, 0.6f, 0.3f));
+                    }
+                    else if (it.Id == "a1_carving")
+                    {
+                        // cut into the main mast itself: the letters follow its curve (the item stands 0.55 m from the axis)
+                        Writing.Curved(go.transform, it.Id, "ink_carve", MainMastRadiusAtCarving, 0.92f, 0.3f, new Vector3(0, 0, -0.55f), Quaternion.identity);
+                        Trigger(go, new Vector3(0, 0, 0.05f), new Vector3(1.0f, 0.5f, 0.3f));
+                    }
+                    else
+                    {
+                        // a plank nailed across the hull, the words cut into it
+                        SnapToWall(go.transform, 0f);
+                        var plank = new PropMesh();
+                        plank["wood"].Box(new Vector3(0, 0, 0.02f), new Vector3(1.3f, 0.5f, 0.04f), Quaternion.Euler(0, 0, -2f));
+                        foreach (float sx in new[] { -0.58f, 0.58f })
+                            foreach (float sy in new[] { -0.17f, 0.17f })
+                                plank["iron"].Cylinder(new Vector3(sx, sy, 0.04f), Quaternion.Euler(90, 0, 0), 0.008f, 0.014f, 0.014f, 6);
+                        plank.Spawn("plank", go.transform, Vector3.zero, Quaternion.identity);
+                        Writing.Flat(go.transform, it.Id, "ink_carve", 1.2f, 0.44f, new Vector3(0, 0, 0.045f), Quaternion.Euler(0, 0, -2f));
+                        Trigger(go, new Vector3(0, 0, 0.12f), new Vector3(1.4f, 0.6f, 0.3f));
+                    }
                     break;
                 }
                 case "bunknote":
@@ -541,13 +587,26 @@ namespace Undertow
                 case "board":
                 {
                     go = Root(w, it, parent, floorPos, out ia);
-                    if (it.Prop == "board") Props.Board().Spawn("board", go.transform, Vector3.zero, Quaternion.identity);
+                    if (it.Prop == "board")
+                    {
+                        Props.Board().Spawn("board", go.transform, Vector3.zero, Quaternion.identity);
+                        // the notice itself, printed and readable where it hangs
+                        Writing.Flat(go.transform, it.Id, "notice", 0.5f, 0.68f, new Vector3(0, 1.3f, 0.026f), Quaternion.Euler(0, 0, 1.5f), true);
+                    }
                     else
                     {
+                        // a ship's nameboard on a post: a painted plank, the name and the note under it in paint
                         var pm = new PropMesh();
+                        var tilt = Quaternion.Euler(0, 0, 3f);
+                        var mid = new Vector3(0, it.Height, 0.07f);
                         pm["wood_dark"].Box(new Vector3(0, it.Height * 0.5f, 0), new Vector3(0.1f, it.Height + 0.2f, 0.1f), Quaternion.identity);
-                        pm["nameboard"].Box(new Vector3(0, it.Height, 0.06f), new Vector3(1.0f, 0.36f, 0.04f), Quaternion.Euler(0, 0, 3f));
+                        pm["hull_dark"].Box(mid, new Vector3(1.24f, 0.46f, 0.04f), tilt);
+                        pm["wood_dark"].Box(mid + tilt * new Vector3(0, 0.245f, 0), new Vector3(1.28f, 0.03f, 0.055f), tilt);
+                        pm["wood_dark"].Box(mid + tilt * new Vector3(0, -0.245f, 0), new Vector3(1.28f, 0.03f, 0.055f), tilt);
                         pm.Spawn("board", go.transform, Vector3.zero, Quaternion.identity);
+                        // painted on both faces: a nameboard is read from whichever side you walk up to it
+                        Writing.Flat(go.transform, it.Id, "ink_paint", 1.16f, 0.4f, mid + new Vector3(0, 0, 0.024f), tilt);
+                        Writing.Flat(go.transform, it.Id, "ink_paint", 1.16f, 0.4f, mid - new Vector3(0, 0, 0.024f), Quaternion.Euler(0, 180f, 0) * Quaternion.Euler(0, 0, -3f));
                     }
                     Solid(go, new Vector3(0, 0.6f, 0), new Vector3(0.3f, 1.2f, 0.3f));
                     Trigger(go, new Vector3(0, it.Height, 0.1f), new Vector3(1.2f, 0.7f, 0.4f));
@@ -624,9 +683,21 @@ namespace Undertow
                 case "pedestal":
                     go = Root(w, it, parent, floorPos, out ia);
                     Props.Pedestal(1.0f).Spawn("pedestal", go.transform, Vector3.zero, Quaternion.identity);
-                    var plaque = new PropMesh();
-                    plaque["plaque"].QuadUV(new Vector3(-0.28f, 1.0f, -0.2f), new Vector3(0.28f, 1.0f, -0.2f), new Vector3(0.28f, 1.06f, 0.2f), new Vector3(-0.28f, 1.06f, 0.2f), Vector2.zero, Vector2.right, Vector2.one, Vector2.up);
-                    plaque.Spawn("plaque", go.transform, Vector3.up * 0.005f, Quaternion.identity);
+                    {
+                        // a bronze plate on the sloping top, read from the item's +Z side
+                        const float tiltDeg = 24f;
+                        float sn = Mathf.Sin(tiltDeg * Mathf.Deg2Rad), cs = Mathf.Cos(tiltDeg * Mathf.Deg2Rad);
+                        var normal = new Vector3(0f, cs, sn);
+                        var up = new Vector3(0f, sn, -cs);
+                        var rot = Quaternion.LookRotation(normal, up);
+                        var centre = new Vector3(0f, 1.0f + 0.5f * 0.44f * sn, 0f);
+                        var wedge = new PropMesh();
+                        wedge["temple"].Box(centre - normal * 0.05f, new Vector3(0.6f, 0.46f, 0.09f), rot);
+                        wedge["temple"].Box(new Vector3(0f, 1.05f, -0.1f), new Vector3(0.5f, 0.1f, 0.26f), Quaternion.identity);
+                        wedge["darkmetal"].Box(centre - normal * 0.002f, new Vector3(0.56f, 0.42f, 0.012f), rot);
+                        wedge.Spawn("plaque", go.transform, Vector3.zero, Quaternion.identity);
+                        Writing.Flat(go.transform, it.Id, "ink_engrave_light", 0.52f, 0.38f, centre + normal * 0.007f, rot);
+                    }
                     Solid(go, new Vector3(0, 0.5f, 0), new Vector3(0.7f, 1.0f, 0.7f));
                     Trigger(go, new Vector3(0, 1.0f, 0), new Vector3(0.9f, 0.5f, 0.9f));
                     break;

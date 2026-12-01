@@ -111,17 +111,7 @@ namespace Undertow
 
         public void ApplySettings()
         {
-            var s = Game.Settings;
-            switch (s.AntiAliasing)
-            {
-                case 0: CamData.antialiasing = HDAdditionalCameraData.AntialiasingMode.None; break;
-                case 1: CamData.antialiasing = HDAdditionalCameraData.AntialiasingMode.FastApproximateAntialiasing; break;
-                case 3: CamData.antialiasing = HDAdditionalCameraData.AntialiasingMode.TemporalAntialiasing; break;
-                default:
-                    CamData.antialiasing = HDAdditionalCameraData.AntialiasingMode.SubpixelMorphologicalAntiAliasing;
-                    CamData.SMAAQuality = s.Quality >= 2 ? HDAdditionalCameraData.SMAAQualityLevel.High : HDAdditionalCameraData.SMAAQualityLevel.Medium;
-                    break;
-            }
+            Gfx.ApplyCamera(Cam, CamData);
         }
 
         // ------------------------------------------------------------------ public controls

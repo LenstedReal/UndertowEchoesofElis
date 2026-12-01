@@ -70,11 +70,15 @@ namespace Undertow
             new MatDef { Name = "drawing4", Tex = "drawing4", Color = Color.white, Smooth = 0.05f, DoubleSided = true },
             new MatDef { Name = "drawing5", Tex = "drawing5", Color = Color.white, Smooth = 0.05f, DoubleSided = true },
             new MatDef { Name = "drawing6", Tex = "drawing6", Color = Color.white, Smooth = 0.05f, DoubleSided = true },
-            new MatDef { Name = "carving", Tex = "carving", Color = Color.white, Smooth = 0.25f },
-            new MatDef { Name = "carving2", Tex = "carving2", Color = Color.white, Smooth = 0.3f },
-            new MatDef { Name = "chalk", Tex = "chalk", Color = Color.white, Smooth = 0.15f },
-            new MatDef { Name = "plaque", Tex = "plaque", Color = Color.white, Smooth = 0.3f },
-            new MatDef { Name = "nameboard", Tex = "nameboard", Color = Color.white, Smooth = 0.25f },
+            // plain chalk (rings and tally scratches); written chalk is "ink_chalk"
+            new MatDef { Name = "chalk", Color = new Color(0.86f, 0.86f, 0.82f), Smooth = 0.05f },
+            new MatDef { Name = "sign", Tex = "wood_raw", Color = new Color(0.2f, 0.27f, 0.25f), Smooth = 0.3f },
+            // lettering in the world (Writing): only the strokes are drawn, the texture's brightness is the opacity
+            new MatDef { Name = "ink_chalk", Color = new Color(0.93f, 0.93f, 0.9f, 1f), Smooth = 0.05f, Transparent = true },
+            new MatDef { Name = "ink_carve", Color = new Color(0.07f, 0.05f, 0.035f, 1f), Smooth = 0.25f, Transparent = true },
+            new MatDef { Name = "ink_paint", Color = new Color(0.86f, 0.79f, 0.6f, 1f), Smooth = 0.3f, Transparent = true },
+            new MatDef { Name = "ink_engrave_light", Color = new Color(0.78f, 0.74f, 0.6f, 1f), Smooth = 0.45f, Transparent = true },
+            new MatDef { Name = "notice", Tex = "paper", Color = Color.white, Smooth = 0.05f },
             new MatDef { Name = "nameboard_req", Tex = "nameboard_req", Color = Color.white, Smooth = 0.35f },
             new MatDef { Name = "relief", Tex = "relief", Color = new Color(0.7f, 0.8f, 0.78f), Smooth = 0.3f },
             new MatDef { Name = "seachart", Tex = "seachart", Color = Color.white, Smooth = 0.1f, DoubleSided = true },
@@ -126,6 +130,25 @@ namespace Undertow
         }
 
         public static void ClearCache() => Cache.Clear();
+
+        /// <summary>0..1 while <see cref="PreloadSteps"/> runs.</summary>
+        public static float PreloadProgress { get; private set; } = 1f;
+
+        /// <summary>
+        /// Loads every material (and with it its textures) a few per step, so the first frame of a chapter
+        /// does not have to pull the whole library from disk at once.
+        /// </summary>
+        public static System.Collections.IEnumerator PreloadSteps(int perStep)
+        {
+            PreloadProgress = 0f;
+            for (int i = 0; i < Defs.Length; i++)
+            {
+                Get(Defs[i].Name);
+                PreloadProgress = (i + 1) / (float)Defs.Length;
+                if ((i + 1) % Mathf.Max(1, perStep) == 0) yield return null;
+            }
+            PreloadProgress = 1f;
+        }
 
         static Material CreateRuntime(MatDef d)
         {

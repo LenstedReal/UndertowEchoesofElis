@@ -133,6 +133,64 @@ namespace Undertow
             return _cjkCache;
         }
 
+        static readonly int[] PrewarmSizes = { 22, 24, 26, 30, 31, 34, 38 };
+        string _prewarmedFor;
+
+        /// <summary>
+        /// Asks the dynamic fonts for the characters of the current language at the sizes the game writes in,
+        /// so the glyph textures are built behind the loading card and not when the first note is opened.
+        /// </summary>
+        public void PrewarmFonts()
+        {
+            if (Table == null || Language == null || _prewarmedFor == Language.Code) return;
+            _prewarmedFor = Language.Code;
+            var set = new HashSet<char>();
+            foreach (var key in Table.Keys)
+                foreach (char c in Table.Get(key))
+                    if (c > ' ') set.Add(c);
+            for (char c = '!'; c <= '~'; c++) set.Add(c);
+            if (set.Count == 0) return;
+            var arr = new char[set.Count];
+            set.CopyTo(arr);
+            string chars = new string(arr);
+            var seen = new HashSet<Font>();
+            // CJK: thousands of glyphs per size, so only the two sizes notes and menus are written in
+            int[] sizes = Language.Cjk ? new[] { 26, 31 } : PrewarmSizes;
+            foreach (var f in _fonts.Values)
+            {
+                if (f == null || !seen.Add(f) || !f.dynamic) continue;
+                try
+                {
+                    foreach (int size in sizes) f.RequestCharactersInTexture(chars, size, FontStyle.Normal);
+                }
+                catch (Exception e)
+                {
+                    Game.Warn("font prewarm: " + e.Message);
+                }
+            }
+        }
+
+        static Font _namesFont;
+
+        /// <summary>
+        /// A system font that can write the names of all ten languages on one screen (the language list):
+        /// the game's own fonts have no Chinese, Japanese or Korean characters.
+        /// </summary>
+        public Font NamesFont()
+        {
+            if (_namesFont != null) return _namesFont;
+            try
+            {
+                _namesFont = Font.CreateDynamicFontFromOSFont(new[] { "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "Yu Gothic UI", "Malgun Gothic", "Arial Unicode MS", "Noto Sans CJK SC", "Arial" }, 32);
+            }
+            catch (Exception e)
+            {
+                Game.Warn("names font unavailable: " + e.Message);
+            }
+            if (_namesFont == null) _namesFont = FontFor(FontRole.Ui);
+            return _namesFont;
+        }
+
         public Font FontFor(FontRole role) => _fonts.TryGetValue(role, out var f) && f != null ? f : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
         /// <summary>Speaker display name and colour for subtitles.</summary>

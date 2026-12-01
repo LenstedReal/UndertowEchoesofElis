@@ -60,9 +60,31 @@ namespace Undertow
 
         public BoxCollider Collider(Vector3 center, Vector3 size) => Collider(center, size, Quaternion.identity);
 
-        /// <summary>Builds every chunk. Call once when the act is assembled.</summary>
+        /// <summary>Meshes still waiting to be built (one per chunk and material).</summary>
+        public int PendingMeshes
+        {
+            get
+            {
+                int n = 0;
+                foreach (var chunk in _chunks) foreach (var mb in chunk.Value) if (!mb.Value.Empty) n++;
+                return n;
+            }
+        }
+
+        /// <summary>Builds every chunk at once. Call once when the act is assembled.</summary>
         public void Finish(bool shadows = true)
         {
+            var steps = FinishSteps(shadows, int.MaxValue);
+            while (steps.MoveNext()) { }
+        }
+
+        /// <summary>
+        /// Builds the chunk meshes a few at a time: each MoveNext builds up to <paramref name="perStep"/> meshes.
+        /// The loading screen calls this once per frame so the picture keeps moving while a chapter is assembled.
+        /// </summary>
+        public System.Collections.IEnumerator FinishSteps(bool shadows, int perStep)
+        {
+            int built = 0;
             foreach (var chunk in _chunks)
             {
                 var cgo = new GameObject(chunk.Key);
@@ -84,6 +106,7 @@ namespace Undertow
                     mr.receiveShadows = true;
                     mr.motionVectorGenerationMode = MotionVectorGenerationMode.Camera;
                     _renderers.Add(mr);
+                    if (++built % perStep == 0) yield return null;
                 }
             }
             _chunks.Clear();

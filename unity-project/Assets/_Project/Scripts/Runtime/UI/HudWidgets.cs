@@ -225,6 +225,8 @@ namespace Undertow
         public void Caption(string text, float seconds = 3f, Vector3? from = null)
         {
             if (!Game.Settings.Subtitles || !Game.Settings.SoundCaptions || string.IsNullOrEmpty(text)) return;
+            // while a note is open the caption would sit on top of its last lines
+            if (Game.UI != null && Game.UI.Top is NoteReader) return;
             Enqueue(new Line { Text = "[" + text + "]", Caption = true, Color = new Color(0.8f, 0.8f, 0.8f), From = from, Until = seconds });
         }
 

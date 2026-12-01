@@ -279,7 +279,7 @@ namespace Undertow
                 bool got = p.IsUnlocked(a.Id);
                 string title = got || !a.Hidden ? Game.Loc[a.TitleKey] : Game.Loc["ui.hidden_achievement"];
                 string desc = got || !a.Hidden ? Game.Loc[a.DescKey] : Game.Loc["ui.hidden_achievement_desc"];
-                var b = MenuButton.Create<MenuButton>(content, (got ? "<color=#ff9227>◆</color>  " : "<color=#5c5e60>◇</color>  ") + title + "\n<size=21><color=#8e8e8c>" + desc + "</color></size>", 30, null, 84f);
+                var b = MenuButton.Create<MenuButton>(content, (got ? "<color=#ff9227>◆</color>  " : "<color=#3c3e40>◆</color>  ") + title + "\n<size=21><color=#8e8e8c>" + desc + "</color></size>", 30, null, 84f);
                 b.Label.font = UIKit.F(FontRole.Ui);
                 Items.Add(b);
             }

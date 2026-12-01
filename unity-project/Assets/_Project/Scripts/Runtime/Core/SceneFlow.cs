@@ -73,19 +73,102 @@ namespace Undertow
             }
             catch (System.Exception e)
             {
-                Debug.LogException(e);
-                var half = Game.Act;
-                Game.Act = null;
-                if (half != null) Destroy(half.gameObject);
-                _pendingState = null;
-                Time.timeScale = 1f;
-                Game.UI.InGame = false;
-                Game.UI.Cinematic = false;
-                Game.UI.PopAll();
-                Game.UI.HideLoading();
-                Game.UI.Push(new ErrorScreen(e, sceneName != ContentDb.MenuScene));
+                BuildFailed(e, sceneName);
                 return false;
             }
+        }
+
+        void BuildFailed(System.Exception e, string sceneName)
+        {
+            Debug.LogException(e);
+            var half = Game.Act;
+            Game.Act = null;
+            if (half != null) Destroy(half.gameObject);
+            _pendingState = null;
+            Time.timeScale = 1f;
+            Game.UI.InGame = false;
+            Game.UI.Cinematic = false;
+            Game.UI.PopAll();
+            Game.UI.HideLoading();
+            Game.UI.Push(new ErrorScreen(e, sceneName != ContentDb.MenuScene));
+        }
+
+        /// <summary>
+        /// Runs a step list one MoveNext per frame and catches whatever any step throws (also in nested lists),
+        /// so a failed chapter build ends on the error screen and never on a loading card that stays for ever.
+        /// </summary>
+        static IEnumerator Guarded(IEnumerator root, System.Action<System.Exception> failed)
+        {
+            var stack = new System.Collections.Generic.Stack<IEnumerator>();
+            stack.Push(root);
+            while (stack.Count > 0)
+            {
+                var top = stack.Peek();
+                bool moved;
+                object current = null;
+                try
+                {
+                    moved = top.MoveNext();
+                    if (moved) current = top.Current;
+                }
+                catch (System.Exception e)
+                {
+                    failed(e);
+                    yield break;
+                }
+                if (!moved) { stack.Pop(); continue; }
+                if (current is IEnumerator nested) { stack.Push(nested); continue; }
+                yield return current;
+            }
+        }
+
+        /// <summary>
+        /// A chapter, assembled over several frames behind the loading card: materials and textures, the world,
+        /// its meshes, the short sounds, the fonts, and a few frames that look around once so the graphics card
+        /// has compiled and uploaded everything before the player sees the first picture.
+        /// </summary>
+        IEnumerator BuildActSteps(ActDef act)
+        {
+            var ui = Game.UI;
+            ui.SetLoadingProgress(0.03f);
+            yield return null;
+            var mats = MatLib.PreloadSteps(3);
+            while (mats.MoveNext())
+            {
+                ui.SetLoadingProgress(0.03f + 0.27f * MatLib.PreloadProgress);
+                yield return null;
+            }
+            var state = _pendingState ?? ContentDb.ChapterStartState(act.Id);
+            _pendingState = null;
+            ui.InGame = true;
+            var rt = ActRuntime.Create(act, state, true);
+            ui.SetLoadingProgress(0.42f);
+            yield return null;
+            yield return rt.FinishBuild(p => ui.SetLoadingProgress(0.42f + 0.28f * p));
+            var sounds = Game.Audio.PreloadSteps();
+            while (sounds.MoveNext())
+            {
+                ui.SetLoadingProgress(0.7f + 0.16f * Game.Audio.PreloadProgress);
+                yield return null;
+            }
+            Game.Loc.PrewarmFonts();
+            ui.SetLoadingProgress(0.88f);
+            yield return null;
+            // look around once behind the card (the card is drawn on top of the world)
+            if (rt.Player != null)
+            {
+                float yaw = rt.Player.Yaw;
+                const int looks = 8;
+                for (int i = 0; i < looks; i++)
+                {
+                    rt.Player.Teleport(rt.Player.Feet, yaw + i * (360f / looks), i % 2 == 0 ? -12f : 14f);
+                    ui.SetLoadingProgress(0.88f + 0.11f * (i + 1) / looks);
+                    yield return null;
+                }
+                rt.Player.Teleport(rt.Player.Feet, yaw, 0f);
+                yield return null;
+            }
+            ui.SetLoadingProgress(1f);
         }
 
         void BuildForScene(string sceneName)
@@ -216,18 +299,33 @@ namespace Undertow
             var op = SceneManager.LoadSceneAsync(scene, LoadSceneMode.Single);
             while (op != null && !op.isDone) yield return null;
             yield return null;
-            if (!TryBuild(scene))
+            if (act == null)
             {
-                // the error screen is up: free the flow first (its buttons start a new scene change), then show it
-                _busy = false;
-                yield return Game.UI.Fade(0f, 0.4f);
-                yield break;
+                if (!TryBuild(scene))
+                {
+                    // the error screen is up: free the flow first (its buttons start a new scene change), then show it
+                    _busy = false;
+                    yield return Game.UI.Fade(0f, 0.4f);
+                    yield break;
+                }
             }
-            if (act != null)
+            else
             {
-                // let the loading card breathe and the first frames render
-                yield return new WaitForSecondsRealtime(1.6f);
+                float shown = Time.realtimeSinceStartup;
+                System.Exception error = null;
+                yield return Guarded(BuildActSteps(act), e => error = e);
+                if (error != null)
+                {
+                    BuildFailed(error, scene);
+                    _busy = false;
+                    yield return Game.UI.Fade(0f, 0.4f);
+                    yield break;
+                }
+                // the card stays long enough to be read even when the chapter was ready at once
+                float left = 2.2f - (Time.realtimeSinceStartup - shown);
+                if (left > 0f) yield return new WaitForSecondsRealtime(left);
                 Game.UI.HideLoading();
+                if (Game.Act != null) Game.Act.Begin();
             }
             yield return Game.UI.Fade(0f, 1.4f);
             _busy = false;

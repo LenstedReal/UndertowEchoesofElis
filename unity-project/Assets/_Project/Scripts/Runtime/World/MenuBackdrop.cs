@@ -11,6 +11,16 @@ namespace Undertow
     /// </summary>
     public sealed class MenuBackdrop : MonoBehaviour
     {
+        Camera _camera;
+        HDAdditionalCameraData _camData;
+
+        void ApplyCameraSettings() => Gfx.ApplyCamera(_camera, _camData);
+
+        void OnDestroy()
+        {
+            if (Game.Settings != null) Game.Settings.Changed -= ApplyCameraSettings;
+        }
+
         Transform _cam;
         Transform _boat;
         float _t;
@@ -41,7 +51,10 @@ namespace Undertow
             cam.farClipPlane = 400f;
             cam.fieldOfView = 42f;
             var hd = camGo.AddComponent<HDAdditionalCameraData>();
-            hd.antialiasing = HDAdditionalCameraData.AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+            _camera = cam;
+            _camData = hd;
+            Gfx.ApplyCamera(cam, hd);
+            Game.Settings.Changed += ApplyCameraSettings;
             hd.dithering = true;
             var listener = camGo.AddComponent<AudioListener>();
             Game.Audio.BindListener(listener);

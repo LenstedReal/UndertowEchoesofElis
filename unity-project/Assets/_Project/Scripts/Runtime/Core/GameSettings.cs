@@ -9,8 +9,13 @@ namespace Undertow
     /// <summary>Every option in the settings menu. Saved as JSON next to the save slots.</summary>
     public sealed class GameSettings
     {
-        public static readonly string[] QualityKeys = { "ui.quality.low", "ui.quality.medium", "ui.quality.high", "ui.quality.ultra" };
+        /// <summary>Layout of the settings file. 2 (1.0.0): quality has five steps, "very low" is new at index 0.</summary>
+        public const int CurrentVersion = 2;
+        public const int QualityCount = 5;
+        public static readonly string[] QualityKeys = { "ui.quality.verylow", "ui.quality.low", "ui.quality.medium", "ui.quality.high", "ui.quality.ultra" };
         public static readonly int[] FrameCaps = { 0, 30, 60, 120, 144 };
+        /// <summary>Render scale choices in percent of the screen resolution; 0 = automatic (follows the frame rate).</summary>
+        public static readonly int[] RenderScales = { 0, 50, 60, 70, 80, 90, 100 };
 
         // first run
         public string Language = "";
@@ -48,7 +53,13 @@ namespace Undertow
         public int ResolutionHeight;
         public bool VSync = true;
         public int FrameCapIndex;
-        public int Quality = 2;
+        public int Quality = 3;                 // 0 very low, 1 low, 2 medium, 3 high, 4 ultra: a preset for the five options below
+        public int RenderScaleIndex = 6;        // index into RenderScales (0 = automatic)
+        public int Shadows = 2;                 // 0 off, 1 low, 2 medium, 3 high
+        public int Fog = 2;                     // 0 simple (no volumetric light), 1 low, 2 medium, 3 high
+        public bool AmbientOcclusion = true;
+        public bool Bloom = true;
+        public int TextureQuality = 1;          // 0 half resolution, 1 full
         public float Brightness;                // exposure compensation, EV
         public int AntiAliasing = 2;            // 0 off, 1 FXAA, 2 SMAA, 3 TAA
         public bool FilmGrain = true;
@@ -75,6 +86,39 @@ namespace Undertow
 
         public int FrameCap => FrameCaps[MathX.Clamp(FrameCapIndex, 0, FrameCaps.Length - 1)];
 
+        /// <summary>Chosen render scale in percent; 0 means automatic.</summary>
+        public int RenderScale => RenderScales[MathX.Clamp(RenderScaleIndex, 0, RenderScales.Length - 1)];
+
+        // ------------------------------------------------------------------ quality presets
+        /// <summary>What a preset sets: shadows, fog, ambient occlusion, textures, render scale index, depth of field, anti-aliasing.</summary>
+        static readonly int[][] Presets =
+        {
+            //        shadows fog ao tex scale dof aa
+            new[] {   0,      0,  0, 0,  0,    0,  1 },   // very low: automatic render scale, FXAA
+            new[] {   1,      0,  0, 1,  0,    0,  1 },   // low: automatic render scale
+            new[] {   2,      1,  1, 1,  6,    1,  2 },   // medium
+            new[] {   2,      2,  1, 1,  6,    1,  2 },   // high
+            new[] {   3,      3,  1, 1,  6,    1,  2 },   // ultra
+        };
+
+        /// <summary>Sets the detailed graphics options to what the preset stands for.</summary>
+        public void ApplyPreset(int quality)
+        {
+            Quality = MathX.Clamp(quality, 0, QualityCount - 1);
+            var p = Presets[Quality];
+            Shadows = p[0]; Fog = p[1]; AmbientOcclusion = p[2] != 0; TextureQuality = p[3]; RenderScaleIndex = p[4]; DepthOfField = p[5] != 0; AntiAliasing = p[6];
+        }
+
+        /// <summary>True when the detailed options no longer match the preset (shown as "custom").</summary>
+        public bool QualityIsCustom
+        {
+            get
+            {
+                var p = Presets[MathX.Clamp(Quality, 0, QualityCount - 1)];
+                return Shadows != p[0] || Fog != p[1] || AmbientOcclusion != (p[2] != 0) || TextureQuality != p[3] || RenderScaleIndex != p[4];
+            }
+        }
+
         // ------------------------------------------------------------------ persistence
         public static GameSettings Load(string path)
         {
@@ -84,7 +128,7 @@ namespace Undertow
                 if (File.Exists(path) && MiniJson.TryParse(File.ReadAllText(path), out var root) && root is Dictionary<string, object> d)
                     s.Read(d);
                 else
-                    s.Quality = FirstRunQuality(SystemInfo.graphicsMemorySize, SystemInfo.systemMemorySize);
+                    s.ApplyPreset(FirstRunQuality(SystemInfo.graphicsMemorySize, SystemInfo.systemMemorySize, SystemInfo.graphicsDeviceName, SystemInfo.processorCount));
             }
             catch (Exception e)
             {
@@ -95,14 +139,23 @@ namespace Undertow
 
         /// <summary>
         /// First start only: older or smaller graphics cards begin on a lighter preset (the player can
-        /// raise it in Settings). 0 = Low, 1 = Medium, 2 = High.
+        /// raise it in Settings). 0 = very low … 4 = ultra. Integrated graphics and machines with little
+        /// memory start on very low: there the render scale follows the frame rate.
         /// </summary>
-        public static int FirstRunQuality(int vramMB, int ramMB)
+        public static int FirstRunQuality(int vramMB, int ramMB, string gpuName = null, int cpuThreads = 0)
         {
-            if (vramMB > 0 && vramMB < 1800) return 0;
-            if (ramMB > 0 && ramMB < 7000) return 0;
-            if (vramMB > 0 && vramMB < 3500) return 1;
-            return 2;
+            string g = (gpuName ?? "").ToLowerInvariant();
+            bool integrated = (g.Contains("intel") && !g.Contains("arc")) || g.Contains("microsoft basic") || g.Contains("llvmpipe") ||
+                              (g.Contains("radeon") && (g.Contains("vega") || g.Contains("r7 graphics") || g.Contains("r5 graphics") || g.Contains("hd 8") || g.Contains("hd 7")));
+            if (integrated) return 0;
+            if (vramMB > 0 && vramMB < 1300) return 0;
+            if (ramMB > 0 && ramMB < 5000) return 0;
+            if (cpuThreads > 0 && cpuThreads <= 2) return 0;
+            if (vramMB > 0 && vramMB < 2300) return 1;
+            if (ramMB > 0 && ramMB < 7000) return 1;
+            if (vramMB > 0 && vramMB < 4500) return 2;
+            if (vramMB >= 10000 && ramMB >= 15000) return 4;
+            return 3;
         }
 
         public void Save(string path)
@@ -123,6 +176,7 @@ namespace Undertow
 
         Dictionary<string, object> Write() => new Dictionary<string, object>
         {
+            ["version"] = CurrentVersion,
             ["language"] = Language, ["languageChosen"] = LanguageChosen, ["calibrated"] = Calibrated, ["warningSeen"] = WarningSeen,
             ["subtitles"] = Subtitles, ["subtitleSize"] = SubtitleSize, ["subtitleBackground"] = (double)SubtitleBackground,
             ["speakerNames"] = SpeakerNames, ["soundCaptions"] = SoundCaptions, ["directionArrows"] = DirectionArrows,
@@ -133,6 +187,7 @@ namespace Undertow
             ["displayMode"] = DisplayMode, ["resW"] = ResolutionWidth, ["resH"] = ResolutionHeight, ["vsync"] = VSync,
             ["frameCap"] = FrameCapIndex, ["quality"] = Quality, ["brightness"] = (double)Brightness, ["aa"] = AntiAliasing,
             ["filmGrain"] = FilmGrain, ["chromatic"] = ChromaticAberration, ["dof"] = DepthOfField,
+            ["renderScale"] = RenderScaleIndex, ["shadows"] = Shadows, ["fog"] = Fog, ["ao"] = AmbientOcclusion, ["bloom"] = Bloom, ["textures"] = TextureQuality,
             ["master"] = (double)Master, ["music"] = (double)Music, ["effects"] = (double)Effects, ["voice"] = (double)Voice,
             ["ambience"] = (double)Ambience, ["limiter"] = Limiter, ["mono"] = Mono, ["streamer"] = StreamerMode,
         };
@@ -170,7 +225,16 @@ namespace Undertow
             ResolutionHeight = MiniJson.Int(d, "resH", 0);
             VSync = MiniJson.Bool(d, "vsync", VSync);
             FrameCapIndex = MathX.Clamp(MiniJson.Int(d, "frameCap", FrameCapIndex), 0, FrameCaps.Length - 1);
-            Quality = MathX.Clamp(MiniJson.Int(d, "quality", Quality), 0, 3);
+            int version = MiniJson.Int(d, "version", 1);
+            int q = MiniJson.Int(d, "quality", Quality);
+            if (version < 2) q += 1;            // 0.3.x: 0 low … 3 ultra
+            ApplyPreset(q);                     // files from before 1.0.0 have no detailed options: take the preset's
+            RenderScaleIndex = MathX.Clamp(MiniJson.Int(d, "renderScale", RenderScaleIndex), 0, RenderScales.Length - 1);
+            Shadows = MathX.Clamp(MiniJson.Int(d, "shadows", Shadows), 0, 3);
+            Fog = MathX.Clamp(MiniJson.Int(d, "fog", Fog), 0, 3);
+            AmbientOcclusion = MiniJson.Bool(d, "ao", AmbientOcclusion);
+            Bloom = MiniJson.Bool(d, "bloom", Bloom);
+            TextureQuality = MathX.Clamp(MiniJson.Int(d, "textures", TextureQuality), 0, 1);
             Brightness = MathX.Clamp(MiniJson.Float(d, "brightness", Brightness), -2f, 2f);
             AntiAliasing = MathX.Clamp(MiniJson.Int(d, "aa", AntiAliasing), 0, 3);
             FilmGrain = MiniJson.Bool(d, "filmGrain", FilmGrain);
@@ -193,9 +257,9 @@ namespace Undertow
         {
             QualitySettings.vSyncCount = VSync ? 1 : 0;
             Application.targetFrameRate = VSync ? -1 : (FrameCap > 0 ? FrameCap : -1);
-            QualitySettings.anisotropicFiltering = Quality >= 2 ? AnisotropicFiltering.ForceEnable : AnisotropicFiltering.Enable;
-            QualitySettings.globalTextureMipmapLimit = Quality == 0 ? 1 : 0;
-            QualitySettings.lodBias = Quality == 0 ? 0.7f : (Quality == 1 ? 1f : (Quality == 2 ? 1.5f : 2f));
+            QualitySettings.anisotropicFiltering = Quality >= 3 ? AnisotropicFiltering.ForceEnable : (Quality >= 1 ? AnisotropicFiltering.Enable : AnisotropicFiltering.Disable);
+            QualitySettings.globalTextureMipmapLimit = TextureQuality == 0 ? 1 : 0;
+            QualitySettings.lodBias = Quality <= 1 ? 0.8f : (Quality == 2 ? 1f : (Quality == 3 ? 1.5f : 2f));
 
             if (!Application.isEditor)
             {
@@ -220,13 +284,15 @@ namespace Undertow
                 case "gameplay":
                     Subtitles = d.Subtitles; SubtitleSize = d.SubtitleSize; SubtitleBackground = d.SubtitleBackground; SpeakerNames = d.SpeakerNames;
                     SoundCaptions = d.SoundCaptions; DirectionArrows = d.DirectionArrows; ObjectiveHints = d.ObjectiveHints; Crosshair = d.Crosshair;
-                    HudVisible = d.HudVisible; Fov = d.Fov; HeadBob = d.HeadBob; CameraShake = d.CameraShake; MotionBlur = d.MotionBlur; InvertY = d.InvertY;
+                    HudVisible = d.HudVisible; Fov = d.Fov; HeadBob = d.HeadBob; CameraShake = d.CameraShake; InvertY = d.InvertY;
                     MouseSensitivity = d.MouseSensitivity; PadSensitivity = d.PadSensitivity; ToggleSprint = d.ToggleSprint; ToggleCrouch = d.ToggleCrouch;
                     ToggleListen = d.ToggleListen; SanityEffects = d.SanityEffects; ShowVersion = d.ShowVersion; Rumble = d.Rumble;
                     break;
                 case "graphics":
-                    VSync = d.VSync; FrameCapIndex = d.FrameCapIndex; Quality = d.Quality; Brightness = d.Brightness; AntiAliasing = d.AntiAliasing;
-                    FilmGrain = d.FilmGrain; ChromaticAberration = d.ChromaticAberration; DepthOfField = d.DepthOfField;
+                    VSync = d.VSync; FrameCapIndex = d.FrameCapIndex; Brightness = d.Brightness;
+                    FilmGrain = d.FilmGrain; ChromaticAberration = d.ChromaticAberration; Bloom = d.Bloom; MotionBlur = d.MotionBlur;
+                    // "default" graphics are what this machine was given on its first start, not the developer's machine
+                    ApplyPreset(FirstRunQuality(SystemInfo.graphicsMemorySize, SystemInfo.systemMemorySize, SystemInfo.graphicsDeviceName, SystemInfo.processorCount));
                     break;
                 case "audio":
                     Master = d.Master; Music = d.Music; Effects = d.Effects; Voice = d.Voice; Ambience = d.Ambience; Limiter = d.Limiter; Mono = d.Mono; StreamerMode = d.StreamerMode;

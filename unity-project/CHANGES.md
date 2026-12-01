@@ -1,5 +1,50 @@
 # Değişiklikler
 
+## 0.4.0 — 1 Aralık 2026
+
+Eski bilgisayarlar için gerçek grafik ayarları, donmayan yükleme ve dünyadaki yazıların düzeltilmesi. İlk gerçek oynanış geri bildirimindeki şikâyetlere yanıt: oyunun yer yer donakalması, eski bilgisayarda takılma, tebeşir yazısının duvarda görünmemesi, dil ekranındaki "(taslak)" yazısı, yetersiz emeği geçenler.
+
+**Bu sürüm 1.0.0 değildir.** Yeni açılış sahnesi, gemi duvarı / yelken gibi görsellerin yenilenmesi, insan figürü ve özel fare imleci henüz yapılmadı (liste: `KNOWN_ISSUES.md` → "1.0.0 için kalanlar"). **Gerçek Unity'de ve gerçek ekran kartında bu sürüm henüz denenmedi.**
+
+### Performans ve grafik ayarları
+- Kalite artık beş kademeli: Çok düşük / Düşük / Orta / Yüksek / Ultra. Kademe, altındaki ayarlar için hazır seviyedir; birini elle değiştirince kademe adının yanında yıldız çıkar.
+- **Çizim ölçeği (yeni):** 3B görüntü %50–100 arasında daha az pikselle çizilip büyütülür; menüler ve yazılar net kalır. "Otomatik" seçilince oyun kare hızını izler: hedefin altına düşünce ölçeği kendisi düşürür, rahatlayınca adım adım yükseltir. Eski ekran kartları için en etkili ayar budur.
+- Yeni ayarlar: Gölgeler (Kapalı–Yüksek), Sis ve ışık huzmeleri (Sade + üç kademe), Ortam gölgelemesi, Doku kalitesi (Yarım / Tam), Işık taşması. Hareket bulanıklığı Erişilebilirlik sekmesinden Görüntü sekmesine taşındı. Her ayarın altında ne işe yaradığını anlatan bir satır var (10 dilde).
+- Ayarların hiçbiri süs değil: her biri HDRP'de kamera başına bir özelliği gerçekten açıp kapatır (gölge haritaları, temas gölgeleri, ortam gölgelemesi, hacimsel sis, hareket vektörleri, hareket bulanıklığı, alan derinliği, ışık taşması, film greni, renk sapması).
+- Hacimsel sis en düşük kademede bile açıktı (eski kartlarda en pahalı etki). Artık "Sade" seviyesinde tamamen kapanır.
+- Işıklar ve gölgeleri uzaklaşınca söner; gölge çözünürlüğü ve hangi ışıkların gölge düşürdüğü kademeye bağlıdır.
+- HDRP varlığında oyunun hiç kullanmadığı özellikler kapatıldı (ekran uzayı yansımaları, SSGI, yüzey altı saçılımı, hacimsel bulutlar, su sistemi, decal, ışın izleme ve benzerleri): daha az shader varyantı, daha kısa derleme, daha az bellek. Bu ayar build'den önce kendiliğinden uygulanır.
+- İlk açılışta kademe makineye göre seçilir (ekran kartı belleği, RAM, işlemci iş parçacığı sayısı, gömülü grafik). Eski ayar dosyaları yeni numaralandırmaya çevrilir.
+- F3 paneli artık çizim ölçeğini, gölge / sis / ortam gölgelemesi seviyesini ve grafik API'sini de gösterir.
+
+### Donmalar
+- Bölüm artık tek karede kurulmuyor. Yükleme ekranı açıkken sırayla malzemeler, dünya, ağ (mesh) birleştirme, sesler ve yazı tipleri hazırlanır; sonra kamera bir tur çevrilerek shader'lar ve dokular oyun başlamadan ısıtılır. Yükleme ekranında ince bir ilerleme çubuğu var.
+- Sesler ilk çalındıkları anda diskten okunuyordu (ilk kapı, ilk adım, ilk fısıltı anında takılma). Artık yükleme sırasında arka planda yüklenir (`Resources/Undertow/audio_index.txt`, 118 ses).
+- Aşamalı yüklemede hata olursa 0.3.3'teki hata ekranı ve ana menüye dönüş aynen çalışır.
+
+### Dünyadaki yazılar
+- **Tebeşir yazısı artık duvarda.** Sebep: yazı taşıyan yüzeyler duvara doğru bakıyordu, yani oyuncuya arkaları dönüktü. Aynı hata yüzünden ana direkteki oyma, çerçeveli portre ve soyağacı boş görünüyor; iğnelenmiş çizimler ve deniz haritası ters (ayna görüntüsü) çıkıyor; geminin isim tahtası görünmüyordu. Hepsi düzeltildi.
+- Yazılar artık nesnenin kendisine işlenir: tebeşir doğrudan duvar kaplamasına (konumu duvara ışınla oturtulur), oyma direğin eğrisine, tapınak yazıları bronz levhaya, enkaz adları boyalı tahtaya. Yazının arkasındaki kutu gibi tabelalar kaldırıldı.
+- Dünyadaki yazılar seçili dilde görünür: 10 yazı × 10 dil = 100 görsel (`Resources/Undertow/Writing/`). Dil değişince yerinde güncellenir. Önceden yalnızca İngilizceydi ve Act II'deki dört enkaz tahtası aynı görseli paylaşıyordu.
+- Türkçe metin: "PATIENCE" ve "MERIDIAN" gemi adları yanlışlıkla "PATİENCE" / "MERİDİAN" yazılıyordu.
+
+### Arayüz
+- Dil ekranı: başlık ekrandan taşıyordu ve "Idioma" iki kez yazıyordu. "(taslak)" eki kaldırıldı. Çince / Japonca / Korece dil adları, o dil seçili değilken de doğru yazı tipiyle çizilir.
+- Not okurken altyazı, notun imzasının üstüne biniyordu; not açıkken altyazı gizlenir.
+- Kilitli başarım işareti bazı yazı tiplerinde boş kutu olarak çıkıyordu.
+- Emeği geçenler genişletildi (10 dilde): dünyanın nasıl kurulduğu, yazı tipleri ve sahipleri, lisans, motor ve paket sürümleri.
+- Kullanılmayan `MainMenuKeyArt.png`, build'e girmesin diye `Resources` klasöründen `Art/KeyArt` klasörüne taşındı (silinmedi).
+- Sürüm 0.4.0. Yerelleştirme: 10 dilin her birinde 713 anahtar.
+
+### Bu sürümde ne çalıştırıldı
+- Bu sürümün çalışması sırasında bulut çalışma ortamı sıfırlandı; commit edilmemiş değişiklikler ve test araçları (derleme kapısı, başsız benzetim) kayboldu. Değişiklikler aynı içerikle yeniden yazıldı; araçlar yeniden **kurulmadı**.
+- Sıfırlamadan **önce**: grafik ayarları, kamera bağlantıları, ayarlar ekranı, editör kurulumu, aşamalı yükleme ve dünyadaki yazı sistemi derleme kapısından geçti (0 hata). Grafik ayarları ve aşamalı yükleme başsız benzetimde koştu: 201 kontrolün 200'ü geçti; kalan biri, eski kalite numaralandırmasını bekleyen test beklentisiydi (oyun hatası değil).
+- Sıfırlamadan **sonra**, yeniden yazılan kodun tamamı için yalnızca **fark denetimi** yapıldı: 0.3.3 ve 0.4.0 kaynakları Unity olmadan derlenip karşılaştırıldı. 0.4.0'da yeni sözdizimi ya da tip hatası yok; yeni çözülemeyen adların hepsi beklenen Unity tipleri. Bu denetim gerçek derlemenin yerini tutmaz.
+- Yeni kullanılan HDRP adları (25 kare ayarı, 23 pipeline ayarı, dinamik çözünürlük, kamera ve ışık üyeleri) Unity'nin 6000.3 HDRP kaynak koduyla karşılaştırıldı; hepsi orada var. Bu yalnızca adları doğrular; tiplerin ve davranışın doğruluğunu değil.
+- Dünyadaki yazı sistemi hiçbir zaman çalıştırılmadı ve hiçbir ekranda görülmedi (yalnızca derlendi). Dil ekranı, altyazı ve başarım işareti düzeltmeleri yalnızca fark denetiminden geçti.
+- Yerelleştirme betikle denetlendi: 10 tablonun her birinde 713 anahtar; eksik, fazla, yinelenen ya da boş anahtar ve yer tutucu uyuşmazlığı yok; kodun kullandığı anahtarların hepsi tabloda var.
+- **Çalıştırılmayanlar:** Unity derlemesi, Unity Test Runner, 53 mantık testi, derleme kapısı ve başsız benzetimin 0.4.0 koduyla yeniden koşusu, gerçek cihaz testi. Görüntü, kare hızı ve bellek **ölçülmedi**.
+
 ## 0.3.3 — 22 Kasım 2026
 
 Klavye + fareye dönüş ve kapsamlı hata taraması. Oyunun kendi kodu, Unity'nin yerine geçen başsız (ekransız) bir benzetimde baştan sona çalıştırıldı: açılış, bütün menüler, dört bölüm, üç son, kayıt/yükleme, klavye-fare kontrolleri. Bulunan hatalar aşağıda. **Gerçek Unity'de ve gerçek ekran kartında bu sürüm henüz denenmedi** (bkz. `KNOWN_ISSUES.md`).

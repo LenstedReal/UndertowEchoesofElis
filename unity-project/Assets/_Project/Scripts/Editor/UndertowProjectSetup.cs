@@ -17,7 +17,7 @@ namespace Undertow.Editor
     [InitializeOnLoad]
     public static class UndertowProjectSetup
     {
-        public const int Version = 4;
+        public const int Version = 5;
         public const string HdrpPath = "Assets/_Project/Settings/HDRP/UndertowHDRPAsset_PC_Ultra.asset";
         public const string MaterialRoot = "Assets/_Project/Resources/Undertow/Materials";
         public const string TextureRoot = "Assets/_Project/Resources/Undertow/Textures";
@@ -93,15 +93,40 @@ namespace Undertow.Editor
                 AssetDatabase.CreateAsset(asset, HdrpPath);
             }
             var s = asset.currentPlatformRenderPipelineSettings;
+            // what the game uses
             s.supportVolumetrics = true;
             s.supportSSAO = true;
-            s.supportShadowMask = true;
             s.supportMotionVectors = true;
-            s.supportDecals = true;
-            s.supportTransparentBackface = true;
-            s.supportTransparentDepthPrepass = true;
-            s.supportTransparentDepthPostpass = true;
+            // what it does not use: every one of these costs buffers, passes or shader variants on every machine
+            s.supportShadowMask = false;                // no baked lighting
+            s.supportSSR = false;
+            s.supportSSRTransparent = false;
+            s.supportSSGI = false;
+            s.supportSubsurfaceScattering = false;
+            s.supportVolumetricClouds = false;
+            s.supportWater = false;                     // the sea is a mesh of its own
+            s.supportDistortion = false;
+            s.supportDecals = false;
+            s.supportTransparentBackface = false;
+            s.supportTransparentDepthPrepass = false;
+            s.supportTransparentDepthPostpass = false;
             s.supportRayTracing = false;
+            s.supportComputeThickness = false;
+            s.supportHighQualityLineRendering = false;
+            s.supportDataDrivenLensFlare = false;
+            s.supportScreenSpaceLensFlare = false;
+            s.supportRuntimeAOVAPI = false;
+            s.supportTerrainHole = false;
+            // render scale (Settings > Display): the 3D picture may be drawn at 50-100 % and enlarged; the UI is not scaled
+            var dyn = s.dynamicResolutionSettings;
+            dyn.enabled = true;
+            dyn.dynResType = DynamicResolutionType.Software;
+            dyn.minPercentage = 50f;
+            dyn.maxPercentage = 100f;
+            dyn.forceResolution = false;
+            dyn.upsampleFilter = DynamicResUpscaleFilter.CatmullRom;
+            dyn.useMipBias = true;
+            s.dynamicResolutionSettings = dyn;
             asset.currentPlatformRenderPipelineSettings = s;
             EditorUtility.SetDirty(asset);
             if (GraphicsSettings.defaultRenderPipeline != asset) GraphicsSettings.defaultRenderPipeline = asset;

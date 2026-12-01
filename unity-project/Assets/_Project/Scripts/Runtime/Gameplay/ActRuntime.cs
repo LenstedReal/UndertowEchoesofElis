@@ -31,21 +31,49 @@ namespace Undertow
         bool _finished;
         float _saveCooldown;
 
-        public static ActRuntime Create(ActDef act, GameState state)
+        /// <summary>
+        /// Builds the act. With <paramref name="deferred"/> the caller (the loading screen) builds the meshes with
+        /// <see cref="FinishBuild"/> over the next frames and calls <see cref="Begin"/> when the picture is ready.
+        /// </summary>
+        public static ActRuntime Create(ActDef act, GameState state, bool deferred = false)
         {
             var go = new GameObject("[Act " + act.Id + "]");
             var rt = go.AddComponent<ActRuntime>();
-            rt.Init(act, state);
+            rt.Init(act, state, deferred);
             return rt;
         }
 
-        void Init(ActDef act, GameState state)
+        /// <summary>The chunk meshes, a few per frame. 'progress' gets 0..1.</summary>
+        public IEnumerator FinishBuild(System.Action<float> progress)
+        {
+            int total = Mathf.Max(1, World.Kit.PendingMeshes);
+            const int perFrame = 5;
+            var steps = World.Kit.FinishSteps(true, perFrame);
+            int done = 0;
+            while (steps.MoveNext())
+            {
+                done += perFrame;
+                progress?.Invoke(Mathf.Clamp01(done / (float)total));
+                yield return null;
+            }
+            progress?.Invoke(1f);
+        }
+
+        /// <summary>The chapter starts: time runs, the opening lines and the first objective follow.</summary>
+        public void Begin()
+        {
+            if (_started) return;
+            _started = true;
+            StartCoroutine(Opening());
+        }
+
+        void Init(ActDef act, GameState state, bool deferred)
         {
             Act = act;
             state.Act = act.Id;
             Session = new ActSession(act, state);
             Game.Act = this;
-            World = WorldBuilder.Build(act, state);
+            World = WorldBuilder.Build(act, state, !deferred);
             World.Root.SetParent(transform, true);
             float minFloor = act.Rooms.Count > 0 ? act.Rooms.Min(r => r.MinFloor) : 0f;
             KillY = minFloor - 14f;
@@ -70,8 +98,7 @@ namespace Undertow
             InitSystems();
             Room = World.RoomAt(spawn);
             OnRoomChanged(Room);
-            _started = true;
-            StartCoroutine(Opening());
+            if (!deferred) Begin();
         }
 
         IEnumerator Opening()

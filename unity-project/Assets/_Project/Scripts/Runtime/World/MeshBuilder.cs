@@ -57,6 +57,38 @@ namespace Undertow
             T.Add(i0); T.Add(i2); T.Add(i1);
         }
 
+        /// <summary>
+        /// A picture or a line of writing that faces +Z and reads the right way round from there: the viewer
+        /// stands on the +Z side, sees +X on their left, so the left edge of the texture (u = 0) is at x1.
+        /// z0 is the depth of the bottom edge, z1 of the top edge (a leaning sheet has z1 != z0).
+        /// </summary>
+        public void FrontQuad(float x0, float x1, float y0, float y1, float z0, float z1)
+        {
+            float lo = Mathf.Min(x0, x1), hi = Mathf.Max(x0, x1);
+            QuadUV(new Vector3(hi, y0, z0), new Vector3(lo, y0, z0), new Vector3(lo, y1, z1), new Vector3(hi, y1, z1),
+                new Vector2(0, 0), new Vector2(1, 0), new Vector2(1, 1), new Vector2(0, 1));
+        }
+
+        /// <summary>
+        /// The same wrapped round a vertical post of the given radius (a mast): an arc 'width' metres long on the
+        /// +Z side of the axis x = 0, z = 0, standing 'lift' off the surface.
+        /// </summary>
+        public void FrontArc(float radius, float width, float y0, float y1, float lift = 0.004f, int segments = 10)
+        {
+            float r = radius + lift;
+            float half = width * 0.5f / Mathf.Max(0.05f, radius);      // half angle in radians
+            for (int i = 0; i < segments; i++)
+            {
+                float k0 = i / (float)segments, k1 = (i + 1) / (float)segments;
+                // u = 0 at the viewer's left = +X
+                float a0 = Mathf.Lerp(half, -half, k0), a1 = Mathf.Lerp(half, -half, k1);
+                var p0 = new Vector3(Mathf.Sin(a0) * r, 0f, Mathf.Cos(a0) * r);
+                var p1 = new Vector3(Mathf.Sin(a1) * r, 0f, Mathf.Cos(a1) * r);
+                QuadUV(p0 + Vector3.up * y0, p1 + Vector3.up * y0, p1 + Vector3.up * y1, p0 + Vector3.up * y1,
+                    new Vector2(k0, 0), new Vector2(k1, 0), new Vector2(k1, 1), new Vector2(k0, 1));
+            }
+        }
+
         public void Tri(Vector3 a, Vector3 b, Vector3 c)
         {
             var n = Vector3.Cross(c - a, b - a).normalized;

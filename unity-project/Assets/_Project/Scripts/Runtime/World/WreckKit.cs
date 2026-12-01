@@ -249,7 +249,7 @@ namespace Undertow
                 {
                     var sc = dc + Vector3.up * 1.6f + u * 0.9f + n * 0.55f;
                     w.Kit.Box(chunk, "iron", sc + Vector3.up * 0.35f - n * 0.25f, new Vector3(0.03f, 0.03f, 0.7f), rot);
-                    w.Kit.Box(chunk, "plaque", sc, new Vector3(0.04f, 0.5f, 0.7f), rot * Quaternion.Euler(0, 90, 0));
+                    w.Kit.Box(chunk, "sign", sc, new Vector3(0.04f, 0.5f, 0.7f), rot * Quaternion.Euler(0, 90, 0));
                 }
             }
         }

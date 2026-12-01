@@ -66,6 +66,56 @@ namespace Undertow
             return s;
         }
 
+        /// <summary>0..1 while <see cref="PreloadSteps"/> runs; 1 once the short sounds are in memory.</summary>
+        public float PreloadProgress { get; private set; }
+        bool _preloaded;
+
+        /// <summary>
+        /// Loads the short sounds (steps, bells, effects, interface) in the background, a handful at a time,
+        /// so that none of them has to be read from disk in the middle of play. Their names come from
+        /// Resources/Undertow/audio_index (written by the build); without that file sounds load on first use
+        /// as before. Runs once per session. Long clips (ambience, music) are streamed and not touched.
+        /// </summary>
+        public System.Collections.IEnumerator PreloadSteps(int atOnce = 6)
+        {
+            if (_preloaded) { PreloadProgress = 1f; yield break; }
+            _preloaded = true;
+            PreloadProgress = 0f;
+            var index = Resources.Load<TextAsset>("Undertow/audio_index");
+            if (index == null) { PreloadProgress = 1f; yield break; }
+            var names = new List<string>();
+            foreach (var raw in index.text.Split('\n'))
+            {
+                string n = raw.Trim();
+                if (n.Length > 0 && !n.StartsWith("#") && !_clips.ContainsKey(n)) names.Add(n);
+            }
+            var pending = new List<KeyValuePair<string, ResourceRequest>>();
+            int next = 0, done = 0;
+            float started = Time.realtimeSinceStartup;
+            while (done < names.Count)
+            {
+                while (pending.Count < atOnce && next < names.Count)
+                {
+                    string n = names[next++];
+                    pending.Add(new KeyValuePair<string, ResourceRequest>(n, Resources.LoadAsync<AudioClip>("Undertow/Audio/" + n)));
+                }
+                for (int i = pending.Count - 1; i >= 0; i--)
+                {
+                    var req = pending[i].Value;
+                    if (req != null && !req.isDone) continue;
+                    var clip = req != null ? req.asset as AudioClip : null;
+                    if (clip != null && !_clips.ContainsKey(pending[i].Key)) _clips[pending[i].Key] = clip;
+                    pending.RemoveAt(i);
+                    done++;
+                }
+                PreloadProgress = names.Count > 0 ? done / (float)names.Count : 1f;
+                // a stuck disk must not hold the loading screen for ever: the rest loads on first use
+                if (Time.realtimeSinceStartup - started > 20f) break;
+                yield return null;
+            }
+            PreloadProgress = 1f;
+        }
+
         public AudioClip Clip(string id)
         {
             if (string.IsNullOrEmpty(id)) return null;

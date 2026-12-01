@@ -14,6 +14,7 @@ namespace Undertow.Editor
     {
         public const string TextureRoot = "Assets/_Project/Resources/Undertow/Textures/";
         public const string UiRoot = "Assets/_Project/Resources/Undertow/UI/";
+        public const string WritingRoot = "Assets/_Project/Resources/Undertow/Writing/";
         public const string AudioRoot = "Assets/_Project/Resources/Undertow/Audio/";
 
         void OnPreprocessTexture()
@@ -35,6 +36,24 @@ namespace Undertow.Editor
                 importer.textureCompression = TextureImporterCompression.CompressedHQ;
                 importer.isReadable = false;
                 importer.alphaSource = TextureImporterAlphaSource.None;
+            }
+            else if (assetPath.StartsWith(WritingRoot))
+            {
+                // world lettering: "w_" files are white strokes on black and their brightness becomes the opacity,
+                // so only the strokes are drawn on the wall; "p_" files are ordinary printed sheets
+                bool sheet = Path.GetFileNameWithoutExtension(assetPath).StartsWith("p_");
+                importer.textureType = TextureImporterType.Default;
+                importer.sRGBTexture = true;
+                importer.mipmapEnabled = true;
+                importer.streamingMipmaps = false;
+                importer.filterMode = FilterMode.Trilinear;
+                importer.anisoLevel = 4;
+                importer.wrapMode = TextureWrapMode.Clamp;
+                importer.maxTextureSize = 1024;
+                importer.textureCompression = TextureImporterCompression.CompressedHQ;
+                importer.isReadable = false;
+                importer.alphaSource = sheet ? TextureImporterAlphaSource.None : TextureImporterAlphaSource.FromGrayScale;
+                importer.alphaIsTransparency = !sheet;
             }
             else if (assetPath.StartsWith(UiRoot))
             {
@@ -67,7 +86,7 @@ namespace Undertow.Editor
         public static void ConfigureAllProjectAssets()
         {
             int n = 0;
-            foreach (var root in new[] { TextureRoot, UiRoot, AudioRoot })
+            foreach (var root in new[] { TextureRoot, UiRoot, WritingRoot, AudioRoot })
             {
                 if (!Directory.Exists(root)) continue;
                 foreach (var path in Directory.GetFiles(root))

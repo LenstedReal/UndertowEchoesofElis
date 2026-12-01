@@ -90,6 +90,7 @@ namespace Undertow
             UI = UIRoot.Create(go.transform);
             Flow = go.AddComponent<SceneFlow>();
             Settings.Apply();
+            Gfx.ResetAutoScale();
             SceneManager.sceneLoaded += Flow.OnSceneLoaded;
         }
 
@@ -103,6 +104,7 @@ namespace Undertow
         void Update()
         {
             Game.Input?.Tick();
+            Gfx.Tick(Time.unscaledDeltaTime);
             Game.UI?.Tick();
         }
 

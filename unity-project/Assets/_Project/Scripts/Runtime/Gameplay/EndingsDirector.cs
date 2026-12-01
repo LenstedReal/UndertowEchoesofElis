@@ -12,6 +12,16 @@ namespace Undertow
     /// </summary>
     public sealed class EndingsDirector : MonoBehaviour
     {
+        Camera _camera;
+        HDAdditionalCameraData _camData;
+
+        void ApplyCameraSettings() => Gfx.ApplyCamera(_camera, _camData);
+
+        void OnDestroy()
+        {
+            if (Game.Settings != null) Game.Settings.Changed -= ApplyCameraSettings;
+        }
+
         GameState _s;
         Transform _cam;
         Atmos _atmos;
@@ -41,7 +51,10 @@ namespace Undertow
             cam.farClipPlane = 500f;
             cam.fieldOfView = 40f;
             var hd = camGo.AddComponent<HDAdditionalCameraData>();
-            hd.antialiasing = HDAdditionalCameraData.AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+            _camera = cam;
+            _camData = hd;
+            Gfx.ApplyCamera(cam, hd);
+            Game.Settings.Changed += ApplyCameraSettings;
             Game.Audio.BindListener(camGo.AddComponent<AudioListener>());
             _cam = camGo.transform;
             bool dawn = e != EndingId.Undertow;

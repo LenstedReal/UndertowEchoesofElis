@@ -71,6 +71,7 @@ namespace Undertow
         RectTransform _loading;
         Text _loadTitle, _loadLine, _loadTip;
         Image _spinner;
+        Image _loadBarBack, _loadBar;
         Text _version;
         RectTransform _diagPanel;
         Image _diagBg;
@@ -137,7 +138,7 @@ namespace Undertow
             diagBg.raycastTarget = false;
             _diagBg = diagBg;
             _diagPanel = (RectTransform)diagBg.transform;
-            UIKit.Anchor(_diagPanel, new Vector2(0, 1), new Vector2(0, 1), new Vector2(12, -12), new Vector2(1240, 210));
+            UIKit.Anchor(_diagPanel, new Vector2(0, 1), new Vector2(0, 1), new Vector2(12, -12), new Vector2(1240, 236));
             _diag = UIKit.Label(_diagPanel, "Text", "", 19, FontRole.Ui, TextAnchor.UpperLeft, new Color(1f, 0.97f, 0.86f, 1f));
             UIKit.Stretch((RectTransform)_diag.transform, 14, 10, 14, 10);
             _diag.raycastTarget = false;
@@ -170,6 +171,15 @@ namespace Undertow
             _loadLine.fontStyle = FontStyle.Italic;
             _loadTip = UIKit.Label(_loading, "Tip", "", 24, FontRole.Ui, TextAnchor.MiddleCenter, UIKit.Faint);
             UIKit.Anchor((RectTransform)_loadTip.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 90), new Vector2(1400, 60));
+            _loadBarBack = UIKit.Image(_loading, "BarBack", new Color(1f, 1f, 1f, 0.07f));
+            UIKit.Anchor((RectTransform)_loadBarBack.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -92f), new Vector2(520f, 3f));
+            _loadBar = UIKit.Image(_loadBarBack.transform, "Bar", UIKit.Accent);
+            var bar = (RectTransform)_loadBar.transform;
+            bar.anchorMin = new Vector2(0f, 0f);
+            bar.anchorMax = new Vector2(0f, 1f);
+            bar.pivot = new Vector2(0f, 0.5f);
+            bar.anchoredPosition = Vector2.zero;
+            bar.sizeDelta = Vector2.zero;
             _spinner = UIKit.Image(_loading, "Spinner", UIKit.Accent, UIKit.Ring);
             UIKit.Anchor((RectTransform)_spinner.transform, new Vector2(1, 0), new Vector2(0.5f, 0.5f), new Vector2(-70, 70), new Vector2(46, 46));
             _loading.gameObject.SetActive(false);
@@ -322,7 +332,10 @@ namespace Undertow
             sb.Append("CPU  ").Append(SystemInfo.processorType).Append("  ·  RAM ").Append(SystemInfo.systemMemorySize).Append(" MB  ·  ")
               .Append(SystemInfo.operatingSystem).Append('\n');
             sb.Append("Screen  ").Append(Screen.width).Append('x').Append(Screen.height).Append("  ·  ").Append(Screen.fullScreenMode)
-              .Append("  ·  quality ").Append(Game.Settings.Quality).Append("  ·  vsync ").Append(Game.Settings.VSync ? "on" : "off").Append('\n');
+              .Append("  ·  quality ").Append(Game.Settings.Quality).Append(Game.Settings.QualityIsCustom ? "*" : "").Append("  ·  vsync ").Append(Game.Settings.VSync ? "on" : "off").Append('\n');
+            sb.Append("Render  ").Append(Gfx.Scale.ToString("0", inv)).Append("%").Append(Game.Settings.RenderScale == 0 ? " auto" : "").Append(Gfx.ScaleSupported ? "" : " (not active)")
+              .Append("  ·  shadows ").Append(Game.Settings.Shadows).Append("  ·  fog ").Append(Game.Settings.Fog).Append("  ·  ao ").Append(Game.Settings.AmbientOcclusion ? "on" : "off")
+              .Append("  ·  ").Append(SystemInfo.graphicsDeviceType).Append('\n');
             sb.Append("Scene  ").Append(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
             var act = Game.Act;
             if (act != null)
@@ -403,9 +416,23 @@ namespace Undertow
             _loadTitle.font = UIKit.F(FontRole.Title);
             _loadLine.font = UIKit.F(FontRole.Document);
             _loadTip.font = UIKit.F(FontRole.Ui);
+            SetLoadingProgress(0f);
             _loading.gameObject.SetActive(true);
             RefreshMode();
         }
+
+        /// <summary>0..1: how far the chapter behind the loading card has been assembled.</summary>
+        public void SetLoadingProgress(float p)
+        {
+            LoadingProgress = Mathf.Clamp01(p);
+            if (_loadBar == null) return;
+            float w = ((RectTransform)_loadBarBack.transform).sizeDelta.x;
+            ((RectTransform)_loadBar.transform).sizeDelta = new Vector2(w * LoadingProgress, 0f);
+            _loadBarBack.enabled = LoadingProgress > 0f;
+            _loadBar.enabled = LoadingProgress > 0f;
+        }
+
+        public float LoadingProgress { get; private set; }
 
         public void HideLoading()
         {

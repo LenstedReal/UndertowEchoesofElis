@@ -29,6 +29,17 @@ namespace Undertow.Editor
                 // GraphicsSettings.asset already lists them; this is the safety net, not a reason to stop the build
                 Debug.LogWarning("[Undertow] could not check Always Included Shaders: " + ex.Message);
             }
+            try
+            {
+                // the HDRP asset in the repository is a bare file: the options the game relies on (render scale,
+                // unused features switched off) are written here so that a cloud build has them too
+                UndertowProjectSetup.EnsurePipeline();
+                UndertowProjectSetup.EnsurePlayerSettings();
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogWarning("[Undertow] could not configure the HDRP asset: " + ex.Message + " (the game still runs; render scale will not be active)");
+            }
             int mats = UndertowProjectSetup.BakeMaterials();
             if (mats < MatLib.Defs.Length)
                 throw new BuildFailedException("[Undertow] material bake failed (" + mats + "/" + MatLib.Defs.Length +

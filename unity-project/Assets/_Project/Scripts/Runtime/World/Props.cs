@@ -376,8 +376,8 @@ namespace Undertow
         public static PropMesh Framed(string canvas, float w, float h, string frame = "wood_dark", float depth = 0.05f)
         {
             var p = new PropMesh();
-            p[canvas].QuadUV(new Vector3(-w * 0.5f, 0, depth + 0.002f), new Vector3(w * 0.5f, 0, depth + 0.002f), new Vector3(w * 0.5f, h, depth + 0.002f), new Vector3(-w * 0.5f, h, depth + 0.002f),
-                new Vector2(0, 0), new Vector2(1, 0), new Vector2(1, 1), new Vector2(0, 1));
+            // the picture sits on the backing board, set back inside the frame, and faces the room (+Z)
+            p[canvas].FrontQuad(-w * 0.5f, w * 0.5f, 0, h, 0.012f, 0.012f);
             float t = 0.07f;
             p[frame].Box(new Vector3(0, -t * 0.5f, depth * 0.5f), new Vector3(w + 2 * t, t, depth + 0.02f), Id);
             p[frame].Box(new Vector3(0, h + t * 0.5f, depth * 0.5f), new Vector3(w + 2 * t, t, depth + 0.02f), Id);
@@ -391,8 +391,7 @@ namespace Undertow
         public static PropMesh Pinned(string mat, float w, float h)
         {
             var p = new PropMesh();
-            p[mat].QuadUV(new Vector3(-w * 0.5f, 0, 0.004f), new Vector3(w * 0.5f, 0, 0.004f), new Vector3(w * 0.5f, h, 0.012f), new Vector3(-w * 0.5f, h, 0.012f),
-                new Vector2(0, 0), new Vector2(1, 0), new Vector2(1, 1), new Vector2(0, 1));
+            p[mat].FrontQuad(-w * 0.5f, w * 0.5f, 0, h, 0.004f, 0.012f);
             p["brass"].Cylinder(new Vector3(0, h - 0.03f, 0.012f), Quaternion.Euler(90, 0, 0), 0.008f, 0.007f, 0.007f, 6);
             return p;
         }

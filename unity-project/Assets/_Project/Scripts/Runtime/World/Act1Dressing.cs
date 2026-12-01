@@ -229,8 +229,7 @@ namespace Undertow
             // the ship's name on the inside of the stern bulwark: the first thing you read when you turn round
             var nb = new PropMesh();
             nb["wood_dark"].Box(new Vector3(0, 0, -0.02f), new Vector3(2.9f, 0.5f, 0.04f), Quaternion.identity);
-            nb["nameboard_req"].QuadUV(new Vector3(-1.38f, -0.21f, 0.002f), new Vector3(1.38f, -0.21f, 0.002f), new Vector3(1.38f, 0.21f, 0.002f), new Vector3(-1.38f, 0.21f, 0.002f),
-                new Vector2(0, 0), new Vector2(1, 0), new Vector2(1, 1), new Vector2(0, 1));
+            nb["nameboard_req"].FrontQuad(-1.38f, 1.38f, -0.21f, 0.21f, 0.002f, 0.002f);
             nb.BakeInto(w.Kit, "stern", new Vector3(CX, 0.62f, 0.045f), Quaternion.identity);
         }
 
@@ -425,12 +424,7 @@ namespace Undertow
                 g.BakeInto(w.Kit, "a1_main", new Vector3(2.35f, 0f, z + 2.4f), Quaternion.identity);
                 g.BakeInto(w.Kit, "a1_main", new Vector3(13.65f, 0f, z + 2.4f), Quaternion.identity);
             }
-            // the carving is cut into a board strapped to the main mast
-            var board = new PropMesh();
-            board["wood"].Box(new Vector3(0, 0, -0.02f), new Vector3(0.04f, 0.48f, 1.0f), Quaternion.identity);
-            board.BakeInto(w.Kit, "a1_main", new Vector3(8.55f, 1.45f, 29.4f), Quaternion.identity);
-            foreach (float dy in new[] { -0.18f, 0.18f })
-                w.Kit.B("a1_main", "iron").Cylinder(new Vector3(CX, 1.45f + dy - 0.02f, 29.4f), Quaternion.identity, 0.04f, 0.565f, 0.565f, 18, false);
+            // (the words on the main mast are cut into the mast itself: ItemFactory, "carving")
             // capstan
             var cap = new PropMesh();
             cap["wood_dark"].Lathe(Vector3.zero, Quaternion.identity, new[] { new Vector2(0.62f, 0f), new Vector2(0.62f, 0.14f), new Vector2(0.42f, 0.2f), new Vector2(0.36f, 0.7f), new Vector2(0.5f, 0.78f), new Vector2(0.5f, 0.92f), new Vector2(0f, 0.95f) }, 16);

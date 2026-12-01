@@ -94,7 +94,11 @@ namespace Undertow
     /// <summary>Builds an act: compiled geometry, dressing, items, blockers, atmosphere.</summary>
     public static class WorldBuilder
     {
-        public static World Build(ActDef act, GameState state)
+        /// <summary>
+        /// Assembles the act. With <paramref name="finishMeshes"/> false the chunk meshes are left for
+        /// <see cref="Kit.FinishSteps"/> (the loading screen builds them over several frames).
+        /// </summary>
+        public static World Build(ActDef act, GameState state, bool finishMeshes = true)
         {
             var w = new World { Act = act };
             var rootGo = new GameObject("World_" + act.SceneName);
@@ -117,7 +121,7 @@ namespace Undertow
             ItemFactory.SpawnAll(w, state);
             BlockerFactory.SpawnAll(w, state);
             dressing.Light(w, state);
-            w.Kit.Finish();
+            if (finishMeshes) w.Kit.Finish();
             return w;
         }
     }

@@ -16,6 +16,8 @@ The fonts are bundled unmodified. They may be redistributed with the game; they 
 
 Chinese, Japanese and Korean text is drawn with fonts already installed on Windows (Microsoft YaHei, Yu Gothic, Malgun Gothic). Those fonts are not distributed with the game.
 
+The Chinese, Japanese and Korean versions of the in-world lettering images (`Assets/_Project/Resources/Undertow/Writing/`) were drawn with Noto Sans CJK and Noto Serif CJK (Google and Adobe, SIL Open Font License 1.1). The font files themselves are not distributed with the game; only images drawn with them are.
+
 ## Unity packages
 
 Unity Engine and the packages listed in `Packages/manifest.json` (High Definition Render Pipeline, Input System, uGUI, Test Framework and their dependencies) are installed by the Unity Package Manager under their own Unity licences. They are not stored in this repository.

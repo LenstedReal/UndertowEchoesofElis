@@ -118,7 +118,6 @@ namespace Undertow
                     Option("ui.opt.captions", () => On(s.SoundCaptions), d => { s.SoundCaptions = !s.SoundCaptions; Changed(); }, "ui.help.captions");
                     Option("ui.opt.arrows", () => On(s.DirectionArrows), d => { s.DirectionArrows = !s.DirectionArrows; Changed(); }, "ui.help.arrows");
                     Slider("ui.opt.sanity_fx", () => s.SanityEffects, v => { s.SanityEffects = v; Changed(); }, () => Pct(s.SanityEffects), 0.1f, "ui.help.sanity_fx");
-                    Option("ui.opt.motion_blur", () => On(s.MotionBlur), d => { s.MotionBlur = !s.MotionBlur; Changed(); });
                     Option("ui.opt.toggle_sprint", () => On(s.ToggleSprint), d => { s.ToggleSprint = !s.ToggleSprint; Changed(); });
                     Option("ui.opt.toggle_crouch", () => On(s.ToggleCrouch), d => { s.ToggleCrouch = !s.ToggleCrouch; Changed(); });
                     Option("ui.opt.toggle_listen", () => On(s.ToggleListen), d => { s.ToggleListen = !s.ToggleListen; Changed(); });
@@ -129,13 +128,31 @@ namespace Undertow
                     Option("ui.opt.resolution", () => ResText(), d => StepRes(d));
                     Option("ui.opt.vsync", () => On(s.VSync), d => { s.VSync = !s.VSync; ChangedApply(); });
                     Option("ui.opt.frame_cap", () => s.FrameCap == 0 ? loc["ui.unlimited"] : s.FrameCap + " fps", d => { s.FrameCapIndex = (s.FrameCapIndex + d + GameSettings.FrameCaps.Length) % GameSettings.FrameCaps.Length; ChangedApply(); }, "ui.help.frame_cap");
-                    Option("ui.opt.quality", () => loc[GameSettings.QualityKeys[Mathf.Clamp(s.Quality, 0, 3)]], d => { s.Quality = (s.Quality + d + 4) % 4; ChangedApply(); }, "ui.help.quality");
-                    Option("ui.opt.aa", () => loc["ui.aa." + Mathf.Clamp(s.AntiAliasing, 0, 3)], d => { s.AntiAliasing = (s.AntiAliasing + d + 4) % 4; Changed(); });
+                    Option("ui.opt.quality", () => loc[GameSettings.QualityKeys[Mathf.Clamp(s.Quality, 0, GameSettings.QualityCount - 1)]] + (s.QualityIsCustom ? "  *" : ""), d =>
+                    {
+                        s.ApplyPreset((s.Quality + d + GameSettings.QualityCount) % GameSettings.QualityCount);
+                        Gfx.ResetAutoScale();
+                        ChangedApply();
+                        Refill();
+                    }, "ui.help.quality");
+                    Option("ui.opt.render_scale", () => s.RenderScale == 0 ? loc["ui.auto"] + "  (" + Mathf.RoundToInt(Gfx.Scale) + "%)" : s.RenderScale + "%", d =>
+                    {
+                        s.RenderScaleIndex = (s.RenderScaleIndex + d + GameSettings.RenderScales.Length) % GameSettings.RenderScales.Length;
+                        Gfx.ResetAutoScale();
+                        Changed();
+                    }, "ui.help.render_scale");
+                    Option("ui.opt.shadows", () => loc["ui.level." + Mathf.Clamp(s.Shadows, 0, 3)], d => { s.Shadows = (s.Shadows + d + 4) % 4; Changed(); }, "ui.help.shadows");
+                    Option("ui.opt.fog", () => loc[s.Fog == 0 ? "ui.fog.simple" : "ui.level." + Mathf.Clamp(s.Fog, 1, 3)], d => { s.Fog = (s.Fog + d + 4) % 4; Changed(); }, "ui.help.fog");
+                    Option("ui.opt.ao", () => On(s.AmbientOcclusion), d => { s.AmbientOcclusion = !s.AmbientOcclusion; Changed(); }, "ui.help.ao");
+                    Option("ui.opt.textures", () => loc[s.TextureQuality == 0 ? "ui.tex.half" : "ui.tex.full"], d => { s.TextureQuality = 1 - s.TextureQuality; ChangedApply(); }, "ui.help.textures");
+                    Option("ui.opt.aa", () => loc["ui.aa." + Mathf.Clamp(s.AntiAliasing, 0, 3)], d => { s.AntiAliasing = (s.AntiAliasing + d + 4) % 4; Changed(); }, "ui.help.aa");
                     Slider("ui.opt.brightness", () => Mathf.InverseLerp(-2f, 2f, s.Brightness), v => { s.Brightness = Mathf.Round(Mathf.Lerp(-2f, 2f, v) * 10f) / 10f; Changed(); }, () => (s.Brightness >= 0 ? "+" : "") + s.Brightness.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture), 0.025f, "ui.help.brightness");
                     ActionRow("ui.opt.calibrate", () => Game.UI.Push(new BrightnessScreen(false)));
+                    Option("ui.opt.bloom", () => On(s.Bloom), d => { s.Bloom = !s.Bloom; Changed(); }, "ui.help.bloom");
+                    Option("ui.opt.motion_blur", () => On(s.MotionBlur), d => { s.MotionBlur = !s.MotionBlur; Changed(); }, "ui.help.motion_blur");
                     Option("ui.opt.film_grain", () => On(s.FilmGrain), d => { s.FilmGrain = !s.FilmGrain; Changed(); });
                     Option("ui.opt.chromatic", () => On(s.ChromaticAberration), d => { s.ChromaticAberration = !s.ChromaticAberration; Changed(); });
-                    Option("ui.opt.dof", () => On(s.DepthOfField), d => { s.DepthOfField = !s.DepthOfField; Changed(); });
+                    Option("ui.opt.dof", () => On(s.DepthOfField), d => { s.DepthOfField = !s.DepthOfField; Changed(); }, "ui.help.dof");
                     break;
                 case 3:
                     Slider("ui.opt.master", () => s.Master, v => { s.Master = v; Changed(); }, () => Pct(s.Master), 0.05f);
@@ -157,6 +174,17 @@ namespace Undertow
             UIKit.ChainVertical(_rows);
             FirstSelected = _rows.Count > 0 ? _rows[0] : null;
             _scroll.verticalNormalizedPosition = 1f;
+        }
+
+        /// <summary>Rebuilds the rows and keeps the cursor on the row it was on (a preset changes several rows at once).</summary>
+        void Refill()
+        {
+            var es = EventSystem.current;
+            int idx = es != null && es.currentSelectedGameObject != null ? _rows.FindIndex(r => r != null && r.gameObject == es.currentSelectedGameObject) : -1;
+            float pos = _scroll != null ? _scroll.verticalNormalizedPosition : 1f;
+            Fill();
+            if (_scroll != null) _scroll.verticalNormalizedPosition = pos;
+            Select(idx >= 0 && idx < _rows.Count ? _rows[idx] : FirstSelected);
         }
 
         // ------------------------------------------------------------------ rows

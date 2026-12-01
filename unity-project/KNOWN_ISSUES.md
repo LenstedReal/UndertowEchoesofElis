@@ -1,4 +1,4 @@
-# Bilinen durumlar ve sınırlar — v0.3.3 (22 Kasım 2026)
+# Bilinen durumlar ve sınırlar — v0.4.0 (1 Aralık 2026)
 
 Bu liste, yapılmamış ya da burada doğrulanamamış her şeyi açıkça yazar.
 
@@ -7,7 +7,32 @@ Bu liste, yapılmamış ya da burada doğrulanamamış her şeyi açıkça yazar
 - **0.3.0:** Unity Build Automation gerçek Unity'de hatasız derledi (#4). Build bulut bilgisayarda (AirGPU, NVIDIA L4, Windows Server 2025) açıldı: oyun çalıştı, sesler geldi, ekran tamamen pembeydi → 0.3.1'de düzeltildi.
 - **0.3.1:** aynı makinede açıldı, görüntü doğru. Parlaklık ekranı yalnızca klavye/kolla geçildiği için telefondan ilerlenemedi → 0.3.2.
 - **0.3.2:** ana menüye kadar gelindi; menü görseli üst üste binmişti, açılış ekranlarının sırası karışık göründü → 0.3.3'te düzeltildi.
-- **0.3.3 henüz hiçbir gerçek makinede açılmadı.** Aşağıdaki "Doğrulanmadı" bölümü bu sürüm için geçerlidir.
+- **Eski bir bilgisayarda oynanış (büyük olasılıkla 0.3.2, dokunmatik tuşlu sürüm):** oyun açıldı ve oynandı. Yer yer dondu, hafif takıldı, açılış ekranları gecikti; bir kez Windows mavi ekran verip yeniden başladı; tebeşir yazısı duvarda görünmüyordu → 0.4.0 donmalara, takılmaya ve yazılara yöneliktir. **Mavi ekranın sebebi bilinmiyor** (aşağıda).
+- **0.3.3 ve 0.4.0 henüz hiçbir gerçek makinede açılmadı.** Aşağıdaki "Doğrulanmadı" bölümü bu sürümler için geçerlidir.
+
+## 0.4.0'da nasıl test edildi
+
+Çalışma sırasında bulut ortamı sıfırlandı; commit edilmemiş değişiklikler ve test araçları kayboldu. Değişiklikler yeniden yazıldı, araçlar yeniden kurulmadı. Bu yüzden 0.4.0'ın güvencesi 0.3.3'ünkinden **zayıftır**:
+
+- Sıfırlamadan önce: grafik ayarları, aşamalı yükleme ve dünyadaki yazı sistemi derleme kapısından geçti (0 hata); grafik ayarları ve yükleme başsız benzetimde koştu (201 kontrolün 200'ü; kalan biri eski kalite numaralandırmasını bekleyen test beklentisiydi).
+- Sıfırlamadan sonra: yeniden yazılan kod yalnızca Unity'siz **fark denetiminden** geçti (0.3.3'e göre yeni sözdizimi/tip hatası yok). Derleme kapısı, 53 mantık testi ve başsız benzetim 0.4.0 koduyla **koşulmadı**.
+- Dünyadaki yazı sistemi (duvara oturtma, dile göre görsel, saydam mürekkep malzemeleri) hiç çalıştırılmadı ve hiç görülmedi. İlk gerçek build'de bakılacak ilk yer burasıdır: yazı duvarın içinde kalabilir, ters ya da soluk görünebilir.
+- Otomatik çizim ölçeği ve yeni kalite kademeleri gerçek donanımda ölçülmedi; eşik değerleri hesapla seçildi.
+
+## Mavi ekran
+
+Bir oyun tek başına Windows'u mavi ekrana düşüremez; mavi ekranı sürücü ya da donanım verir (çoğunlukla ekran kartı sürücüsü, aşırı ısınma, bellek ya da güç kaynağı). Oyun yalnızca o sorunu tetikleyecek kadar yük bindirir. 0.4.0 yükü azaltır (düşük kademeler, çizim ölçeği, sisin kapanması) ama sebebi bulmadan "düzeldi" denemez. Teşhis için gerekenler: mavi ekrandaki durdurma kodu (örn. `VIDEO_TDR_FAILURE`), ekran kartı ve işlemci modeli, RAM, Windows sürümü, mümkünse `Player.log` ve F3 panelinin fotoğrafı.
+
+## 1.0.0 için kalanlar
+
+1. Gerçek bir açılış: logodan sonra oyuna özgü giriş sahnesi ve Yeni Oyun girişi; açılış ekranlarının geçişleri.
+2. Parlaklık (gama) ekranının yenilenmesi.
+3. Görseller: gemi duvarları hâlâ düz levha, yelkenler kare yama; kaplama ve geometri ayrıntısı; fener ışığının rengi fazla kırmızı-turuncu.
+4. İnsan figürü (şimdilik yalnızca siluet).
+5. Özel fare imleci.
+6. Kontrol hatırlatma kartı, günlüğü kapatma tuşları, ayarları sıfırlarken onay.
+7. Derleme kapısı ve başsız benzetimin yeniden kurulması; dört bölüm, üç son ve kayıt sisteminin 0.4.0 koduyla baştan sona koşulması.
+8. Gerçek donanımda ölçüm (2026 üst seviye bir bilgisayar ve 10 yıllık bir bilgisayar) ve mavi ekranın teşhisi.
 
 ## 0.3.3'te nasıl test edildi
 
@@ -17,7 +42,7 @@ Bu benzetimin **göremediği** şeyler: gerçek görüntü (ışık, sis, gölge
 
 ## Doğrulanmadı
 
-1. **Unity Editor'de hiç açılmadı.** Kod, Unity 6000.3.27f1 / HDRP 17.3.0 / Input System 1.11.2 / uGUI kaynak kodundan üretilmiş API taslaklarına karşı derlendi (0 hata, 0 uyarı). Önceki sürümleri Build Automation gerçek Unity'de derledi; 0.3.3 için yeni build alınmalı.
+1. **Unity Editor'de hiç açılmadı.** Kod, Unity 6000.3.27f1 / HDRP 17.3.0 / Input System 1.11.2 / uGUI kaynak kodundan üretilmiş API taslaklarına karşı derlendi (0 hata, 0 uyarı). Önceki sürümleri Build Automation gerçek Unity'de derledi; 0.4.0 için yeni build alınmalı (0.4.0'ın derleme durumu yukarıda).
 2. **Gerçek ekranda oynanmadı.** Dört bölüm hem mantık katmanında hem başsız benzetimde baştan sona oynatıldı; 3B dünyada gerçek ışık ve sesle bir insan tarafından denenmedi. Görsel kusurlar (yanlış yöne bakan eşya, birbirine giren dekor, fazla karanlık köşe) ilk gerçek testte çıkabilir.
 3. **Işık artık çok daha karanlık.** 0.3.3 ışık birimini düzeltti (lümen → kandela) ve kapalı mekânların ortam ışığını devreye aldı; sahneler 0.3.2'dekinden belirgin biçimde karanlık. Değerler hesapla ayarlandı, gözle değil. Fazla karanlıksa Ayarlar → Görüntü → Parlaklık; yine yetmezse bildir, pozlama değerini değiştiririm.
 4. **Testler Unity'de koşmadı.** 53 test .NET 8 üzerinde kendi küçük NUnit uyumlu koşucumla geçti. Unity Test Runner'da (Mono) aynı sonucu vermeleri beklenir ama denenmedi.
@@ -28,7 +53,7 @@ Bu benzetimin **göremediği** şeyler: gerçek görüntü (ışık, sis, gölge
 
 - Windows 10 21H1 (derleme 19043) ya da daha yenisi ve **DirectX 11 destekli, compute shader çalıştırabilen** bir ekran kartı şart. Windows 7 / 8.1'de açılmaz.
 - İşlemciye gömülü eski grafiklerde (Intel HD 4000 / 4600 gibi) açılsa bile çok düşük kare hızı beklenir. O dönemin orta-üst ayrı kartlarında (GTX 660 / 760, R9 270 sınıfı) Düşük kalitede denenebilir. **Hiçbiri ölçülmedi.**
-- Oyun zayıf kartlarda ilk açılışta kendiliğinden Düşük kaliteyle başlar. Takılıyorsa: Ayarlar → Görüntü'den çözünürlüğü düşür, kenar yumuşatmayı ve alan derinliğini kapat.
+- Oyun zayıf kartlarda ilk açılışta kendiliğinden Çok düşük ya da Düşük kademeyle başlar. Takılıyorsa: Ayarlar → Görüntü'de Çizim ölçeği'ni Otomatik yap ya da düşür, Sis'i Sade, Gölgeler'i Kapalı yap; yetmezse çözünürlüğü düşür.
 - Açılmazsa ya da siyah ekran gelirse: ekran kartı sürücüsünü güncelle. Sebep `Player.log` dosyasına yazılır (`%USERPROFILE%\AppData\LocalLow\LenstedReal\` altındaki oyun klasöründe); o dosyayı ya da F3 panelinin fotoğrafını gönder.
 
 ## Donanım

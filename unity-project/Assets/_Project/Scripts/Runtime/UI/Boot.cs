@@ -107,13 +107,17 @@ namespace Undertow
             var bg = UIKit.Image(root, "Bg", Color.black);
             UIKit.Stretch((RectTransform)bg.transform);
             bg.transform.SetAsFirstSibling();
-            Frame("Language · Dil · Sprache · Langue · Idioma · 言語", null, 160f);
+            Frame("Language  ·  Dil", "Sprache · Langue · Idioma · Язык · 语言 · 言語 · 언어", 170f);
+            if (SubText != null) SubText.font = Game.Loc.NamesFont();
+            if (SubText != null) SubText.fontStyle = FontStyle.Normal;
             string current = Game.Loc.Language.Code;
             Selectable pick = null;
             foreach (var l in LocTable.Languages)
             {
                 var lang = l;
-                var b = ButtonText(l.NativeName + (l.Reviewed ? "" : "  <size=20><color=#5c5e60>(draft)</color></size>"), () => Choose(lang.Code), false, 32);
+                var b = ButtonText(l.NativeName, () => Choose(lang.Code), false, 32);
+                // Chinese, Japanese and Korean names need a font that has the characters
+                if (l.Cjk) b.Label.font = Game.Loc.NamesFont();
                 if (l.Code == current) pick = b;
             }
             Finish();
