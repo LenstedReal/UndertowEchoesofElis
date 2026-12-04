@@ -169,7 +169,7 @@ namespace Undertow
             if (_mode == Mode.Load)
             {
                 var del = UIKit.Label(root, "DelHint", (Game.Input.UsingGamepad ? "[Y]" : "[Del]") + "  " + Game.Loc["ui.slot_delete"], 22, FontRole.Ui, TextAnchor.LowerLeft, UIKit.Faint);
-                UIKit.Anchor((RectTransform)del.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(150, 40), new Vector2(600, 40));
+                UIKit.Anchor((RectTransform)del.transform, new Vector2(0, 0), new Vector2(0, 0), new Vector2(330, 40), new Vector2(600, 40));   // right of the Back button (60..300), clear of it in every language
             }
             Finish();
         }

@@ -42,6 +42,8 @@ namespace Undertow
         public AudioListener Listener { get; private set; }
         public ListenerFx ListenerFx { get; private set; }
         public float Duck { get => _duck; set => _duck = Mathf.Clamp01(value); }
+        /// <summary>The ambience bus level right now (setting, listen ducking, silence before key moments), for loops owned elsewhere (rain).</summary>
+        public float AmbienceGain => Game.Settings.Ambience * (1f - 0.75f * _duck) * (1f - _silence);
 
         public void Init()
         {

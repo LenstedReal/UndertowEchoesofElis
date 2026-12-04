@@ -200,14 +200,30 @@ namespace Undertow
 
         public void Clear()
         {
+            _voiceUntil = 0f;
             _lines.Clear();
             _queue.Clear();
             Render();
         }
 
+        float _voiceUntil;
+
+        /// <summary>True while a spoken line is on screen, waiting, or (with subtitles off) still being heard.</summary>
+        public bool Speaking
+        {
+            get
+            {
+                if (Time.unscaledTime < _voiceUntil) return true;
+                for (int i = 0; i < _lines.Count; i++) if (!_lines[i].Caption) return true;
+                foreach (var l in _queue) if (!l.Caption) return true;
+                return false;
+            }
+        }
+
         /// <summary>A spoken line. Shown only when subtitles are on.</summary>
         public void Say(VoiceKind speaker, string text, float seconds, Vector3? from = null)
         {
+            if (!string.IsNullOrEmpty(text)) _voiceUntil = Mathf.Max(_voiceUntil, Time.unscaledTime + seconds);
             if (!Game.Settings.Subtitles || string.IsNullOrEmpty(text)) return;
             var l = new Line
             {

@@ -1,4 +1,4 @@
-# Bilinen durumlar ve sınırlar — v0.6.0 (4 Aralık 2026)
+# Bilinen durumlar ve sınırlar — v1.0.0 (4 Aralık 2026)
 
 Bu liste, yapılmamış ya da burada doğrulanamamış her şeyi açıkça yazar.
 
@@ -8,7 +8,7 @@ Bu liste, yapılmamış ya da burada doğrulanamamış her şeyi açıkça yazar
 - **0.3.1:** aynı makinede açıldı, görüntü doğru. Parlaklık ekranı yalnızca klavye/kolla geçildiği için telefondan ilerlenemedi → 0.3.2.
 - **0.3.2:** ana menüye kadar gelindi; menü görseli üst üste binmişti, açılış ekranlarının sırası karışık göründü → 0.3.3'te düzeltildi.
 - **Eski bir bilgisayarda oynanış (büyük olasılıkla 0.3.2, dokunmatik tuşlu sürüm):** oyun açıldı ve oynandı. Yer yer dondu, hafif takıldı, açılış ekranları gecikti; bir kez Windows mavi ekran verip yeniden başladı; tebeşir yazısı duvarda görünmüyordu → 0.4.0 donmalara, takılmaya ve yazılara yöneliktir. **Mavi ekranın sebebi bilinmiyor** (aşağıda).
-- **0.3.3, 0.4.0, 0.5.0 ve 0.6.0 henüz hiçbir gerçek makinede açılmadı.** Aşağıdaki "Doğrulanmadı" bölümü bu sürümler için geçerlidir.
+- **0.3.3, 0.4.0, 0.5.0, 0.6.0 ve 1.0.0 henüz hiçbir gerçek makinede açılmadı.** Aşağıdaki "Doğrulanmadı" bölümü bu sürümler için geçerlidir.
 
 ## 0.4.0'da nasıl test edildi
 
@@ -23,16 +23,24 @@ Bu liste, yapılmamış ya da burada doğrulanamamış her şeyi açıkça yazar
 
 Bir oyun tek başına Windows'u mavi ekrana düşüremez; mavi ekranı sürücü ya da donanım verir (çoğunlukla ekran kartı sürücüsü, aşırı ısınma, bellek ya da güç kaynağı). Oyun yalnızca o sorunu tetikleyecek kadar yük bindirir. 0.4.0 yükü azaltır (düşük kademeler, çizim ölçeği, sisin kapanması) ama sebebi bulmadan "düzeldi" denemez. Teşhis için gerekenler: mavi ekrandaki durdurma kodu (örn. `VIDEO_TDR_FAILURE`), ekran kartı ve işlemci modeli, RAM, Windows sürümü, mümkünse `Player.log` ve F3 panelinin fotoğrafı.
 
-## 1.0.0 için kalanlar
+## 1.0.0'da yapılanlar ve kalanlar
 
-1. Yeni Oyun'dan önce bölüme özgü giriş sahnesi. (Menüden önceki açılış sahnesi 0.5.0'da eklendi; gerçek ekranda henüz görülmedi.)
-2. Parlaklık (gama) ekranının yenilenmesi.
-3. Görseller: 0.6.0'da dokular 2048'e çıktı, fener rengi düzeldi, yelkenler artık kare kare yırtılmıyor. Kalan: gemi duvarlarına geometri ayrıntısı (kaburgalar, kirişler).
-4. İnsan figürü (şimdilik yalnızca siluet).
-5. Yağmur: görünür yağmur, sıçramalar, su birikintileri, ıslak yüzeyler. (Şimşek ve gök gürültüsü I–III. perdede var.)
-6. Adrian'ın tepkilerinin sesli okunuşu (açık kaynaklı, ücretsiz bir ses sentezleyiciyle); altyazıları 0.6.0'da 10 dilde var.
-7. Başsız benzetimin bitirilmesi (motor çekirdeği yazıldı, henüz koşmadı); dört bölüm, üç son, kaydet/yükle ve 10 dilin baştan sona koşulması; benzetimden ekran görüntüleri.
-8. Gerçek donanımda ölçüm. Mavi ekranın görüldüğü bilgisayarda büyük olasılıkla 2 GB RAM vardı; 0.6.0'daki bellek koruması ve çökme sonrası güvenli açılış bunun için.
+Eski listedeki sekiz maddenin durumu:
+
+1. Yeni Oyun girişi ve perde başlık kartları: **yapıldı.**
+2. Parlaklık ekranı: **yenilendi.**
+3. Gemi duvarları: **yapıldı** (I. perdenin 7 iç mekânında posta, dirsek, süpürgelik; tavan kirişleri zaten vardı). II. perdedeki büyük enkazın içinde zaten kendi kaburgaları olduğu için oraya eklenmedi. Yelkenlerin kare kare yırtılması 1.0.0'da tamamen düzeldi.
+4. İnsan figürü: **yapıldı** (beş yerde siluet yerine gerçek oranlı figür). Sahte Vanessa, Ruth, Thorne ve Crane oyunda yalnızca ses olarak var; onların bedeni hiç yoktu, eklenmedi.
+5. Yağmur: görünür yağmur, yağmur sesi, su birikintileri ve ıslak zeminler **yapıldı.** Yağmur damlasının yerde sıçraması ve su birikintisinde halkalar **yapılmadı.**
+6. Seslendirme: **yapıldı** (560 kayıt, 10 dil). Bunlar sentez seslerdir; gerçek oyuncu kaydı değildir. Kayıtlar burada dinlenemedi; yalnızca süreleri (1,7–9,5 sn), seviyeleri ve kırpılma ölçüldü.
+7. Başsız benzetim: **yeniden kuruldu ve koştu** (ayrıntı: `CHANGES.md` → 1.0.0). Üç son benzetimde baştan sona oynanmadı; mantık katmanında (bütün dallar) test ediliyor. Benzetimden yazılımla çizilmiş önizlemeler alındı; bunlar Unity ekran görüntüsü değildir.
+8. Gerçek donanımda ölçüm: **burada yapılamaz.** Mavi ekranın görüldüğü 2 GB RAM'li bilgisayar için 0.6.0'daki bellek koruması ve çökme sonrası güvenli açılış duruyor.
+
+Yeni sınırlar:
+- Yağmur dokusunun saydamlığı içe aktarma kuralından gelir (`Resources/Undertow/Effects`). Proje ilk açılışta kendiliğinden uygular; yağmur gri bir perde gibi görünürse **Undertow > Configure Texture Importers** çalıştır.
+- Dışarıdan bir kapıya bakarken yağmurun dış katmanları kapının birkaç metre içinde görünebilir.
+- Gemi iskeletinin ayrıntı düzeyi bölüm yüklenirken seçilir; oyun içinde kalite değişince bir sonraki yüklemede uygulanır.
+- Dil oyun içinde değiştirildiğinde ekranda o an duran altyazı eski dilde kalır (bir sonraki satır yeni dilde gelir).
 
 ## 0.3.3'te nasıl test edildi
 
@@ -63,10 +71,10 @@ Bu benzetimin **göremediği** şeyler: gerçek görüntü (ışık, sis, gölge
 
 ## İçerik
 
-9. **Seslendirme yok.** Konuşmaların yerinde kısa geçici "mırıltı" sesleri ve altyazı var. Kod, `vo_<anahtar>` adlı bir ses dosyası bulursa onu çalar; gerçek kayıtlar `Resources/Undertow/Audio` altına bu adlarla eklenebilir.
+9. **Seslendirme sentez seslerle.** 56 replik 10 dilde açık kaynaklı konuşma sentezi ile seslendirildi (Piper, eSpeak NG; ayrıntı `Tools/voices_README.md`, lisanslar `THIRD_PARTY_NOTICES.md`). Gerçek oyuncu kaydı değildir. Kod önce `vo_<anahtar>_<dil>`, sonra `vo_<anahtar>` adlı kaydı arar, yoksa kısa "mırıltı" çalar; gerçek kayıtlar `Resources/Undertow/Audio` altına aynı adlarla konursa onları çalar.
 10. **Müzik ve efektler** bu oyun için kodla üretildi (özgün, telifsiz). Profesyonel bir ses tasarımcısının elinden geçmedi.
 11. **Görseller** prosedürel: modeller koddan kurulur, dokular üretilmiş JPG'lerdir. Fotogerçekçi 4K sanat değil; tutarlı ve okunaklı bir "sisli gri kutu+" seviyesindedir.
-12. **8 dil yapay zekâ taslağı** (Deutsch, Français, Español LatAm, Português BR, Русский, 简体中文, 日本語, 한국어). Hepsi eksiksiz ve testlerden geçiyor (yer tutucular, ipucu saatleri, iki sesin ayrımı) ama anadili konuşan birinin okuması gerekir. İngilizce ve Türkçe elden yazıldı.
+12. **8 dil yapay zekâ taslağı** (Deutsch, Français, Español LatAm, Português BR, Русский, 简体中文, 日本語, 한국어). Hepsi eksiksiz ve testlerden geçiyor (yer tutucular, ipucu saatleri, iki sesin ayrımı) ama anadili konuşan birinin okuması gerekir. İngilizce ve Türkçe elden yazıldı. 1.0.0'da 10 dilin hepsi baştan sona denetlendi (175 düzeltme).
 13. Rusçada 1724 belgeleri IM FELL English yerine EB Garamond ile görünür (IM FELL'de Kiril harfi yok).
 14. Başarımlar yerel olarak kaydedilir; **Steam başarımlarına bağlı değil** (Steamworks entegrasyonu yok).
 

@@ -200,8 +200,10 @@ namespace Undertow
             var s = new GameState();
             s.BeginAct(1);
             Game.Saves.ActiveSlot = slot;
+            // the intro below is shown once per save: a later Load or Continue of this slot finds it marked
+            s.Set(IntroFlag(1));
             Game.Saves.Save(slot, s);
-            Go(ContentDb.Act(1).SceneName, s, slot);
+            Go(ContentDb.Act(1).SceneName, s, slot, 1, true);
         }
 
         public void LoadSlot(int slot)
@@ -247,11 +249,13 @@ namespace Undertow
             s.BeginAct(next);
             s.Checkpoint = "start";
             s.LanternLit = true;
+            // the chapter's title card plays the first time this save reaches the act (never on a load)
+            bool firstVisit = s.Set(IntroFlag(next));
             if (s.Oil < Balance.StartOil * 0.5f) s.Oil = Balance.StartOil * 0.5f; // never start a chapter in the dark
             Game.Saves.SaveChapterSnapshot(next, s);
             Game.Achievements.MarkActReached(next);
             if (Game.Saves.ActiveSlot >= 0) Game.Saves.Save(Game.Saves.ActiveSlot, s);
-            Go(ContentDb.Act(next).SceneName, s, Game.Saves.ActiveSlot);
+            Go(ContentDb.Act(next).SceneName, s, Game.Saves.ActiveSlot, firstVisit ? next : 0, false);
         }
 
         public void ToMenu()
@@ -270,13 +274,22 @@ namespace Undertow
             if (Game.Act != null) Go(Game.Act.Act.SceneName, Game.Act.CheckpointState ?? ContentDb.ChapterStartState(Game.Act.Act.Id), -1);
         }
 
-        public void Go(string scene, GameState state, int slot)
+        public void Go(string scene, GameState state, int slot) => Go(scene, state, slot, 0, false);
+
+        /// <summary>Save flag: the intro of this act has been shown in this save.</summary>
+        static string IntroFlag(int act) => "intro_seen." + act;
+
+        /// <summary>
+        /// <paramref name="introAct"/> &gt; 0 plays that act's intro (<see cref="ChapterIntro"/>) after the loading card and
+        /// before the act begins; <paramref name="fullIntro"/> adds the narration (new game). Only NewGame and ActFinished ask for one.
+        /// </summary>
+        void Go(string scene, GameState state, int slot, int introAct, bool fullIntro)
         {
             if (_busy) return;
-            StartCoroutine(GoCo(scene, state, slot));
+            StartCoroutine(GoCo(scene, state, slot, introAct, fullIntro));
         }
 
-        IEnumerator GoCo(string scene, GameState state, int slot)
+        IEnumerator GoCo(string scene, GameState state, int slot, int introAct, bool fullIntro)
         {
             _busy = true;
             Game.UI.Cinematic = false;
@@ -285,8 +298,10 @@ namespace Undertow
             yield return Game.UI.Fade(1f, 0.9f);
             Game.UI.PopAll();
             var act = ContentDb.ActForScene(scene);
-            string title = act != null ? Game.Loc[act.NameKey] : "";
-            string line = act != null ? Game.Loc[act.LineKey] : "";
+            bool intro = act != null && introAct == act.Id;
+            // with an intro to follow, the loading card keeps the chapter's name for the title card
+            string title = act != null && !intro ? Game.Loc[act.NameKey] : "";
+            string line = act != null && !intro ? Game.Loc[act.LineKey] : "";
             string tip = act != null ? Game.Loc[TipKeys[Random.Range(0, TipKeys.Length)]] : "";
             if (act != null) Game.UI.ShowLoading(title, line, tip);
             Game.Audio.StopAllWorld();
@@ -324,7 +339,18 @@ namespace Undertow
                 // the card stays long enough to be read even when the chapter was ready at once
                 float left = 2.2f - (Time.realtimeSinceStartup - shown);
                 if (left > 0f) yield return new WaitForSecondsRealtime(left);
-                Game.UI.HideLoading();
+                if (intro && Game.Act != null)
+                {
+                    // the act is built but not begun: nothing of it runs yet. Cinematic keeps gameplay input off and the
+                    // pause menu shut while the intro plays on black (it draws above the fade, which stays closed).
+                    Game.UI.Cinematic = true;
+                    Game.UI.HideLoading();
+                    yield return Guarded(ChapterIntro.Play(introAct, fullIntro), e => Debug.LogException(e));
+                    ChapterIntro.Abort();
+                    Game.UI.Cinematic = false;
+                    Game.UI.RefreshMode();
+                }
+                else Game.UI.HideLoading();
                 if (Game.Act != null) Game.Act.Begin();
             }
             yield return Game.UI.Fade(0f, 1.4f);

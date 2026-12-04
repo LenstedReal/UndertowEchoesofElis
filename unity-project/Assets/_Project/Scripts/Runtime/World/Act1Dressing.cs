@@ -119,6 +119,8 @@ namespace Undertow
             BowDeck(w);
             Captain(w);
             SeaAndBilge(w);
+            // frames, hanging knees and waterways in the cabins (after the rooms, so furniture is kept clear); Nessa's pinned drawings stay uncovered
+            ShipFrames.Dress(w, Style(w), new Vector3(10.03f, G + 1.45f, 40.4f), new Vector3(10.03f, G + 1.3f, 47.0f));
             w.Anchor("beneath", new Vector3(-1.6f, -0.8f, 33f));
         }
 

@@ -23,7 +23,8 @@ namespace Undertow.Editor
         public static readonly string[] RequiredScenePaths = UndertowProjectSetup.Scenes;
         const string Res = "Assets/_Project/Resources/Undertow/";
         static readonly Regex KeyLiteral = new Regex("\"((?:ui|msg|caption|hint|boot|ending|credits|drawing|speaker|tip|journal|voice|hud|toast)\\.[a-z0-9_.]+)\"", RegexOptions.Compiled);
-        static readonly Regex AudioCall = new Regex("(?:Play2D|PlayAt|Loop|SetAmbience|PlayMusic)\\(\\s*\"([a-z0-9_]+)\"", RegexOptions.Compiled);
+        // a whole literal id only: "step_" + surface + "_" + n is built at run time and checked below by its parts
+        static readonly Regex AudioCall = new Regex("(?:Play2D|PlayAt|Loop|SetAmbience|PlayMusic)\\(\\s*\"([a-z0-9_]+)\"\\s*[,)]", RegexOptions.Compiled);
 
         [MenuItem("Undertow/Validate Project")]
         public static void ValidateAll()

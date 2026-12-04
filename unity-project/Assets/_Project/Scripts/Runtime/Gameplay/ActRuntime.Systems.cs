@@ -15,7 +15,8 @@ namespace Undertow
         float _lastLightTimer;
         SanityTier _tier;
         bool _wasBreaking;
-        float _heartT, _whisperT, _ambT, _thunderT, _creakT;
+        float _heartT, _whisperT, _ambT, _thunderT, _creakT, _quakeT;
+        float _tremor;                  // 0..1, the temple's shaking; makes the lantern gutter
         bool _rescuing;
         public bool InLight { get; private set; }
         public bool InSafeLight { get; private set; }
@@ -44,6 +45,7 @@ namespace Undertow
             _ambT = Random.Range(8f, 16f);
             _thunderT = Random.Range(12f, 30f);
             _creakT = Random.Range(5f, 12f);
+            _quakeT = Random.Range(45f, 80f);
             // a lead voice the player had not reached yet keeps calling after a reload
             foreach (var v in Act.Voices)
                 if (v.Leads && v.SetsFlag != null && State.Has("voice:" + v.Id) && !State.Has(v.SetsFlag) && Conditions(v)) StartLead(v);
@@ -239,9 +241,11 @@ namespace Undertow
             var from = VoicePos(v);
             string text = Game.Loc[v.LineKey];
             float seconds = Mathf.Clamp(2.2f + text.Split(' ').Length * 0.38f, 2.5f, 9f);
-            string clip = v.Clip ?? ("vo_" + v.Id);
+            string clip = VoiceClipId(v.Clip ?? ("vo_" + v.Id));          // the recording in the chosen language, if there is one
             bool inner = v.Kind == VoiceKind.Adrian;
-            if (Game.Audio.Clip(clip) == null) clip = "vo_hum_" + v.Kind.ToString().ToLowerInvariant();
+            var rec = clip != null ? Game.Audio.Clip(clip) : null;
+            if (rec != null) seconds = Mathf.Clamp(rec.length + 0.6f, seconds, 12f);
+            else clip = "vo_hum_" + v.Kind.ToString().ToLowerInvariant();
             if (inner) Game.Audio.Play2D(clip, Bus.Voice, 0.9f);
             else Game.Audio.PlayAt(clip, from, Bus.Voice, 1f, 1f, 2.5f, 45f, true);
             Game.UI.Subtitles.Say(v.Kind, text, seconds, inner ? (Vector3?)null : from);
@@ -431,7 +435,30 @@ namespace Undertow
                     if (Game.Settings.SoundCaptions) Game.UI.Subtitles.Caption(Game.Loc["caption.deep_call"], 3f, far);
                     Player.Shake(0.08f, 2.5f);
                 }
+                // no storm down here: the temple itself shudders under the sea's weight
+                _quakeT -= dt;
+                if (_quakeT <= 0f && !Finishing)
+                {
+                    _quakeT = Random.Range(70f, 140f);
+                    StartCoroutine(TempleTremor());
+                }
             }
+            _tremor = Mathf.MoveTowards(_tremor, 0f, dt * 0.5f);
+        }
+
+        IEnumerator TempleTremor()
+        {
+            Game.Audio.Play2D("sfx_temple_settle_" + Random.Range(1, 3), Bus.Ambience, 0.95f, Random.Range(0.72f, 0.8f));
+            if (Game.Settings.SoundCaptions) Game.UI.Subtitles.Caption(Game.Loc["caption.temple_tremor"], 3f);
+            Player.Shake(0.07f, 1.8f);
+            _tremor = 0.9f;
+            yield return new WaitForSeconds(0.7f);
+            if (Player == null) yield break;
+            var at = Player.Feet + new Vector3(Random.Range(-6f, 6f), 3.5f, Random.Range(-6f, 6f));
+            Game.Audio.PlayAt("sfx_debris_fall", at, Bus.Effects, 0.65f, Random.Range(0.9f, 1.05f), 2f, 25f);
+            yield return new WaitForSeconds(Random.Range(0.6f, 1.1f));
+            Game.Audio.PlayAt("sfx_drip_" + Random.Range(1, 4), at + Vector3.down * 2f, Bus.Ambience, 0.7f, 1f, 1.5f, 15f);
+            if (Player != null) Player.Shake(0.03f, 0.9f);
         }
 
         IEnumerator Lightning()

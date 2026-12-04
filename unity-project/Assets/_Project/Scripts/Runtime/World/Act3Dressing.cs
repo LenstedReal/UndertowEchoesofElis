@@ -644,9 +644,8 @@ namespace Undertow
             }
             // the boy in the glass (hidden until the moment)
             var self = new PropMesh();
-            self["silhouette"].Lathe(Vector3.zero, Quaternion.identity, new[] { new Vector2(0.26f, 0f), new Vector2(0.3f, 0.3f), new Vector2(0.22f, 0.55f), new Vector2(0.12f, 0.62f), new Vector2(0.13f, 0.75f), new Vector2(0.0f, 0.82f) }, 12);
-            self["silhouette"].Box(new Vector3(-0.14f, 0.7f, 0.02f), new Vector3(0.06f, 0.16f, 0.06f), Quaternion.Euler(0, 0, 20));
-            self["silhouette"].Box(new Vector3(0.14f, 0.7f, 0.02f), new Vector3(0.06f, 0.16f, 0.06f), Quaternion.Euler(0, 0, -20));
+            // a seventeen-year-old kneeling, hunched, his hands over his ears (a dark shape in the glass)
+            HumanFigure.AddTo(self, new FigureSpec { Height = 1.72f, Build = 0.92f, Clothes = FigureClothes.Shirt, Pose = FigurePose.CoverEars }.All("silhouette"), new Vector3(0f, 0f, -0.15f));
             self["sail"].Box(new Vector3(0, 0.9f, -0.4f), new Vector3(1.6f, 0.04f, 1.2f), Quaternion.Euler(0, 0, 0));
             var sgo = self.Spawn("mirror_self", w.Root, new Vector3(27f, 0.5f, 103.75f), Yaw(180), false);
             sgo.SetActive(false);

@@ -148,7 +148,7 @@ namespace Undertow
 
             if (control) WalkInExits(feet);
             if (Session.Lantern.Tick(dt, Player.Sprinting)) OnLanternOut();
-            Player.Lantern.Sync(Session.Lantern, Room != null && Room.Outdoor ? 0.6f : 0.1f, PhotoHide);
+            Player.Lantern.Sync(Session.Lantern, (Room != null && Room.Outdoor ? 0.6f : 0.1f) + _tremor, PhotoHide);
             SystemsTick(dt, feet);
             var hud = Game.UI.Hud;
             hud.Oil01 = Session.Lantern.Oil / Balance.OilMax;

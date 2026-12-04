@@ -89,9 +89,14 @@ namespace Undertow
                     _kids.SetParent(transform, false);
                     foreach (float x in new[] { -0.28f, 0.28f })
                     {
-                        var kid = new PropMesh();
-                        float h = x < 0 ? 1.25f : 1.05f;
-                        kid["silhouette"].Lathe(Vector3.zero, Quaternion.identity, new[] { new Vector2(0.09f, 0f), new Vector2(0.14f, h * 0.45f), new Vector2(0.1f, h * 0.75f), new Vector2(0.06f, h * 0.8f), new Vector2(0.09f, h * 0.9f), new Vector2(0f, h) }, 10);
+                        // the older boy on the left, his little sister in her nightgown on the right; their hands meet between them
+                        bool boy = x < 0;
+                        var kid = HumanFigure.Build(new FigureSpec
+                        {
+                            Height = boy ? 1.25f : 1.05f, Child = true, Female = !boy,
+                            Clothes = boy ? FigureClothes.Shirt : FigureClothes.Nightgown, Pose = FigurePose.HoldHand,
+                            HoldSide = boy ? 1f : -1f, HasHandTarget = true, HandTarget = new Vector3(boy ? 0.27f : -0.27f, 0.64f, 0.03f),
+                        }.All("silhouette"));
                         kid.Spawn("kid", _kids, new Vector3(x, 0, 0), Quaternion.identity);
                     }
                     _kids.position = new Vector3(-4f, -0.15f, -17.5f);

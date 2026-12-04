@@ -121,6 +121,7 @@ namespace Undertow
             ItemFactory.SpawnAll(w, state);
             BlockerFactory.SpawnAll(w, state);
             dressing.Light(w, state);
+            Rain.Attach(w);      // the storm of Acts I-III (drips only in Act IV)
             if (finishMeshes) w.Kit.Finish();
             return w;
         }

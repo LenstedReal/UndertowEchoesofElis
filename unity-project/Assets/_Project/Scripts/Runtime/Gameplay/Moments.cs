@@ -17,9 +17,11 @@ namespace Undertow
         static void Say(VoiceKind k, string key, float seconds, Vector3? from = null, string clip = null)
         {
             if (!Game.Loc.Has(key)) return;
+            var id = ActRuntime.VoiceClipId(clip ?? ("vo_" + key.Replace("voice.", "")));   // the recording in the chosen language, if any
+            var rec = id != null ? Game.Audio.Clip(id) : null;
+            if (rec != null) seconds = Mathf.Max(seconds, rec.length + 0.5f);
+            else id = "vo_hum_" + k.ToString().ToLowerInvariant();
             Game.UI.Subtitles.Say(k, Game.Loc[key], seconds, from);
-            var id = clip ?? ("vo_" + key.Replace("voice.", ""));
-            if (Game.Audio.Clip(id) == null) id = "vo_hum_" + k.ToString().ToLowerInvariant();
             if (from.HasValue) Game.Audio.PlayAt(id, from.Value, Bus.Voice, 1f, 1f, 2.5f, 40f, true);
             else Game.Audio.Play2D(id, Bus.Voice, 0.9f);
         }

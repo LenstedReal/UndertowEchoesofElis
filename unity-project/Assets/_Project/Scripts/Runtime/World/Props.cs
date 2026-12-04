@@ -239,45 +239,56 @@ namespace Undertow
         {
             var p = new PropMesh();
             var b = p[mat];
-            // A fine grid, so tears read as a ragged foot and small holes rather than whole squares missing.
+            // A fine grid whose columns end on a ragged line (the torn foot) and whose holes have their edge vertices
+            // pulled onto a ragged rim, so tears read as torn cloth, never as square tiles missing.
             int nx = 28, ny = 22;
-            var pts = new Vector3[nx + 1, ny + 1];
             float lean = (rng.Value() - 0.5f) * 0.5f;                 // the wind fills one side a little more
-            for (int y = 0; y <= ny; y++)
-                for (int x = 0; x <= nx; x++)
-                {
-                    float fx = x / (float)nx, fy = y / (float)ny;
-                    float belly = Mathf.Sin(fx * Mathf.PI) * Mathf.Sin(fy * Mathf.PI * 0.85f) * 0.6f * (1f + lean * (fx - 0.5f) * 2f);
-                    float slack = Mathf.Sin(fx * Mathf.PI * 5f + fy * 3f) * 0.025f * fy;   // loose cloth near the foot
-                    float sag = fy * fy * 0.15f;
-                    pts[x, y] = new Vector3((fx - 0.5f) * width * (1f - fy * 0.08f), -fy * height, belly + sag + slack + (rng.Value() - 0.5f) * 0.02f);
-                }
-            var foot = new float[nx];                                    // where each column of cloth ends
             float seed = rng.Value() * 10f;
-            for (int x = 0; x < nx; x++)
-                foot[x] = 1f - tear * (0.15f + 0.5f * Mathf.PerlinNoise(x * 0.35f + seed, seed) + 0.25f * rng.Value());
+            var foot = new float[nx + 1];                                // 0..1: where each column of cloth ends
+            for (int x = 0; x <= nx; x++)
+            {
+                float edge = 0.35f + 0.65f * Mathf.Clamp01(Mathf.Min(x, nx - x) / 3f);   // the bolt rope at the sides holds
+                foot[x] = 1f - tear * edge * (0.15f + 0.5f * Mathf.PerlinNoise(x * 0.35f + seed, seed) + 0.25f * rng.Value());
+            }
             int holes = Mathf.RoundToInt(tear * 6f);
             var holeAt = new Vector2[holes];
             var holeR = new float[holes];
             for (int i = 0; i < holes; i++)
             {
-                holeAt[i] = new Vector2(rng.Range(0.15f, 0.85f) * width, rng.Range(0.35f, 0.8f) * height);
+                holeAt[i] = new Vector2(rng.Range(0.15f, 0.85f) * width, rng.Range(0.3f, 0.65f) * height);
                 holeR[i] = rng.Range(0.03f, 0.08f) * width;
             }
+            var pts = new Vector3[nx + 1, ny + 1];
+            var uvs = new Vector2[nx + 1, ny + 1];
+            var rim = new bool[nx + 1, ny + 1];
+            for (int y = 0; y <= ny; y++)
+                for (int x = 0; x <= nx; x++)
+                {
+                    // flat position in metres; the column is shortened to its torn foot
+                    var flat = new Vector2(x / (float)nx * width, y / (float)ny * foot[x] * height);
+                    for (int i = 0; i < holes; i++)
+                    {
+                        var off = flat - holeAt[i];
+                        float r = holeR[i] * (0.8f + 0.4f * Mathf.PerlinNoise(x * 0.9f + seed, y * 0.9f + i * 3.1f));
+                        if (off.sqrMagnitude >= r * r) continue;
+                        rim[x, y] = true;                                // inside a hole: onto its rim
+                        flat = holeAt[i] + (off.sqrMagnitude > 1e-8f ? off.normalized : Vector2.right) * r;
+                    }
+                    float fx = flat.x / width, fy = flat.y / height;
+                    float belly = Mathf.Sin(fx * Mathf.PI) * Mathf.Sin(fy * Mathf.PI * 0.85f) * 0.6f * (1f + lean * (fx - 0.5f) * 2f);
+                    float slack = Mathf.Sin(fx * Mathf.PI * 5f + fy * 3f) * 0.025f * fy;   // loose cloth near the foot
+                    float sag = fy * fy * 0.15f;
+                    pts[x, y] = new Vector3((fx - 0.5f) * width * (1f - fy * 0.08f), -fy * height, belly + sag + slack + (rng.Value() - 0.5f) * 0.02f);
+                    uvs[x, y] = new Vector2(fx, 1f - fy);
+                }
             for (int y = 0; y < ny; y++)
                 for (int x = 0; x < nx; x++)
                 {
-                    float cx = (x + 0.5f) / nx, cy = (y + 0.5f) / ny;
-                    if (cy > foot[x]) continue;
-                    bool hole = false;
-                    for (int i = 0; i < holes && !hole; i++)
-                    {
-                        var off = new Vector2(cx * width, cy * height) - holeAt[i];
-                        hole = off.sqrMagnitude < holeR[i] * holeR[i];
-                    }
-                    if (hole) continue;
-                    var a = pts[x, y]; var c = pts[x + 1, y]; var d = pts[x + 1, y + 1]; var e = pts[x, y + 1];
-                    b.QuadUV(a, c, d, e, new Vector2(x / (float)nx, 1 - y / (float)ny), new Vector2((x + 1) / (float)nx, 1 - y / (float)ny), new Vector2((x + 1) / (float)nx, 1 - (y + 1) / (float)ny), new Vector2(x / (float)nx, 1 - (y + 1) / (float)ny));
+                    // two triangles per cell; one whose corners all sit on a hole's rim lies inside the hole
+                    if (!(rim[x, y] && rim[x, y + 1] && rim[x + 1, y + 1]))
+                        b.TriUV(pts[x, y], pts[x, y + 1], pts[x + 1, y + 1], uvs[x, y], uvs[x, y + 1], uvs[x + 1, y + 1]);
+                    if (!(rim[x, y] && rim[x + 1, y + 1] && rim[x + 1, y]))
+                        b.TriUV(pts[x, y], pts[x + 1, y + 1], pts[x + 1, y], uvs[x, y], uvs[x + 1, y + 1], uvs[x + 1, y]);
                 }
             return p;
         }
@@ -598,11 +609,12 @@ namespace Undertow
 
         public static PropMesh Doll()
         {
-            var p = new PropMesh();
-            p["velvet"].Lathe(Vector3.zero, Id, new[] { P(0.08f, 0f), P(0.07f, 0.06f), P(0.04f, 0.16f), P(0.03f, 0.2f) }, 10);
-            p["porcelain"].Lathe(new Vector3(0, 0.2f, 0), Id, new[] { P(0.0f, 0f), P(0.035f, 0.01f), P(0.045f, 0.045f), P(0.035f, 0.08f), P(0.0f, 0.09f) }, 10);
-            p["wood_dark"].Lathe(new Vector3(0, 0.25f, -0.005f), Id, new[] { P(0.05f, 0f), P(0.05f, 0.03f), P(0.02f, 0.05f), P(0f, 0.052f) }, 10);
-            return p;
+            // a porcelain doll in a velvet dress, dark hair (child proportions, 30 cm)
+            return HumanFigure.Build(new FigureSpec
+            {
+                Height = 0.3f, Child = true, Female = true, Clothes = FigureClothes.Dress, Pose = FigurePose.Stand,
+                Skin = "porcelain", Top = "velvet", Bottom = "velvet", Hair = "wood_dark", Shoes = "black",
+            });
         }
 
         public static PropMesh Statue(bool turned)
@@ -610,12 +622,12 @@ namespace Undertow
             var p = new PropMesh();
             p["stone"].Box(new Vector3(0, 0.45f, 0), new Vector3(1.1f, 0.9f, 1.1f), Id);
             p["stone"].Box(new Vector3(0, 0.95f, 0), new Vector3(1.25f, 0.1f, 1.25f), Id);
-            var body = new List<Vector2> { P(0.36f, 0f), P(0.4f, 0.4f), P(0.3f, 1.0f), P(0.26f, 1.3f), P(0.33f, 1.45f), P(0.18f, 1.55f), P(0.06f, 1.62f) };
-            p["stone"].Lathe(new Vector3(0, 1.0f, 0), Id, body, 12);
-            p["stone"].Lathe(new Vector3(turned ? 0.04f : 0f, 2.62f, turned ? -0.04f : 0f), Quaternion.Euler(0, turned ? 160f : 0f, turned ? 8f : 0f),
-                new[] { P(0.0f, 0f), P(0.1f, 0.04f), P(0.13f, 0.15f), P(0.11f, 0.26f), P(0.0f, 0.3f) }, 10);
-            p["stone"].Tube(new[] { new Vector3(-0.3f, 2.35f, 0.05f), new Vector3(-0.45f, 1.95f, 0.2f), new Vector3(-0.35f, 1.65f, 0.3f) }, 0.07f, 6, 0.5f);
-            p["stone"].Tube(new[] { new Vector3(0.3f, 2.35f, 0.05f), new Vector3(0.4f, 2.0f, -0.15f), new Vector3(0.2f, 1.8f, -0.3f) }, 0.07f, 6, 0.5f);
+            // the governor in his long coat, one hand raised over the harbour; 'turned': the head has turned round
+            HumanFigure.AddTo(p, new FigureSpec
+            {
+                Height = 1.92f, Build = 1.12f, Clothes = FigureClothes.Coat, Pose = FigurePose.RaiseHand,
+                HeadYaw = turned ? 160f : 0f, HeadRoll = turned ? 8f : 0f,
+            }.All("stone"), new Vector3(0, 1.0f, 0));
             return p;
         }
 
@@ -718,8 +730,12 @@ namespace Undertow
         public static PropMesh Figurehead()
         {
             var p = new PropMesh();
-            p["wood"].Lathe(Vector3.zero, Id, new[] { P(0.25f, 0f), P(0.32f, 0.4f), P(0.26f, 0.9f), P(0.18f, 1.2f), P(0.2f, 1.3f), P(0.0f, 1.55f) }, 12);
-            p["wood"].Lathe(new Vector3(0, 1.38f, 0.05f), Id, new[] { P(0f, 0f), P(0.11f, 0.05f), P(0.13f, 0.16f), P(0.1f, 0.26f), P(0f, 0.3f) }, 10);
+            // a carved woman in a long gown, face lifted, her hands pinned together in front of her (where the nail is)
+            HumanFigure.AddTo(p, new FigureSpec
+            {
+                Height = 1.68f, Build = 1.15f, Female = true, Clothes = FigureClothes.Dress, Pose = FigurePose.HandsTogether,
+                HeadPitch = -14f, HasHandTarget = true, HandTarget = new Vector3(0f, 1.43f, 0.2f),
+            }.All("wood"), Vector3.zero);
             p["wood_dark"].Box(new Vector3(0, -0.3f, -0.4f), new Vector3(0.5f, 0.6f, 1.2f), Quaternion.Euler(20, 0, 0));
             return p;
         }

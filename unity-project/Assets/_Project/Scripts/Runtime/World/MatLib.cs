@@ -32,7 +32,7 @@ namespace Undertow
 
         public static readonly MatDef[] Defs =
         {
-            D("deck", "wood_planks", 0.62f, 0.55f, 0.47f, 0.42f),
+            D("deck", "wood_planks", 0.52f, 0.46f, 0.39f, 0.6f),          // open decks in the storm: rain-darkened, wet sheen
             D("deck_dry", "wood_planks", 0.68f, 0.61f, 0.52f, 0.2f),
             D("panel", "wood_dark", 0.5f, 0.42f, 0.35f, 0.3f),
             D("hull", "wood_hull", 0.56f, 0.56f, 0.52f, 0.34f),
@@ -49,7 +49,7 @@ namespace Undertow
             new MatDef { Name = "brass", Tex = "brass", Color = new Color(0.86f, 0.68f, 0.42f), Smooth = 0.62f, Metal = 1f },
             new MatDef { Name = "darkmetal", Tex = "iron", Color = new Color(0.2f, 0.2f, 0.22f), Smooth = 0.42f, Metal = 0.8f },
             D("stone", "stone_blocks", 0.62f, 0.62f, 0.6f, 0.26f),
-            D("cobble", "cobble", 0.55f, 0.55f, 0.53f, 0.5f),
+            D("cobble", "cobble", 0.45f, 0.45f, 0.44f, 0.68f),            // the port's streets under the rain
             D("plaster", "plaster", 0.72f, 0.7f, 0.65f, 0.15f),
             D("roof", "roof_tiles", 0.5f, 0.38f, 0.33f, 0.3f),
             D("temple", "temple_stone", 0.55f, 0.66f, 0.64f, 0.34f),
@@ -96,6 +96,8 @@ namespace Undertow
             new MatDef { Name = "beam", Color = new Color(0.5f, 0.95f, 1f, 0.5f), Emission = new Color(0.45f, 0.95f, 1f), EmissionNits = 60f, Unlit = true, Transparent = true, Additive = true, DoubleSided = true },
             new MatDef { Name = "shaft", Color = new Color(0.4f, 0.9f, 0.95f, 0.08f), Emission = new Color(0.35f, 0.85f, 0.9f), EmissionNits = 3f, Unlit = true, Transparent = true, Additive = true, DoubleSided = true },
             new MatDef { Name = "silhouette", Color = new Color(0.004f, 0.006f, 0.008f), Smooth = 0.6f },
+            // falling rain (World/Rain.cs): lit streaks, the sheet's brightness is the opacity (_BaseColorMap set at runtime)
+            new MatDef { Name = "rain", Color = new Color(0.62f, 0.66f, 0.7f, 0.5f), Smooth = 0.55f, Transparent = true, DoubleSided = true },
             new MatDef { Name = "water_ceiling", Tex = "water", Color = new Color(0.12f, 0.5f, 0.52f, 0.5f), Smooth = 0.96f, NormalScale = 0.9f, Transparent = true, DoubleSided = true, Emission = new Color(0.2f, 0.8f, 0.85f), EmissionNits = 1.5f },
         };
 

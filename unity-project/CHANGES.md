@@ -1,5 +1,47 @@
 # Değişiklikler
 
+## 1.0.0 — 4 Aralık 2026
+
+Yağmur, konuşan karakterler, gerçek insan figürleri, gemi içi iskelet, yeni parlaklık ekranı, Yeni Oyun girişi ve 10 dilde baştan sona yazım denetimi. 0.6.0'daki her şey bu sürümde de var. Bu ortamda Unity ve ekran kartı yok: sürüm Unity'nin kendisiyle derlenmedi ve gerçek bir bilgisayarda oynanmadı (ayrıntı aşağıda, "Bu sürümde ne çalıştırıldı").
+
+### Hava ve gerilim
+- **Yağmur (I–III. perde):** açık havada kameranın çevresinde üç katmanlı, rüzgârla hafif eğik yağan yağmur (kalite Çok düşük–Düşük'te tek katman). Yalnızca tavanı olmayan dış mekânlarda görünür; içeri girince bir saniyede söner, dışarı çıkınca yeniden başlar. Fener ve şimşek yağmuru aydınlatır, kendisi parlamaz.
+- **Yağmur sesi:** dışarıda açık yağmur, içeride duvarların ardından boğuk yağmur; geçişte iki ses birbirine karışır. 24 saniyelik kesintisiz döngüler, ortam ses ayarına ve dinleme moduna bağlı.
+- **Su birikintileri:** her perdede en çok 14 (odada en çok 3), açık havadaki düz ahşap ve taş zeminlerde; kapı ağızlarından, eşyalardan ve engellerden uzak, gerçek çarpıştırıcılarla denetlenerek yerleşir.
+- **Islak zemin:** açık güverteler ve liman sokakları koyulaştı ve ıslak parlıyor (güverte parlaklığı 0,42 → 0,60, kaldırım 0,50 → 0,68). İç mekân zeminleri kuru kaldı.
+- **IV. perde (Batık Tapınak):** yağmur yok; yakında damlayan su ve 70–140 saniyede bir tapınağın sarsılması: derin taş gıcırtısı, ekran sarsıntısı, yakına düşen moloz, fenerin titremesi. Ses altyazısı 10 dilde.
+
+### Karakterler konuşuyor
+- **Seslendirme (10 dilde, açık kaynak, sıfır maliyet):** 56 replik × 10 dil = 560 kayıt. Adrian'ın 14 tepki ve 6 hikâye repliği, Nessa'nın 20 ve sahte Vanessa'nın 16 repliği. Her karakterin kendi sesi var: Adrian korkmuş, alçak sesli bir adam; Nessa uzaktan, yankıyla gelen sekiz yaşında bir kız; sahte Vanessa nefesli, hafif çift sesli ve tekinsiz bir kadın. İngilizcede sinir ağı tabanlı Piper (MIT) ve LibriTTS ile eğitilmiş ses modeli (CC BY 4.0; jenerikte adı geçiyor), İspanyolca Adrian'da Piper'ın kamu malı carlfm modeli, diğer dillerde eSpeak NG 1.52.0. MBROLA sesleri, lisansları satılan bir üründe kullanımı yasakladığı için kullanılmadı. Kayıtlar oyunun dil ayarına göre çalınır (`vo_<anahtar>_<dil>`); kaydı olmayan replikte eski mırıltı çalar, altyazı süresi kaydın uzunluğuna göre ayarlanır. Ayrıntı ve yeniden üretme: `Tools/voices_README.md`.
+- **Nessa ve sahte Vanessa da tepki veriyor (12 yeni replik, 10 dilde):** fener yağsız kalıp sönünce ve Adrian'ın aklı toparlanınca Nessa; aklı kayarken ve karanlıkta oyalandıkça sahte Vanessa konuşur. Fısıltı omzun hemen arkasından gelir (Nessa solda, sahte Vanessa sağda); altyazıda yön işareti çıkar. Hikâyede sesleri ilk kez duyulmadan konuşmazlar.
+- Tepkiler not, günlük, menü, ara sahne ya da başka bir konuşma sırasında söylenmez; altyazı kapalıyken de birbirinin üstüne binmez.
+
+### Görüntü
+- **Gemi içi iskelet (I. perde, 7 iç mekân):** yan duvarlarda 0,63–0,7 m arayla posta (kaburga) kerestesi; gövde duvarlarında duvardan 12 cm çıkar, ortada kalınlaşır. Her tavan kirişinin duvara oturduğu yerde demir cıvatalı kavisli dirsek; her duvarın dibinde süpürgelik kerestesi. Kapı ağızları, eşyalar ve eşyaların çevresi boş bırakıldı; hiçbirinin çarpıştırıcısı yok, oyuncunun başına değmez (en alçak dirsek 2,12 m). Kalite Çok düşük–Düşük'te sadeleşir (2.922 üçgen; Orta ve üstünde 11.672).
+- **İnsan figürleri:** siluetlerin yerine gerçek oranlı, giyinik figürler (yetişkin 7,5, çocuk 5,5 baş boyu; yüz, kulak, el ve başparmak, ceket, elbise, gecelik, pantolon, çizme, saç): Vali'nin taş heykeli, pruva figürü, aynadaki çocuk, "Cevap" sonunda el ele yürüyen iki çocuk ve Nessa'nın bebeği. Figür başına 1.700–2.900 üçgen.
+- **Yelkenler:** 0.6.0'da yırtıklar hâlâ basamak basamak (kare kare) kesiliyordu; önizleme çiziminde görüldü. Artık kumaşın her sütunu yırtık bir çizgide biter ve delikler yuvarlak, düzensiz kenarlıdır; hiçbir yerde kare boşluk kalmaz.
+
+### Açılış ve bölümler
+- **Parlaklık ekranı yenilendi:** siyah üzerinde üç işaret (zar zor / görünür / net görünür), 16 basamaklı gri şerit, canlı değer göstergesi, `<` `>`, Sıfırla ve Onayla. Klavye (oklar/A-D, Enter, Esc, R), fare ve kol ile tam çalışır; Onayla açılışta seçili gelir, ekranda takılıp kalınmaz. Kaydedilen değer ve adımları değişmedi.
+- **Yeni Oyun girişi:** siyah ekranda Adrian'ın üç satırlık anlatımı (gök gürültüsü ve gövde gıcırtısıyla), ardından "I. Perde — Lanetli Kalyon" başlık kartı ve geminin çanı. II–IV. perdeye ilk kez gelindiğinde kısa başlık kartı. Herhangi bir tuş 0,5 saniyeden sonra geçer. Kayıt yüklemede, Devam Et'te ve bölüm seçiminde gösterilmez; giriş sürerken oyun başlamaz ve duraklatma menüsü açılmaz.
+
+### Metinler
+- **10 dilde yazım ve anlam denetimi:** 175 düzeltme (en/tr/de/fr/es'te 71, pt-BR/ru/zh/ja/ko'da 104). Örnekler: Türkçede "figür başı" → "pruva figürü", "Vali'nin" → "Valinin", "Yakında" → "Yakınlarda"; Almancada, Fransızcada ve İspanyolcada anlam kaymaları ve hitap tutarlılığı; Japonca ve Korecede gemi adı "マーシフル / 머시풀" olarak birleştirildi. Ninninin iki biçimi ("küçük yan" / "küçük dalga") bilerek farklıdır ve her dilde korundu.
+- 21 yeni anahtar; her dilde 753 anahtar.
+
+### Düzeltmeler
+- **Kayıt Yükle ekranı:** "[Del] Kaydı sil" yazısı 10 dilde "< Geri" düğmesinin üstüne biniyordu (başsız benzetimde ölçüldü); yazı düğmenin sağına alındı.
+- **Undertow > Validate Project** adımları sesleri (`"step_" + zemin + ...`) eksik dosya sanıp üç yanlış hata veriyordu; artık yalnızca tam ses adlarını denetler.
+- Seslendirmesi olmayan replikler için konsola her seferinde "missing audio clip" uyarısı düşmüyor.
+
+### Bu sürümde ne çalıştırıldı
+- **Derleme kapısı** (Unity 6000.3'ün, HDRP 17.3'ün, Input System 1.11.2'nin gerçek C# kaynaklarına karşı): oyun 65 dosya, editör 70 dosya; 0 hata, 0 uyarı.
+- **Mantık testleri:** 53/53 (dört perdenin bütün dalları, 10 dil tablosunun eksiksizliği ve yer tutucular dahil).
+- **Varlık denetimi** (Validate Project'in kurallarının Unity'siz kopyası): her malzemenin dokusu, koddaki her ses adı, koddaki her metin anahtarı 10 dilde var; 0 hata.
+- **Başsız benzetim yeniden kuruldu ve koştu:** oyunun kendi kodu Unity'nin yerine geçen ekransız bir motorda çalıştı. Açılış (dil → uyarı → yeni parlaklık ekranı → ana menü); 10 dilde 18 menü ekranı (3.083 yazı ölçüldü); I. perdede HUD, duraklatma, günlük ve ayarlar (781 yazı); dört perdenin girişi ve başlık kartları 10 dilde (16.072 ölçüm); Yeni Oyun → giriş → I. perde, hem girişi bekleyerek hem tuşla geçerek, ardından 60 saniye oynanış; II–IV. perde 30'ar saniye; kayıt ve yükleme. **Hiçbir senaryoda hata fırlatılmadı; hiçbir dilde yazı kutusundan taşmadı ya da başka yazının üstüne binmedi.** 0.6.0 kodunda bulunan tek gerçek kusur (Kayıt Yükle ekranındaki çakışma) düzeltildi ve düzeltme benzetimde doğrulandı. Sınırları: Windows'un Çince/Japonca/Korece yazı tipleri yerine benzerleri ölçüldü (±%10); not okuyucu, cevap anı, fotoğraf modu ve son ekranları gezilmedi; üç son benzetimde baştan sona oynanmadı (bütün dallar mantık testlerinde koşuyor); fizik basitleştirilmiş.
+- **Önizleme çizimleri:** başsız benzetimin kurduğu sahnelerin (oyunun kendi geometrisi, dokuları ve ışıkları) yazılımla çizilmiş görüntüleri. Bunlar Unity/HDRP ekran görüntüsü değildir: yağmur katmanları, sis ve ışık yaklaşık çizilir.
+- **Çalıştırılmayanlar:** Unity'nin kendisiyle build (shader derleme, içe aktarma), gerçek bilgisayarda oynanış ve ölçüm. Sesler dinlenemedi; yalnızca süre, seviye ve kırpılma ölçüldü. Yağmur sıçramaları ve su halkaları yapılmadı.
+
 ## 0.6.0 — 4 Aralık 2026
 
 2K dokular, fırtına, Adrian'ın tepkileri, eski bilgisayar koruması. 0.5.0'daki her şey bu sürümde de var. **Bu sürüm 1.0.0 değildir** ve gerçek Unity'de henüz denenmedi (kalanlar: `KNOWN_ISSUES.md` → "1.0.0 için kalanlar").

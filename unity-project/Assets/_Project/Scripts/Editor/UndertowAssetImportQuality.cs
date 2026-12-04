@@ -16,6 +16,7 @@ namespace Undertow.Editor
         public const string UiRoot = "Assets/_Project/Resources/Undertow/UI/";
         public const string WritingRoot = "Assets/_Project/Resources/Undertow/Writing/";
         public const string AudioRoot = "Assets/_Project/Resources/Undertow/Audio/";
+        public const string EffectsRoot = "Assets/_Project/Resources/Undertow/Effects/";
 
         void OnPreprocessTexture()
         {
@@ -55,6 +56,22 @@ namespace Undertow.Editor
                 importer.alphaSource = sheet ? TextureImporterAlphaSource.None : TextureImporterAlphaSource.FromGrayScale;
                 importer.alphaIsTransparency = !sheet;
             }
+            else if (assetPath.StartsWith(EffectsRoot))
+            {
+                // tiling effect sheets (rain streaks): white on black, the brightness becomes the opacity
+                importer.textureType = TextureImporterType.Default;
+                importer.sRGBTexture = true;
+                importer.mipmapEnabled = true;
+                importer.streamingMipmaps = false;
+                importer.filterMode = FilterMode.Trilinear;
+                importer.anisoLevel = 4;
+                importer.wrapMode = TextureWrapMode.Repeat;
+                importer.maxTextureSize = 1024;
+                importer.textureCompression = TextureImporterCompression.CompressedHQ;
+                importer.isReadable = false;
+                importer.alphaSource = TextureImporterAlphaSource.FromGrayScale;
+                importer.alphaIsTransparency = true;
+            }
             else if (assetPath.StartsWith(UiRoot))
             {
                 importer.textureType = TextureImporterType.Default;
@@ -86,7 +103,7 @@ namespace Undertow.Editor
         public static void ConfigureAllProjectAssets()
         {
             int n = 0;
-            foreach (var root in new[] { TextureRoot, UiRoot, WritingRoot, AudioRoot })
+            foreach (var root in new[] { TextureRoot, UiRoot, WritingRoot, AudioRoot, EffectsRoot })
             {
                 if (!Directory.Exists(root)) continue;
                 foreach (var path in Directory.GetFiles(root))

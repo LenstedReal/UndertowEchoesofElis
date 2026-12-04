@@ -12,6 +12,10 @@ boot.press_any = Press any key to continue
 boot.bright.title = Brightness
 boot.bright.body = Adjust until the left mark is only just visible. The other two should be clear.
 boot.bright.adjust = Adjust
+boot.bright.mark1 = Barely visible
+boot.bright.mark2 = Visible
+boot.bright.mark3 = Clearly visible
+boot.bright.reset = Reset
 
 # ---------------------------------------------------------------- menus
 ui.subtitle = Echoes of Vanessa
@@ -217,6 +221,10 @@ ui.photo.f_cold = Cold
 ui.photo.help_kb = WASD move · Mouse look · Space / Ctrl up and down · Q / E roll, R resets · Z / X or wheel zoom · C / V exposure · B / N focus · F filter · H hide panel · Enter or click: take photo · Esc: leave
 ui.photo.help_pad = Left stick move · Right stick look · LB / RB down and up · LT / RT zoom (hold X to focus) · L3 / R3 exposure · D-pad left and right roll · D-pad up filter · Y hide panel · A take photo · B leave
 ui.photo.saved = Photo saved:
+ui.intro.act = Act {0}
+ui.intro.line1 = My little sister Nessa vanished without a trace. Everyone else stopped looking. I never did.
+ui.intro.line2 = Tonight I heard her again: a song out on the water, carried in on the storm.
+ui.intro.line3 = I followed it through the fog, to a ship that should not exist. The Merciful Requiem.
 
 # ---------------------------------------------------------------- HUD and messages
 hud.saving = Saving…
@@ -285,6 +293,7 @@ caption.choir = Hundreds of voices, singing far below
 caption.release = The voices rise and scatter like birds
 caption.pull = The current drags you down
 caption.isabel = A music box plays a tune you have never heard before
+caption.temple_tremor = The temple shudders; stone grinds overhead
 
 # ---------------------------------------------------------------- hints (whispered by the child's voice)
 hint.a1.1 = The box knows the song, Adrian. Listen to it first.
@@ -426,6 +435,18 @@ voice.react_presence_3 = Back to the light. Now.
 voice.react_sanity_1 = That wasn't there a moment ago.
 voice.react_sanity_2 = Nessa? ...No. That isn't her voice.
 voice.react_sanity_3 = My hands won't stop shaking.
+voice.react_mimic_dark_1 = Leave the light, Adrian. It only hurts your eyes.
+voice.react_mimic_dark_2 = Stay in the dark with me. It's quiet here.
+voice.react_mimic_dark_3 = Shh. Nobody can see us now.
+voice.react_mimic_sanity_1 = Adrian… you look so tired. Rest with me.
+voice.react_mimic_sanity_2 = Why do you keep walking? I'm right here.
+voice.react_mimic_sanity_3 = Hush, little tide… you remember how it goes.
+voice.react_nessa_calm_1 = That's it. Breathe, Adrian.
+voice.react_nessa_calm_2 = It's quiet again. Keep going.
+voice.react_nessa_calm_3 = Good. Now come and find me.
+voice.react_nessa_dark_1 = Don't be scared, Adrian. Follow my voice.
+voice.react_nessa_dark_2 = I'm still here. The dark can't have you.
+voice.react_nessa_dark_3 = Find the light again. I'll wait for you.
 toast.safe_title = Safe start
 toast.safe_body = The game did not close properly last time. It started with the lightest graphics settings; you can raise them in Settings.
 voice.a1_adrian_nessa = I didn't hear. I didn't…
@@ -781,5 +802,5 @@ ach.isabel.title = Isabel's Song
 ach.isabel.desc = Hear the lullaby as it was first written.
 
 # ================================================================ CREDITS  ( | separates blocks, ~ separates lines; the first line of a block is its heading )
-credits.body = A GAME BY~LenstedReal|STORY, DESIGN AND CODE~LenstedReal|WORLD~Every ship, street and temple is built by the game's own code~Textures, drawings and lettering made for this game|MUSIC AND SOUND~An original score and sound design made for this game~“Hush, Little Tide” — an original lullaby|TYPEFACES~Fira Sans — The Mozilla Foundation, Telefonica S.A.~Cormorant Garamond — Christian Thalmann, Catharsis Fonts~EB Garamond — Georg Duffner, Octavio Pardo~Caveat — The Caveat Project Authors~IM FELL English — Igino Marini~Noto Sans CJK · Noto Serif CJK — Google, Adobe~SIL Open Font License 1.1|ENGINE AND LIBRARIES~Unity 6 (6000.3)~High Definition Render Pipeline 17.3~Input System 1.11 · Unity UI 2.0|LANGUAGES~English · Türkçe · Deutsch · Français · Español~Português · Русский · 简体中文 · 日本語 · 한국어|VOICES~Temporary voices. The final cast is still to be recorded.
+credits.body = A GAME BY~LenstedReal|STORY, DESIGN AND CODE~LenstedReal|WORLD~Every ship, street and temple is built by the game's own code~Textures, drawings and lettering made for this game|MUSIC AND SOUND~An original score and sound design made for this game~“Hush, Little Tide” — an original lullaby|TYPEFACES~Fira Sans — The Mozilla Foundation, Telefonica S.A.~Cormorant Garamond — Christian Thalmann, Catharsis Fonts~EB Garamond — Georg Duffner, Octavio Pardo~Caveat — The Caveat Project Authors~IM FELL English — Igino Marini~Noto Sans CJK · Noto Serif CJK — Google, Adobe~SIL Open Font License 1.1|ENGINE AND LIBRARIES~Unity 6 (6000.3)~High Definition Render Pipeline 17.3~Input System 1.11 · Unity UI 2.0|LANGUAGES~English · Türkçe · Deutsch · Français · Español~Português · Русский · 简体中文 · 日本語 · 한국어|VOICES~Synthetic voices until the cast is recorded~Piper — rhasspy (MIT licence)~English voice model trained on LibriTTS~H. Zen et al., 2019 · openslr.org/60 · CC BY 4.0~Spanish voice: carlfm dataset (public domain)~eSpeak NG (GPL-3.0-or-later)
 credits.thanks = Thank you for answering.

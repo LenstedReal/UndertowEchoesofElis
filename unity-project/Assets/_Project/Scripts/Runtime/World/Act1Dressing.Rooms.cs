@@ -15,13 +15,7 @@ namespace Undertow
         {
             var room = w.Act.Room("a1_spine");
             DressUtil.CeilingBeams(w, room, 1.25f);
-            // knees: brackets where the beams meet the corridor walls
-            for (float z = 22.6f; z < 66f; z += 2.5f)
-            {
-                if (Mathf.Abs(z - 32f) < 1f || Mathf.Abs(z - 46f) < 1f || Mathf.Abs(z - 59f) < 1f || Mathf.Abs(z - 30f) < 1f || Mathf.Abs(z - 43.5f) < 1f) continue;
-                w.Kit.Box("a1_spine", "wood_dark", new Vector3(6.1f, -1.75f, z), new Vector3(0.2f, 0.5f, 0.14f), Quaternion.Euler(0, 0, -35));
-                w.Kit.Box("a1_spine", "wood_dark", new Vector3(9.9f, -1.75f, z), new Vector3(0.2f, 0.5f, 0.14f), Quaternion.Euler(0, 0, 35));
-            }
+            // knees under the beam ends, frames and waterways: ShipFrames (called at the end of Dress)
             foreach (float z in new[] { 26f, 38.5f, 52.5f, 62.5f })
                 DressUtil.Lantern(w, "spine_lantern_" + z, new Vector3(CX, -1.52f, z), false, 0, 0, false, false, 1.8f);
             var rng = _rng;

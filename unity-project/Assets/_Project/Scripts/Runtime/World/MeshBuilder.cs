@@ -89,6 +89,16 @@ namespace Undertow
             }
         }
 
+        /// <summary>One triangle with its own UVs and a flat normal; a degenerate (zero-area) one is skipped.</summary>
+        public void TriUV(Vector3 a, Vector3 b, Vector3 c, Vector2 ua, Vector2 ub, Vector2 uc)
+        {
+            var n = Vector3.Cross(b - a, c - a);
+            if (n.sqrMagnitude < 1e-12f) return;
+            n.Normalize();
+            int i0 = Add(a, n, ua), i1 = Add(b, n, ub), i2 = Add(c, n, uc);
+            T.Add(i0); T.Add(i1); T.Add(i2);
+        }
+
         public void Tri(Vector3 a, Vector3 b, Vector3 c)
         {
             var n = Vector3.Cross(c - a, b - a).normalized;

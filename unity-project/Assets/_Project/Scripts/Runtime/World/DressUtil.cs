@@ -116,6 +116,7 @@ namespace Undertow
         public static void CeilingBeams(World w, RoomDef room, float step, string mat = "wood_dark")
         {
             if (!room.Ceil || room.IsRamp) return;
+            ShipFrames.NoteBeams(w, room, step);    // frames and knees line up with these beams
             var r = room.Rect;
             float y = room.Floor + room.CeilH - 0.09f;
             bool alongX = r.W <= r.D; // beams span the short side
