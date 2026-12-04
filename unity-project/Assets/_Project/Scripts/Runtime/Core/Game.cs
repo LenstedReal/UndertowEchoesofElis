@@ -23,6 +23,8 @@ namespace Undertow
         public static ActRuntime Act { get; internal set; }
 
         public static bool Booted { get; private set; }
+        /// <summary>The last session did not end cleanly (crash, power cut, blue screen): this start uses the lightest settings.</summary>
+        public static bool SafeStart { get; private set; }
         public static bool Paused { get; internal set; }
 
         /// <summary>Unscaled time the game has run (for UI animation even while paused).</summary>
@@ -61,6 +63,7 @@ namespace Undertow
             UI = null;
             Act = null;
             Booted = false;
+            SafeStart = false;
             Paused = false;
             LastError = null;
             ErrorCount = 0;
@@ -81,6 +84,7 @@ namespace Undertow
 
             Saves = new SaveService();
             Settings = GameSettings.Load(Saves.SettingsPath);
+            SafeStart = CheckSafeStart();
             Loc = new Loc();
             Loc.Load(string.IsNullOrEmpty(Settings.Language) ? Loc.SystemLanguageCode() : Settings.Language);
             Input = new InputHub(Saves.BindingsPath);
@@ -91,7 +95,39 @@ namespace Undertow
             Flow = go.AddComponent<SceneFlow>();
             Settings.Apply();
             Gfx.ResetAutoScale();
+            if (SafeStart) UI.Toasts.Show(Loc["toast.safe_title"], Loc["toast.safe_body"], true, 10f);
             SceneManager.sceneLoaded += Flow.OnSceneLoaded;
+        }
+
+        static string LockPath => System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Saves.SettingsPath), "session.lock");
+
+        /// <summary>
+        /// A lock file lives for as long as the game runs and is removed on a normal quit. Finding it at start means
+        /// the last session ended badly, so this one starts with the lightest settings (the player can raise them).
+        /// </summary>
+        static bool CheckSafeStart()
+        {
+            bool crashed = false;
+            try
+            {
+                System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(LockPath));
+                crashed = System.IO.File.Exists(LockPath);
+                System.IO.File.WriteAllText(LockPath, DateTime.UtcNow.ToString("o"));
+            }
+            catch (Exception e) { Warn("session lock: " + e.Message); }
+            if (crashed)
+            {
+                Settings.ApplyPreset(0);
+                Settings.Save(Saves.SettingsPath);
+                Warn("the last session did not end cleanly: starting with the lightest settings");
+            }
+            return crashed;
+        }
+
+        internal static void EndSession()
+        {
+            try { if (Saves != null && System.IO.File.Exists(LockPath)) System.IO.File.Delete(LockPath); }
+            catch (Exception e) { Warn("session lock: " + e.Message); }
         }
 
         public static void Log(string msg) => Debug.Log("[Undertow] " + msg);
@@ -117,6 +153,7 @@ namespace Undertow
         {
             Game.Act?.SaveCheckpointNow("quit");
             Game.Settings?.Save(Game.Saves.SettingsPath);
+            Game.EndSession();
         }
     }
 }

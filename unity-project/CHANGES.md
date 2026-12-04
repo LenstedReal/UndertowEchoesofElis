@@ -1,5 +1,35 @@
 # Değişiklikler
 
+## 0.6.0 — 4 Aralık 2026
+
+2K dokular, fırtına, Adrian'ın tepkileri, eski bilgisayar koruması. 0.5.0'daki her şey bu sürümde de var. **Bu sürüm 1.0.0 değildir** ve gerçek Unity'de henüz denenmedi (kalanlar: `KNOWN_ISSUES.md` → "1.0.0 için kalanlar").
+
+### Görüntü
+- **Dokular 2048 x 2048:** 19 malzemenin hepsi (renk + normal haritası) 1024'ten 2048'e çıktı.
+  - Gemi malzemeleri baştan üretildi: gövde ve güverte tek tek tahtalardan oluşuyor; damar, tahta araları, ek yerleri, çivi delikleri, tuz lekesi ve nem izi var. Düz duvarlar artık kaplama gibi görünür.
+  - Yelken: dokuma kanvas, dikişli dikey kumaş şeritleri, su lekesi ve küf. Eski dokudaki gri kare yamalar kaldırıldı.
+  - Halat (burgulu lifler), kumaş (dokuma), demir (pas ve oyuklar), pirinç (yeşil patina ve çizikler) de yeniden üretildi.
+  - Taş, kaldırım, kiremit, sıva, kum, su, kâğıt ve parşömen 2048'e büyütülüp ince ayrıntı eklendi.
+  - Dokuları üreten betik depoda: `unity-project/Tools/textures2k.py` (Python 3 + numpy + Pillow; sabit tohumla her seferinde aynı dokular).
+- **Yelkenler:** yırtıklar artık kare kare eksik parça değil. Kumaş ince bir ızgarayla örülür; alt kenar düzensiz yırtılır, birkaç küçük yuvarlak delik açılır; rüzgâr bir tarafı biraz daha doldurur.
+- **Fener ışığı:** #FF9227 (~2200 K) yerine #FFA34F (~2600 K). HDRP rengi doğrusal uzaya çevirince eski değer kırmızı-turuncu görünüyordu; yeni değer sıcak kehribar. Arayüzün turuncu vurgu rengi değişmedi.
+
+### Fırtına ve gerilim
+- Şimşek ve gök gürültüsü artık III. perdede (liman) de var; I. ve II. perdede daha sık (20–55 saniyede bir). Yakına düşen yıldırım ekranı sarsar.
+- **Adrian konuşuyor:** çevresinde olanlara birinci ağızdan, kısa tepkiler veriyor; altyazıyla, seçili dilde (10 dil). Olaylar: yakına düşen yıldırım, karanlığa girmek, fenerin yağının azalması, varlığın yaklaşması, aklının kaymaya başlaması. Tepkiler birbirinin ve bölümün kendi repliklerinin üstüne binmez (en az 22 saniye arayla, aynı olay için 70–150 saniye), not, günlük ya da menü açıkken söylenmez.
+- Bu satırların sesli okunuşu henüz yok (yalnızca altyazı).
+
+### Eski bilgisayar koruması
+- **Bellek koruması:** RAM'i 3,5 GB'tan az makinede dokular ayar ne olursa olsun en çok yarım boyutta, 2,6 GB'tan azda (2 GB'lık makineler) çeyrek boyutta tutulur.
+- **Çökme sonrası güvenli açılış:** oyun çalışırken kayıt klasöründe bir `session.lock` dosyası tutar, düzgün çıkışta siler. Açılışta bu dosya duruyorsa (çökme, elektrik kesintisi, mavi ekran) oyun en hafif kademeyle başlar ve bunu 10 dilde bir bildirimle söyler; oyuncu ayarları sonra yükseltebilir.
+- Sürüm 0.6.0. Yerelleştirme: 10 dilin her birinde 732 anahtar.
+
+### Bu sürümde ne çalıştırıldı
+- Derleme kapısı (Unity'nin gerçek C# kaynaklarına karşı): oyun ve editör yapılandırması 0 hata, 0 uyarı.
+- Mantık testleri: 53/53 (10 dil tablosunun eksiksizliği dahil).
+- Dokular: hepsi 2048 x 2048, döşenebilir, normal haritaları Unity kuralına göre (yeşil yukarı).
+- **Çalıştırılmayanlar:** Unity'nin kendisiyle build, başsız benzetim ve gerçek cihaz testi. Dokular, yelkenler ve tepkiler oyunun içinde görülmedi.
+
 ## 0.5.0 — 1 Aralık 2026
 
 Açılış sahnesi ve oyunun kendi fare imleci. 0.4.0'daki her şey bu sürümde de var. **Bu sürüm de 1.0.0 değildir** ve gerçek Unity'de henüz denenmedi (kalanlar: `KNOWN_ISSUES.md` → "1.0.0 için kalanlar").

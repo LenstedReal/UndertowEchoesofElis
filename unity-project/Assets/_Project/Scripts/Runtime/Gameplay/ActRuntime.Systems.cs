@@ -64,6 +64,7 @@ namespace Undertow
             GoalsTick();
             DistortTick();
             AmbientTick(dt, feet);
+            ReactionsTick();
         }
 
         // ------------------------------------------------------------------ light
@@ -410,12 +411,12 @@ namespace Undertow
                 var p = feet + new Vector3(Random.Range(-9f, 9f), Random.Range(0.5f, 4f), Random.Range(-9f, 9f));
                 Game.Audio.PlayAt(id, p, Bus.Ambience, Random.Range(0.35f, 0.7f), Random.Range(0.9f, 1.08f), 2f, 30f);
             }
-            if (Act.Id == 1 || Act.Id == 2)
+            if (Act.Id <= 3)      // the storm follows Adrian from the ship to the port
             {
                 _thunderT -= dt;
                 if (_thunderT <= 0f)
                 {
-                    _thunderT = Random.Range(28f, 70f);
+                    _thunderT = Random.Range(20f, 55f);
                     StartCoroutine(Lightning());
                 }
             }
@@ -452,7 +453,11 @@ namespace Undertow
             yield return new WaitForSeconds(Random.Range(1.2f, 3.6f) * (2f - far));
             Game.Audio.Play2D("sfx_thunder_" + Random.Range(1, 3), Bus.Ambience, 0.5f + 0.4f * far);
             if (Game.Settings.SoundCaptions) Game.UI.Subtitles.Caption(Game.Loc["caption.thunder"], 2.5f);
-            if (far > 0.8f) Player.Shake(0.1f, 1.2f);
+            if (far > 0.8f)
+            {
+                Player.Shake(0.1f, 1.2f);
+                React("thunder", 70f);
+            }
         }
 
         public void OnFootstep(bool sprinting)

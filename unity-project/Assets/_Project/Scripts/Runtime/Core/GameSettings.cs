@@ -253,12 +253,19 @@ namespace Undertow
         // ------------------------------------------------------------------ apply to the engine
         int _appliedW, _appliedH, _appliedMode = -1;
 
+        /// <summary>Less than 3.5 GB of system memory: textures stay at half size or smaller, whatever the setting says.</summary>
+        public static bool LowMemory => SystemInfo.systemMemorySize > 0 && SystemInfo.systemMemorySize < 3500;
+        /// <summary>Less than 2.6 GB (a 2 GB machine): quarter-size textures.</summary>
+        public static bool VeryLowMemory => SystemInfo.systemMemorySize > 0 && SystemInfo.systemMemorySize < 2600;
+
         public void Apply()
         {
             QualitySettings.vSyncCount = VSync ? 1 : 0;
             Application.targetFrameRate = VSync ? -1 : (FrameCap > 0 ? FrameCap : -1);
             QualitySettings.anisotropicFiltering = Quality >= 3 ? AnisotropicFiltering.ForceEnable : (Quality >= 1 ? AnisotropicFiltering.Enable : AnisotropicFiltering.Disable);
-            QualitySettings.globalTextureMipmapLimit = TextureQuality == 0 ? 1 : 0;
+            int mip = TextureQuality == 0 ? 1 : 0;
+            if (LowMemory) mip = Mathf.Max(mip, VeryLowMemory ? 2 : 1);   // memory guard for 2-3 GB machines
+            QualitySettings.globalTextureMipmapLimit = mip;
             QualitySettings.lodBias = Quality <= 1 ? 0.8f : (Quality == 2 ? 1f : (Quality == 3 ? 1.5f : 2f));
 
             if (!Application.isEditor)

@@ -1,4 +1,4 @@
-# Undertow: Echoes of Vanessa — Unity 6 HDRP (v0.5.0)
+# Undertow: Echoes of Vanessa — Unity 6 HDRP (v0.6.0)
 
 Birinci şahıs, hikâye odaklı psikolojik korku oyunu. Dört bölüm (Lanetli Kalyon, Gemi Mezarlığı, Terk Edilmiş Liman, Batık Tapınak), üç son, on dil.
 
@@ -8,7 +8,7 @@ Birinci şahıs, hikâye odaklı psikolojik korku oyunu. Dört bölüm (Lanetli 
 | Render pipeline | HDRP **17.3.0** (core, shadergraph, vfx 17.3.0) |
 | Input | Input System 1.11.2 (yalnızca yeni sistem) |
 | Hedef | Windows x86-64, DirectX 11 (önce) / DirectX 12 |
-| Sürüm | `bundleVersion` 0.5.0 |
+| Sürüm | `bundleVersion` 0.6.0 |
 
 ## Durum — dürüst özet
 
@@ -21,11 +21,11 @@ Birinci şahıs, hikâye odaklı psikolojik korku oyunu. Dört bölüm (Lanetli 
 - Mantık testleri: **53/53 geçti.** Bunlar .NET 8 üzerinde, kendi küçük test koşucumla çalıştı; Unity'nin Test Runner'ında değil. Aynı testler Unity'de `Window > General > Test Runner > EditMode` altında da var.
 - **Başsız benzetim (0.3.3):** oyunun kendi kodu, Unity'nin yerine geçen ekransız bir benzetimde çalıştırıldı — açılış, bütün menüler, dört bölümün kurulması, Yeni Oyun'dan jeneriğe üç tam oynanış (üç son), 4:3 / 5:4 / 16:10 / 21:9 ve 10 dilde taşma denetimi, klavye-fare kontrolleri, kayıt ve Devam Et. **201 kontrolün hepsi geçti.** Bu, kodun takılmadan baştan sona çalıştığını gösterir; görüntüyü, sesi ve kare hızını göstermez.
 - Hikâye yürüyüşü: dört bölümün bütün dalları (Echo/Mimic yolu, cevap/sessizlik, iki ninni seçimi) mantık katmanında baştan sona oynatıldı.
-- Yerelleştirme: 10 dilin her biri 716 anahtarın tamamını içeriyor; yer tutucular, not uzunlukları ve kritik ipuçları test ediliyor.
+- Yerelleştirme: 10 dilin her biri 732 anahtarın tamamını içeriyor; yer tutucular, not uzunlukları ve kritik ipuçları test ediliyor.
 
 **Yapılmadı / burada yapılamaz**
 
-- Proje **Unity Editor'de açılmadı.** Bu ortamda Unity ve GPU yok. 0.3.0–0.3.2 build'leri Unity Build Automation ile alınıp bulut bilgisayarda açıldı (pembe ekran 0.3.1'de, takılan parlaklık ekranı 0.3.2'de düzeldi). **0.3.3, 0.4.0 ve 0.5.0 henüz gerçek bir makinede açılmadı.** Hata çıkarsa F3 panelinin fotoğrafını ya da hata metnini gönder.
+- Proje **Unity Editor'de açılmadı.** Bu ortamda Unity ve GPU yok. 0.3.0–0.3.2 build'leri Unity Build Automation ile alınıp bulut bilgisayarda açıldı (pembe ekran 0.3.1'de, takılan parlaklık ekranı 0.3.2'de düzeldi). **0.3.3, 0.4.0, 0.5.0 ve 0.6.0 henüz gerçek bir makinede açılmadı.** Hata çıkarsa F3 panelinin fotoğrafını ya da hata metnini gönder.
 - Performans, görüntü kalitesi ve ses karışımı gerçek donanımda ölçülmedi. 0.3.3 ışık birimini düzeltti; sahneler öncekinden belirgin biçimde karanlık (Ayarlar → Görüntü → Parlaklık).
 - Seslendirme yok: konuşmalar şimdilik geçici "mırıltı" sesleri + altyazı. Müzik ve efektler oyun için üretildi (telifsiz, özgün).
 - Türkçe dışındaki 8 dil yapay zekâ taslağıdır; yayından önce anadili konuşan biri okumalı.

@@ -6,7 +6,7 @@ Birinci şahıs psikolojik korku oyunu · Windows / Steam · Unity 6 HDRP · 10 
 
 ## Oyun
 
-Oyunun tamamı [`unity-project/`](unity-project/) klasöründe: Unity **6000.3.27f1**, HDRP 17.3.0, sürüm **0.5.0**. Açma, build alma ve güncel durum: [`unity-project/README.md`](unity-project/README.md).
+Oyunun tamamı [`unity-project/`](unity-project/) klasöründe: Unity **6000.3.27f1**, HDRP 17.3.0, sürüm **0.6.0**. Açma, build alma ve güncel durum: [`unity-project/README.md`](unity-project/README.md).
 
 ## Belgeler
 | Dosya | İçerik |
@@ -27,7 +27,8 @@ Oyunun tamamı [`unity-project/`](unity-project/) klasöründe: Unity **6000.3.2
 - [x] 0.3.3: klavye + fareye dönüş (dokunmatik tuşlar kaldırıldı), başsız benzetimle baştan sona hata taraması, eski bilgisayarlar için otomatik kalite ve F3 tanı paneli
 - [x] 0.4.0: eski bilgisayarlar için grafik ayarları ve çizim ölçeği, donmayan aşamalı yükleme, dünyadaki yazıların düzeltilmesi (10 dilde), genişletilmiş emeği geçenler
 - [x] 0.5.0: menüden önce açılış sahnesi, oyunun kendi fare imleci
-- [ ] 0.5.0'ın gerçek ekran kartlı bir Windows bilgisayarda oynanış testi
+- [x] 0.6.0: 2048'lik dokular, yelkenler, fener ışığı, liman fırtınası, Adrian'ın altyazılı tepkileri (10 dil), az bellek koruması ve çökme sonrası güvenli açılış
+- [ ] 0.6.0'ın gerçek ekran kartlı bir Windows bilgisayarda oynanış testi
 - [ ] 1.0.0: görsellerin yenilenmesi (gemi duvarları, yelkenler), insan figürü, parlaklık ekranı, Yeni Oyun girişi, baştan sona tam test
 - [ ] Seslendirme kaydı, 8 dilin anadili kontrolü
 - [ ] Steam sayfası + demo, Next Fest

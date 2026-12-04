@@ -239,21 +239,43 @@ namespace Undertow
         {
             var p = new PropMesh();
             var b = p[mat];
-            int nx = 12, ny = 10;
+            // A fine grid, so tears read as a ragged foot and small holes rather than whole squares missing.
+            int nx = 28, ny = 22;
             var pts = new Vector3[nx + 1, ny + 1];
+            float lean = (rng.Value() - 0.5f) * 0.5f;                 // the wind fills one side a little more
             for (int y = 0; y <= ny; y++)
                 for (int x = 0; x <= nx; x++)
                 {
                     float fx = x / (float)nx, fy = y / (float)ny;
-                    float belly = Mathf.Sin(fx * Mathf.PI) * Mathf.Sin(fy * Mathf.PI * 0.85f) * 0.6f;
+                    float belly = Mathf.Sin(fx * Mathf.PI) * Mathf.Sin(fy * Mathf.PI * 0.85f) * 0.6f * (1f + lean * (fx - 0.5f) * 2f);
+                    float slack = Mathf.Sin(fx * Mathf.PI * 5f + fy * 3f) * 0.025f * fy;   // loose cloth near the foot
                     float sag = fy * fy * 0.15f;
-                    pts[x, y] = new Vector3((fx - 0.5f) * width * (1f - fy * 0.08f), -fy * height, belly + sag + (rng.Value() - 0.5f) * 0.04f);
+                    pts[x, y] = new Vector3((fx - 0.5f) * width * (1f - fy * 0.08f), -fy * height, belly + sag + slack + (rng.Value() - 0.5f) * 0.02f);
                 }
+            var foot = new float[nx];                                    // where each column of cloth ends
+            float seed = rng.Value() * 10f;
+            for (int x = 0; x < nx; x++)
+                foot[x] = 1f - tear * (0.15f + 0.5f * Mathf.PerlinNoise(x * 0.35f + seed, seed) + 0.25f * rng.Value());
+            int holes = Mathf.RoundToInt(tear * 6f);
+            var holeAt = new Vector2[holes];
+            var holeR = new float[holes];
+            for (int i = 0; i < holes; i++)
+            {
+                holeAt[i] = new Vector2(rng.Range(0.15f, 0.85f) * width, rng.Range(0.35f, 0.8f) * height);
+                holeR[i] = rng.Range(0.03f, 0.08f) * width;
+            }
             for (int y = 0; y < ny; y++)
                 for (int x = 0; x < nx; x++)
                 {
-                    float fy = y / (float)ny;
-                    if (fy > 0.3f && rng.Chance(tear * fy)) continue;
+                    float cx = (x + 0.5f) / nx, cy = (y + 0.5f) / ny;
+                    if (cy > foot[x]) continue;
+                    bool hole = false;
+                    for (int i = 0; i < holes && !hole; i++)
+                    {
+                        var off = new Vector2(cx * width, cy * height) - holeAt[i];
+                        hole = off.sqrMagnitude < holeR[i] * holeR[i];
+                    }
+                    if (hole) continue;
                     var a = pts[x, y]; var c = pts[x + 1, y]; var d = pts[x + 1, y + 1]; var e = pts[x, y + 1];
                     b.QuadUV(a, c, d, e, new Vector2(x / (float)nx, 1 - y / (float)ny), new Vector2((x + 1) / (float)nx, 1 - y / (float)ny), new Vector2((x + 1) / (float)nx, 1 - (y + 1) / (float)ny), new Vector2(x / (float)nx, 1 - (y + 1) / (float)ny));
                 }

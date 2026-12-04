@@ -15,7 +15,8 @@ namespace Undertow
         /// <summary>Lumens of a point light, or of a spot light without a reflector, as candela.</summary>
         public static float Candela(float lumens) => lumens / (4f * Mathf.PI);
 
-        public static readonly Color Lantern = new Color(1f, 0.573f, 0.153f);       // #FF9227
+        // ~2600 K amber flame. Was #FF9227 (~2200 K): linearised for HDRP it rendered red-orange.
+        public static readonly Color Lantern = new Color(1f, 0.64f, 0.31f);         // #FFA34F
         public static readonly Color Candle = new Color(1f, 0.68f, 0.36f);
         public static readonly Color Moon = new Color(0.62f, 0.72f, 0.9f);
         public static readonly Color Sea = new Color(0.4f, 0.9f, 0.92f);

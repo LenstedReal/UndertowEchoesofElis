@@ -1,4 +1,4 @@
-# Bilinen durumlar ve sınırlar — v0.5.0 (1 Aralık 2026)
+# Bilinen durumlar ve sınırlar — v0.6.0 (4 Aralık 2026)
 
 Bu liste, yapılmamış ya da burada doğrulanamamış her şeyi açıkça yazar.
 
@@ -8,7 +8,7 @@ Bu liste, yapılmamış ya da burada doğrulanamamış her şeyi açıkça yazar
 - **0.3.1:** aynı makinede açıldı, görüntü doğru. Parlaklık ekranı yalnızca klavye/kolla geçildiği için telefondan ilerlenemedi → 0.3.2.
 - **0.3.2:** ana menüye kadar gelindi; menü görseli üst üste binmişti, açılış ekranlarının sırası karışık göründü → 0.3.3'te düzeltildi.
 - **Eski bir bilgisayarda oynanış (büyük olasılıkla 0.3.2, dokunmatik tuşlu sürüm):** oyun açıldı ve oynandı. Yer yer dondu, hafif takıldı, açılış ekranları gecikti; bir kez Windows mavi ekran verip yeniden başladı; tebeşir yazısı duvarda görünmüyordu → 0.4.0 donmalara, takılmaya ve yazılara yöneliktir. **Mavi ekranın sebebi bilinmiyor** (aşağıda).
-- **0.3.3, 0.4.0 ve 0.5.0 henüz hiçbir gerçek makinede açılmadı.** Aşağıdaki "Doğrulanmadı" bölümü bu sürümler için geçerlidir.
+- **0.3.3, 0.4.0, 0.5.0 ve 0.6.0 henüz hiçbir gerçek makinede açılmadı.** Aşağıdaki "Doğrulanmadı" bölümü bu sürümler için geçerlidir.
 
 ## 0.4.0'da nasıl test edildi
 
@@ -27,12 +27,12 @@ Bir oyun tek başına Windows'u mavi ekrana düşüremez; mavi ekranı sürücü
 
 1. Yeni Oyun'dan önce bölüme özgü giriş sahnesi. (Menüden önceki açılış sahnesi 0.5.0'da eklendi; gerçek ekranda henüz görülmedi.)
 2. Parlaklık (gama) ekranının yenilenmesi.
-3. Görseller: gemi duvarları hâlâ düz levha, yelkenler kare yama; kaplama ve geometri ayrıntısı; fener ışığının rengi fazla kırmızı-turuncu.
+3. Görseller: 0.6.0'da dokular 2048'e çıktı, fener rengi düzeldi, yelkenler artık kare kare yırtılmıyor. Kalan: gemi duvarlarına geometri ayrıntısı (kaburgalar, kirişler).
 4. İnsan figürü (şimdilik yalnızca siluet).
-5. Fare imleci 0.5.0'da eklendi; gerçek ekranda henüz görülmedi. Etkileşim sırasında değişen imleç (el, büyüteç) yok.
-6. Küçük kullanım düzeltmeleri 0.5.0'da yapıldı (günlük kendi tuşuyla kapanır, sayfa sıfırlama onay sorar); gerçek ekranda henüz denenmedi.
-7. Başsız benzetimin yeniden kurulması (derleme kapısı 0.5.0'da kuruldu); dört bölüm, üç son ve kayıt sisteminin baştan sona koşulması.
-8. Gerçek donanımda ölçüm (2026 üst seviye bir bilgisayar ve 10 yıllık bir bilgisayar) ve mavi ekranın teşhisi.
+5. Yağmur: görünür yağmur, sıçramalar, su birikintileri, ıslak yüzeyler. (Şimşek ve gök gürültüsü I–III. perdede var.)
+6. Adrian'ın tepkilerinin sesli okunuşu (açık kaynaklı, ücretsiz bir ses sentezleyiciyle); altyazıları 0.6.0'da 10 dilde var.
+7. Başsız benzetimin bitirilmesi (motor çekirdeği yazıldı, henüz koşmadı); dört bölüm, üç son, kaydet/yükle ve 10 dilin baştan sona koşulması; benzetimden ekran görüntüleri.
+8. Gerçek donanımda ölçüm. Mavi ekranın görüldüğü bilgisayarda büyük olasılıkla 2 GB RAM vardı; 0.6.0'daki bellek koruması ve çökme sonrası güvenli açılış bunun için.
 
 ## 0.3.3'te nasıl test edildi
 
