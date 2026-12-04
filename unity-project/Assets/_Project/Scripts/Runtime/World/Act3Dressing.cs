@@ -357,6 +357,8 @@ namespace Undertow
             DressUtil.Bake(w, "a3_tavern", hearth, new Vector3(24.65f, 0f, 29.5f), Yaw(-90), new Vector3(0.6f, 2.0f, 2.0f));
             foreach (float x in new[] { 22.8f, 23.6f }) DressUtil.Bake(w, "a3_tavern", Props.Barrel(0.9f, 0.3f), new Vector3(x, 0f, 24.7f), Yaw(rng.Range(0, 360)), new Vector3(0.6f, 0.9f, 0.6f));
             Clock(w, "a3_tavern", new Vector3(16f, 2.2f, 37.97f), Yaw(180), 11, 40);
+            // a storm at sea over the tables, north wall, well left of the clock and the bottle shelf
+            Props.Framed("paint_storm", 1.4f, 0.95f, "wood_dark", 0.05f, fitSquare: true).BakeInto(w.Kit, "a3_tavern", new Vector3(13.3f, 1.35f, 37.97f), Yaw(180));
         }
 
         void Warehouse(World w)

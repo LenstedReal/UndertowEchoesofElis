@@ -406,11 +406,20 @@ namespace Undertow
         }
 
         /// <summary>Picture on a wall: frame + canvas facing +Z. Origin at the bottom centre of the frame.</summary>
-        public static PropMesh Framed(string canvas, float w, float h, string frame = "wood_dark", float depth = 0.05f)
+        public static PropMesh Framed(string canvas, float w, float h, string frame = "wood_dark", float depth = 0.05f, bool fitSquare = false)
         {
             var p = new PropMesh();
             // the picture sits on the backing board, set back inside the frame, and faces the room (+Z)
-            p[canvas].FrontQuad(-w * 0.5f, w * 0.5f, 0, h, 0.012f, 0.012f);
+            if (!fitSquare) p[canvas].FrontQuad(-w * 0.5f, w * 0.5f, 0, h, 0.012f, 0.012f);
+            else
+            {
+                // a square canvas texture is cropped to the frame's shape instead of being stretched into it
+                float a = w / Mathf.Max(0.01f, h);
+                float u0 = a >= 1f ? 0f : 0.5f - 0.5f * a, u1 = 1f - u0;
+                float v0 = a >= 1f ? 0.5f - 0.5f / a : 0f, v1 = 1f - v0;
+                p[canvas].QuadUV(new Vector3(w * 0.5f, 0, 0.012f), new Vector3(-w * 0.5f, 0, 0.012f), new Vector3(-w * 0.5f, h, 0.012f), new Vector3(w * 0.5f, h, 0.012f),
+                    new Vector2(u0, v0), new Vector2(u1, v0), new Vector2(u1, v1), new Vector2(u0, v1));
+            }
             float t = 0.07f;
             p[frame].Box(new Vector3(0, -t * 0.5f, depth * 0.5f), new Vector3(w + 2 * t, t, depth + 0.02f), Id);
             p[frame].Box(new Vector3(0, h + t * 0.5f, depth * 0.5f), new Vector3(w + 2 * t, t, depth + 0.02f), Id);

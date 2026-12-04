@@ -50,6 +50,9 @@ On beş yıl önce kız kardeşi denizde kaybolan bir kurtarma dalgıcı, onun n
 - Undertow gemiyi ve mürettebatı sisin içinde sonsuza dek hapsetti. Act I'deki lanetli kalyon onun gemisidir.
 - Seyir defterleri, oyunun 1724 tarafını anlatan güvenilir kaynaktır.
 
+### Will Ashby ve Bess (geçmiş, 1724)
+- Will Ashby, *Merciful Requiem*'in lostromosu. Ranzasındaki mektup karısı Bess'e yazılmıştır: Vali'nin karısının (Isabel) müzik kutusunu kaptana verdiğini ve her vardiyada beş notanın gemi çanlarında çalındığını anlatır. Act I'deki çan bulmacasının kaynağıdır.
+
 ### Ruth Hale (geçmiş, anne)
 - Adrian ve Vanessa'nın annesi. Kızlık soyadı **Crane**. Ailenin geçmişini çocuklarından saklamıştır.
 - Ninniyi çocuklarına o öğretti. Oyunda yalnızca eski telesekreter kayıtları ve mektuplarla görünür.
@@ -104,7 +107,7 @@ Sonlar oyuncunun **davranışına** bağlıdır, tek bir menü seçimine değil.
 | Son | Koşul | Ne olur |
 |---|---|---|
 | **"Answer" (Cevap)** | Act III'te "Cevap ver" seçildi + oyunda Vanessa'nın 6 çiziminden en az 4'ü bulundu + son sahnede Echo'nun yanlış söylediği ninni seçildi | Adrian Vanessa'nın yankısına cevap verir. Undertow'un kuralı kırılır: cevaplanan çağrı alınamaz. Bütün sesler serbest kalır. Adrian yüzeye çıkmaz; son kare, kıyıda el ele yürüyen iki çocuk silueti. Hüzünlü ama huzurlu. |
-| **"Surface" (Yüzey)** | Act III'te "Cevap ver" seçildi, ama çizim koşulu veya ninni seçimi tutmadı | Adrian müzik kutusunu tapınağın kalbine bırakır ve yüzeye çıkar. Teknesinde uyanır. Kutu artık sessizdir. Telesekreterde annesinin eski mesajı: "Seni hiç suçlamadım." Kısmen kurtuluş. |
+| **"Surface" (Yüzey)** | Act III'te "Cevap ver" seçildi, ama çizim koşulu veya ninni seçimi tutmadı | Adrian yüzeye çıkar ve teknesinde uyanır; müzik kutusu kucağındadır ve bir daha hiç çalmaz. Telesekreterde annesinin eski mesajı: "Seni hiç suçlamadım." Kısmen kurtuluş. |
 | **"Undertow" (Akıntı)** | Act III'te cevap verilmedi **veya** son sahnede Mimic'in doğru söylediği ninni seçildi | Adrian Mimic'i takip eder ve koroya katılır. Son sahnede başka bir kıyıda, başka bir çadırda uyuyan bir gence fısıldayan **Adrian'ın sesi** duyulur. Döngü sürer. |
 
 **Gizli ek:** Bütün sonlardan sonra, oyunu bir kez bitiren oyuncuya ana menüde müzik kutusu ninninin **üçüncü versiyonunu** çalar: Isabel Crane'in orijinal bestesi. Bu, yayıncılar için "teori" konusu olacak küçük bir sır.

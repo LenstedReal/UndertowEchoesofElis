@@ -396,6 +396,10 @@ namespace Undertow
             Props.Candles(rng, 3).BakeInto(w.Kit, "a1_capt", new Vector3(11.0f, 0.85f, 105.55f), Yaw(0));
             // the sea chart, and the clock that stopped at 03:17
             Props.Framed("seachart", 1.2f, 0.8f, "wood_dark").BakeInto(w.Kit, "a1_capt", new Vector3(10.4f, 1.2f, 99.02f), Yaw(0));
+            // oil paintings, end walls only (the side walls carry the ship's frames): a galleon under sail left of the stern window,
+            // a faded portrait between the clock and the door (clear of the window, the door and the two tables' items)
+            Props.Framed("paint_galleon", 1.0f, 0.75f, "brass", 0.05f, fitSquare: true).BakeInto(w.Kit, "a1_capt", new Vector3(5.3f, 1.25f, 106.97f), Yaw(180));
+            Props.Framed("paint_portrait", 0.5f, 0.65f, "wood_dark", 0.04f, fitSquare: true).BakeInto(w.Kit, "a1_capt", new Vector3(6.45f, 1.2f, 99.02f), Yaw(0));
             var clock = new PropMesh();
             clock["wood_dark"].Cylinder(new Vector3(0, 0, 0), Quaternion.Euler(90, 0, 0), 0.05f, 0.2f, 0.2f, 18);
             clock["paper"].Disc(new Vector3(0, 0, 0.052f), Quaternion.Euler(90, 0, 0), 0.17f, 18);

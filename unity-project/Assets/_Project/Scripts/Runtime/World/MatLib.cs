@@ -64,6 +64,10 @@ namespace Undertow
             new MatDef { Name = "parchment", Tex = "parchment", Color = Color.white, Smooth = 0.05f, DoubleSided = true },
             new MatDef { Name = "portrait", Tex = "portrait", Color = Color.white, Smooth = 0.25f },
             new MatDef { Name = "familytree", Tex = "familytree", Color = Color.white, Smooth = 0.1f },
+            // framed oil paintings (Tools/paintings.py): varnished canvas, weave + impasto in the normal map
+            new MatDef { Name = "paint_storm", Tex = "paint_storm", Color = Color.white, Smooth = 0.4f, NormalScale = 0.6f },
+            new MatDef { Name = "paint_galleon", Tex = "paint_galleon", Color = Color.white, Smooth = 0.4f, NormalScale = 0.6f },
+            new MatDef { Name = "paint_portrait", Tex = "paint_portrait", Color = Color.white, Smooth = 0.35f, NormalScale = 0.6f },
             new MatDef { Name = "drawing1", Tex = "drawing1", Color = Color.white, Smooth = 0.05f, DoubleSided = true },
             new MatDef { Name = "drawing2", Tex = "drawing2", Color = Color.white, Smooth = 0.05f, DoubleSided = true },
             new MatDef { Name = "drawing3", Tex = "drawing3", Color = Color.white, Smooth = 0.05f, DoubleSided = true },

@@ -29,7 +29,6 @@ namespace Undertow
             public float LastAlpha = -1f;
         }
 
-        const string TexPath = "Undertow/Effects/rain_a";
         const string ClipOut = "amb_rain";
         const string ClipIn = "amb_rain_in";
         const float VolOut = 0.65f;
@@ -61,6 +60,43 @@ namespace Undertow
         GameObject _puddleGo;
         Mesh _puddleMesh;
 
+        // splashes where drops hit open floor near the player (pooled quads, one mesh)
+        const int SplashCap = 40;
+        const int GridN = 16;           // cached floor cells around the player (wrapping index), Cell metres each
+        const float Cell = 0.9f;
+        QuadPool _splashes;
+        Material _splashMat;
+        GameObject _splashGo;
+        readonly Vector3[] _spPos = new Vector3[SplashCap];
+        readonly float[] _spAge = new float[SplashCap];
+        readonly float[] _spLife = new float[SplashCap];
+        readonly float[] _spSize = new float[SplashCap];
+        int _spNext;
+        float _spAcc;
+        bool _spDirty;
+        readonly int[] _gx = new int[GridN * GridN];
+        readonly int[] _gz = new int[GridN * GridN];
+        readonly byte[] _gState = new byte[GridN * GridN];     // 0 unknown, 1 open floor, 2 nothing to hit
+        readonly RoomDef[] _gRoom = new RoomDef[GridN * GridN];
+
+        // rings on the puddles
+        const int RippleCap = 48;
+        QuadPool _ripples;
+        Material _rippleMat;
+        GameObject _rippleGo;
+        Vector3[] _pdC;                 // puddle centre on the water surface
+        float[] _pdR;                   // radius a ring may use around the centre
+        float[] _pdT;                   // time to the next ring
+        int _pdCount;
+        Bounds _pdBounds;
+        readonly Vector3[] _rpPos = new Vector3[RippleCap];
+        readonly float[] _rpAge = new float[RippleCap];
+        readonly float[] _rpLife = new float[RippleCap];
+        readonly float[] _rpSize = new float[RippleCap];
+        int _rpNext;
+        bool _rpDirty;
+        bool _fxOn = true;
+
         /// <summary>Adds the weather to a freshly built act world (WorldBuilder).</summary>
         public static Rain Attach(World w)
         {
@@ -70,19 +106,20 @@ namespace Undertow
             var r = go.AddComponent<Rain>();
             r._world = w;
             r._storm = w.Act.Id <= 3;
-            if (r._storm) r.BuildShells();
+            if (r._storm)
+            {
+                r.BuildShells();
+                r.BuildFx();
+            }
             return r;
         }
 
         // ------------------------------------------------------------------ build
         void BuildShells()
         {
-            var tex = Resources.Load<Texture2D>(TexPath);
-            if (tex == null)
-            {
-                Game.Warn("rain: missing texture " + TexPath);
-                return;
-            }
+            // made in code with a real alpha channel (no dependence on how a file was imported)
+            var tex = RainTex.Streaks();
+            if (tex == null) return;
             var shellGo = new GameObject("RainShell");
             _shell = shellGo.transform;
             _shell.SetParent(transform, false);
@@ -191,6 +228,7 @@ namespace Undertow
             if (!live)
             {
                 SetShell(false);
+                SetFx(false);
                 FadeLoops(0f, 0f, udt * 0.8f);
                 return;
             }
@@ -239,6 +277,13 @@ namespace Undertow
                     }
                 }
             }
+
+            // splashes on the open floor around the player, rings on the puddles
+            SetFx(true);
+            int quality = Game.Settings != null ? Game.Settings.Quality : 3;
+            var feet = act.Player.transform.position;
+            SplashTick(feet, cam, dt, quality);
+            RippleTick(feet, dt, quality);
 
             // sound: the open rain outside, the muffled one through the walls
             EnsureLoops();
@@ -324,6 +369,8 @@ namespace Undertow
             var verts = new List<Vector3>(MaxPuddles * 24);
             var uvs = new List<Vector2>(MaxPuddles * 24);
             var tris = new List<int>(MaxPuddles * 66);
+            var centres = new List<Vector3>(MaxPuddles);
+            var radii = new List<float>(MaxPuddles);
             int placed = 0;
             foreach (var room in rooms)
             {
@@ -341,7 +388,9 @@ namespace Undertow
                     float x = room.Rect.X + margin + (float)rng.NextDouble() * (room.Rect.W - 2f * margin);
                     float z = room.Rect.Z + margin + (float)rng.NextDouble() * (room.Rect.D - 2f * margin);
                     if (!SpotFree(room, x, z, rad, out float y)) continue;
-                    AddPuddle(verts, uvs, tris, new Vector3(x, y + 0.014f, z), rad, rng);
+                    var centre = new Vector3(x, y + 0.014f, z);
+                    radii.Add(AddPuddle(verts, uvs, tris, centre, rad, rng));
+                    centres.Add(centre);
                     got++;
                     placed++;
                 }
@@ -356,6 +405,13 @@ namespace Undertow
             _puddleMesh.normals = normals;
             _puddleMesh.RecalculateBounds();
             _puddleMesh.RecalculateTangents();
+            _pdCount = centres.Count;
+            _pdC = centres.ToArray();
+            _pdR = radii.ToArray();
+            _pdT = new float[_pdCount];
+            for (int i = 0; i < _pdCount; i++) _pdT[i] = Random.Range(0f, 0.6f);
+            _pdBounds = _puddleMesh.bounds;
+            _pdBounds.Expand(new Vector3(1f, 0.5f, 1f));
             _puddleGo = new GameObject("Puddles");
             _puddleGo.transform.SetParent(transform, false);
             _puddleGo.transform.position = Vector3.zero;
@@ -424,7 +480,8 @@ namespace Undertow
         static float Sq(float v) => v * v;
 
         /// <summary>A soft irregular blob (a fan of triangles), UVs in world metres for the water sheet.</summary>
-        static void AddPuddle(List<Vector3> verts, List<Vector2> uvs, List<int> tris, Vector3 c, float rad, System.Random rng)
+        /// <returns>The radius around the centre that stays inside the blob (room for ripples).</returns>
+        static float AddPuddle(List<Vector3> verts, List<Vector2> uvs, List<int> tris, Vector3 c, float rad, System.Random rng)
         {
             const int n = 22;
             float sx = 0.75f + (float)rng.NextDouble() * 0.5f;
@@ -454,10 +511,210 @@ namespace Undertow
                 tris.Add(next);
                 tris.Add(cur);
             }
+            // the wobble never pulls the rim in by more than 32 %
+            return rad * Mathf.Min(sx, sz) * 0.68f;
+        }
+
+        // ------------------------------------------------------------------ splashes and ripples
+        void BuildFx()
+        {
+            _splashes = new QuadPool("RainSplashes", SplashCap);
+            _splashMat = FxMaterial(RainTex.Splash(), new Color(0.72f, 0.76f, 0.8f, 0.85f));
+            _splashGo = FxObject("RainSplashes", _splashes.Mesh, _splashMat, 0);
+            _ripples = new QuadPool("RainRipples", RippleCap);
+            _rippleMat = FxMaterial(RainTex.Ripple(), new Color(0.78f, 0.82f, 0.85f, 0.7f));
+            // drawn after the puddles they lie on (HDRP sorts transparents by priority first)
+            _rippleGo = FxObject("RainRipples", _ripples.Mesh, _rippleMat, 1);
+        }
+
+        static Material FxMaterial(Texture2D tex, Color tint)
+        {
+            var m = MatLib.Instance("rain");
+            if (tex != null && m.HasProperty(BaseMapId)) m.SetTexture(BaseMapId, tex);
+            m.SetColor(BaseColorId, tint);
+            return m;
+        }
+
+        GameObject FxObject(string name, Mesh mesh, Material mat, int priority)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(transform, false);
+            // the quads are written in world space
+            go.transform.position = Vector3.zero;
+            go.transform.rotation = Quaternion.identity;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = mat;
+            mr.shadowCastingMode = ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+            mr.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
+            mr.lightProbeUsage = LightProbeUsage.Off;
+            mr.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            mr.allowOcclusionWhenDynamic = false;
+            mr.rendererPriority = priority;
+            return go;
+        }
+
+        void SetFx(bool on)
+        {
+            if (_fxOn == on) return;
+            _fxOn = on;
+            if (_splashGo != null) _splashGo.SetActive(on);
+            if (_rippleGo != null) _rippleGo.SetActive(on);
+        }
+
+        /// <summary>
+        /// Drops landing on open floor in front of the player, as many as the rain is strong (none at very low
+        /// quality, a few at low). Spots come from a cached grid of downward rays: only floor of an outdoor room
+        /// with nothing overhead and no water, so never indoors, under a roof or on the sea.
+        /// </summary>
+        void SplashTick(Vector3 feet, Camera cam, float dt, int quality)
+        {
+            // paused: nothing moves, nothing to upload
+            if (_splashes == null || dt <= 0f) return;
+            float rate = quality >= 2 ? 70f : (quality == 1 ? 20f : 0f);
+            if (cam != null && rate > 0f && _fade > 0.01f && dt > 0f)
+            {
+                _spAcc += rate * _fade * dt;
+                var fwd = cam.transform.forward;
+                float yaw = Mathf.Atan2(fwd.x, fwd.z);
+                int guard = 0;
+                while (_spAcc >= 1f && guard++ < 8)
+                {
+                    _spAcc -= 1f;
+                    SpawnSplash(feet, yaw);
+                }
+                if (_spAcc > 4f) _spAcc = 0f;
+            }
+            var right = cam != null ? cam.transform.right : Vector3.right;
+            right.y = 0f;
+            if (right.sqrMagnitude < 1e-4f) right = Vector3.right;
+            else right.Normalize();
+            var normal = cam != null ? -cam.transform.forward : Vector3.up;
+            bool any = false;
+            for (int i = 0; i < SplashCap; i++)
+            {
+                if (_spLife[i] <= 0f) continue;
+                _spAge[i] += dt;
+                if (_spAge[i] >= _spLife[i])
+                {
+                    _spLife[i] = 0f;
+                    _splashes.Hide(i);
+                    any = true;
+                    continue;
+                }
+                int frame = (int)(_spAge[i] / _spLife[i] * RainTex.Frames);
+                float s = _spSize[i];
+                var p = _spPos[i];
+                var hw = right * (s * 0.5f);
+                var up = new Vector3(0f, s * 0.8f, 0f);
+                _splashes.Set(i, p - hw, p - hw + up, p + hw + up, p + hw, normal, RainTex.FrameRect(frame, 64));
+                any = true;
+            }
+            if (any || _spDirty)
+            {
+                _spDirty = any;
+                _splashes.Upload(new Bounds(feet, new Vector3(20f, 9f, 20f)));
+            }
+        }
+
+        void SpawnSplash(Vector3 feet, float yaw)
+        {
+            float a = yaw + Random.Range(-1.2f, 1.2f);
+            float d = Random.Range(1.2f, 7.5f);
+            float x = feet.x + Mathf.Sin(a) * d, z = feet.z + Mathf.Cos(a) * d;
+            int cx = Mathf.FloorToInt(x / Cell), cz = Mathf.FloorToInt(z / Cell);
+            int idx = (((cx % GridN) + GridN) % GridN) * GridN + ((cz % GridN) + GridN) % GridN;
+            if (_gState[idx] == 0 || _gx[idx] != cx || _gz[idx] != cz) ProbeCell(idx, cx, cz, feet.y);
+            if (_gState[idx] != 1) return;
+            var room = _gRoom[idx];
+            float px = (cx + Random.Range(0.15f, 0.85f)) * Cell, pz = (cz + Random.Range(0.15f, 0.85f)) * Cell;
+            if (room == null || !room.Rect.Contains(px, pz)) return;
+            float y = room.FloorAt(px, pz);
+            if (y < feet.y - 2.5f || y > feet.y + 1.5f) return;
+            int i = _spNext;
+            _spNext = (_spNext + 1) % SplashCap;
+            _spPos[i] = new Vector3(px, y + 0.004f, pz);
+            _spAge[i] = 0f;
+            _spLife[i] = Random.Range(0.16f, 0.26f);
+            _spSize[i] = Random.Range(0.08f, 0.15f);
+        }
+
+        /// <summary>One downward ray from high above a cell's middle: open outdoor floor, or nothing.</summary>
+        void ProbeCell(int idx, int cx, int cz, float feetY)
+        {
+            _gx[idx] = cx;
+            _gz[idx] = cz;
+            _gState[idx] = 2;
+            _gRoom[idx] = null;
+            float x = (cx + 0.5f) * Cell, z = (cz + 0.5f) * Cell;
+            if (!Physics.Raycast(new Vector3(x, feetY + 25f, z), Vector3.down, out var hit, 40f, PlayerRig.LosMask, QueryTriggerInteraction.Ignore)) return;
+            if (hit.normal.y < 0.8f) return;
+            var room = _world.RoomAt(hit.point);
+            if (room == null || !room.Outdoor || room.Ceil || !float.IsNaN(room.Water)) return;
+            if (Mathf.Abs(hit.point.y - room.FloorAt(x, z)) > 0.12f) return;
+            _gState[idx] = 1;
+            _gRoom[idx] = room;
+        }
+
+        /// <summary>Rings spreading on the puddles near the player (medium quality and up).</summary>
+        void RippleTick(Vector3 feet, float dt, int quality)
+        {
+            if (_ripples == null || _pdCount == 0 || dt <= 0f) return;
+            if (quality >= 2)
+            {
+                for (int p = 0; p < _pdCount; p++)
+                {
+                    var c = _pdC[p];
+                    if ((c - feet).sqrMagnitude > 28f * 28f) continue;
+                    _pdT[p] -= dt;
+                    if (_pdT[p] > 0f) continue;
+                    _pdT[p] = Random.Range(0.15f, 0.55f);
+                    float maxR = Mathf.Min(0.22f, _pdR[p] * 0.8f);
+                    if (maxR < 0.06f) continue;
+                    float size = Random.Range(0.06f, maxR);
+                    var off = Random.insideUnitCircle * Mathf.Max(0f, _pdR[p] - size);
+                    int i = _rpNext;
+                    _rpNext = (_rpNext + 1) % RippleCap;
+                    _rpPos[i] = new Vector3(c.x + off.x, c.y + 0.004f, c.z + off.y);
+                    _rpAge[i] = 0f;
+                    _rpLife[i] = Random.Range(0.7f, 1.1f);
+                    _rpSize[i] = size;
+                }
+            }
+            bool any = false;
+            for (int i = 0; i < RippleCap; i++)
+            {
+                if (_rpLife[i] <= 0f) continue;
+                _rpAge[i] += dt;
+                if (_rpAge[i] >= _rpLife[i])
+                {
+                    _rpLife[i] = 0f;
+                    _ripples.Hide(i);
+                    any = true;
+                    continue;
+                }
+                int frame = (int)(_rpAge[i] / _rpLife[i] * RainTex.Frames);
+                // the ring ends at 92 % of the quad's half width
+                float h = _rpSize[i] / 0.92f;
+                var p = _rpPos[i];
+                _ripples.Set(i, new Vector3(p.x - h, p.y, p.z - h), new Vector3(p.x - h, p.y, p.z + h),
+                    new Vector3(p.x + h, p.y, p.z + h), new Vector3(p.x + h, p.y, p.z - h), Vector3.up, RainTex.FrameRect(frame, 64));
+                any = true;
+            }
+            if (any || _rpDirty)
+            {
+                _rpDirty = any;
+                _ripples.Upload(_pdBounds);
+            }
         }
 
         void OnDestroy()
         {
+            if (_splashMat != null) Destroy(_splashMat);
+            if (_rippleMat != null) Destroy(_rippleMat);
+            if (_splashes != null && _splashes.Mesh != null) Destroy(_splashes.Mesh);
+            if (_ripples != null && _ripples.Mesh != null) Destroy(_ripples.Mesh);
             if (_layers != null)
             {
                 foreach (var l in _layers)

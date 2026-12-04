@@ -180,12 +180,15 @@ namespace Undertow
             Game.Audio.StopMusic(2f);
             Game.Audio.PlayAt(echo ? "mb_lullaby_echo" : "mb_lullaby_mimic", at, Bus.Music, 1f, 1f, 1.5f, 30f, true);
             yield return new WaitForSeconds(1.5f);
-            Say(echo ? VoiceKind.Echo : VoiceKind.Mimic, echo ? "voice.a4_choice_echo_end" : "voice.a4_choice_mimic_end", 4.5f, at);
+            // Nessa's song frees the voices only if Adrian answered her call in Act III; an unanswered call is kept,
+            // so a silent Adrian who sings her way is still pulled under (the ending was resolved when the song was chosen)
+            bool release = echo && rt.State.Ending != EndingId.Undertow;
+            Say(release ? VoiceKind.Echo : VoiceKind.Mimic, release ? "voice.a4_choice_echo_end" : "voice.a4_choice_mimic_end", 4.5f, at);
             yield return new WaitForSeconds(5f);
             p.Shake(0.4f, 3f);
-            Game.Audio.Play2D(echo ? "sfx_release" : "sfx_undertow_pull", Bus.Effects, 1f);
-            Caption(echo ? "caption.release" : "caption.pull", 4f);
-            rt.World.Atmos.Flash(echo ? 0.8f : 0.2f);
+            Game.Audio.Play2D(release ? "sfx_release" : "sfx_undertow_pull", Bus.Effects, 1f);
+            Caption(release ? "caption.release" : "caption.pull", 4f);
+            rt.World.Atmos.Flash(release ? 0.8f : 0.2f);
             yield return new WaitForSeconds(2.5f);
             yield return Game.UI.Fade(1f, 3f);
             rt.FinishAct();
