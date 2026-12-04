@@ -215,9 +215,9 @@ ui.photo.help_kb = WASD moverse · Mouse mirar · Espacio / Ctrl subir y bajar �
 ui.photo.help_pad = Stick izquierdo moverse · Stick derecho mirar · LB / RB bajar y subir · LT / RT zoom (mantén X para enfocar) · L3 / R3 exposición · Cruceta izquierda y derecha inclinar · Cruceta arriba filtro · Y ocultar panel · A tomar foto · B salir
 ui.photo.saved = Foto guardada:
 ui.intro.act = Acto {0}
-ui.intro.line1 = Mi hermana pequeña, Nessa, desapareció sin dejar rastro. Todos dejaron de buscarla. Yo nunca lo hice.
-ui.intro.line2 = Esta noche la he vuelto a oír: una canción sobre el agua, traída por la tormenta.
-ui.intro.line3 = La seguí a través de la niebla, hasta un barco que no debería existir. El Merciful Requiem.
+ui.intro.line1 = Hace quince años, mi hermana pequeña, Nessa, desapareció sin dejar rastro. Todos dejaron de buscarla. Yo nunca lo hice.
+ui.intro.line2 = Esta noche, la caja de música que saqué de un naufragio empezó a tocar sola su canción de cuna.
+ui.intro.line3 = Me llevó mar adentro, entre la niebla, hasta un barco que no debería existir. El Merciful Requiem.
 
 hud.saving = Guardando…
 toast.achievement = Logro desbloqueado
@@ -782,5 +782,5 @@ ach.photographer.desc = Toma una foto en el modo foto.
 ach.isabel.title = La canción de Isabel
 ach.isabel.desc = Escucha la canción de cuna tal como se escribió originalmente.
 
-credits.body = UN JUEGO DE~LenstedReal|HISTORIA, DISEÑO Y CÓDIGO~LenstedReal|MUNDO~Cada barco, calle y templo se construye con el código del juego~Texturas, dibujos e inscripciones hechos para este juego|MÚSICA Y SONIDO~Música y diseño sonoro originales creados para este juego~«Hush, Little Tide» — una canción de cuna original|TIPOGRAFÍAS~Fira Sans — The Mozilla Foundation, Telefonica S.A.~Cormorant Garamond — Christian Thalmann, Catharsis Fonts~EB Garamond — Georg Duffner, Octavio Pardo~Caveat — The Caveat Project Authors~IM FELL English — Igino Marini~Noto Sans CJK · Noto Serif CJK — Google, Adobe~SIL Open Font License 1.1|MOTOR Y BIBLIOTECAS~Unity 6 (6000.3)~High Definition Render Pipeline 17.3~Input System 1.11 · Unity UI 2.0|IDIOMAS~English · Türkçe · Deutsch · Français · Español~Português · Русский · 简体中文 · 日本語 · 한국어|VOCES~Voces sintéticas hasta que se grabe el elenco~Piper — rhasspy (licencia MIT)~Modelo de voz en inglés entrenado con LibriTTS~H. Zen et al., 2019 · openslr.org/60 · CC BY 4.0~Voz en español: conjunto de datos carlfm (dominio público)~eSpeak NG (GPL-3.0 o posterior)
+credits.body = UN JUEGO DE~LenstedReal|HISTORIA, DISEÑO Y CÓDIGO~LenstedReal|MUNDO~Cada barco, calle y templo se construye con el código del juego~Texturas, dibujos e inscripciones hechos para este juego|MÚSICA Y SONIDO~Música y diseño sonoro originales creados para este juego~«Hush, Little Tide» — una canción de cuna original|TIPOGRAFÍAS~Fira Sans — The Mozilla Foundation, Telefonica S.A.~Cormorant Garamond — Christian Thalmann, Catharsis Fonts~EB Garamond — Georg Duffner, Octavio Pardo~Caveat — The Caveat Project Authors~IM FELL English — Igino Marini~Noto Sans CJK · Noto Serif CJK — Google, Adobe~SIL Open Font License 1.1|MOTOR Y BIBLIOTECAS~Unity 6 (6000.3)~High Definition Render Pipeline 17.3~Input System 1.11 · Unity UI 2.0|IDIOMAS~English · Türkçe · Deutsch · Français · Español~Português · Русский · 简体中文 · 日本語 · 한국어|VOCES~Voces sintéticas hasta que se grabe el elenco~Piper — rhasspy (licencia MIT)~Modelo de voz en inglés entrenado con LibriTTS~H. Zen et al., 2019 · openslr.org/60 · CC BY 4.0~Voces en francés: modelo de Piper entrenado con SIWIS (CC BY 4.0)~Voz en español: conjunto de datos carlfm (dominio público)~eSpeak NG (GPL-3.0 o posterior)
 credits.thanks = Gracias por responder.

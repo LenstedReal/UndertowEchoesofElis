@@ -215,9 +215,9 @@ ui.photo.help_kb = WASD 移动 · 鼠标 视角 · 空格 / Ctrl 升降 · Q / E
 ui.photo.help_pad = 左摇杆 移动 · 右摇杆 视角 · LB / RB 下降与上升 · LT / RT 缩放（按住 X 调对焦）· L3 / R3 曝光 · 十字键左右 倾斜 · 十字键上 滤镜 · Y 隐藏面板 · A 拍照 · B 退出
 ui.photo.saved = 照片已保存：
 ui.intro.act = 第{0}幕
-ui.intro.line1 = 我的妹妹妮莎消失得无影无踪。所有人都放弃了寻找，只有我没有。
-ui.intro.line2 = 今夜，我又听见了她——水面上飘来一首歌，是风暴把它送到了岸边。
-ui.intro.line3 = 我循着歌声穿过浓雾，来到一艘本不该存在的船前：Merciful Requiem 号。
+ui.intro.line1 = 十五年前，我的妹妹妮莎消失得无影无踪。所有人都放弃了寻找，只有我没有。
+ui.intro.line2 = 今夜，我从沉船里打捞上来的音乐盒，自己奏响了她的摇篮曲。
+ui.intro.line3 = 它把我引进浓雾，来到一艘本不该存在的船前：Merciful Requiem 号。
 
 hud.saving = 正在保存……
 toast.achievement = 成就解锁
@@ -782,5 +782,5 @@ ach.photographer.desc = 在拍照模式中拍一张照片。
 ach.isabel.title = 伊莎贝尔之歌
 ach.isabel.desc = 听到这首摇篮曲最初写成时的样子。
 
-credits.body = 游戏作者~LenstedReal|故事、设计与代码~LenstedReal|世界~每一艘船、每一条街、每一座神殿都由游戏自身的代码搭建~贴图、图画与文字均为本作制作|音乐与音效~为本作原创的配乐与声音设计~《Hush, Little Tide》——原创摇篮曲|字体~Fira Sans — The Mozilla Foundation, Telefonica S.A.~Cormorant Garamond — Christian Thalmann, Catharsis Fonts~EB Garamond — Georg Duffner, Octavio Pardo~Caveat — The Caveat Project Authors~IM FELL English — Igino Marini~Noto Sans CJK · Noto Serif CJK — Google, Adobe~SIL Open Font License 1.1|引擎与程序库~Unity 6 (6000.3)~High Definition Render Pipeline 17.3~Input System 1.11 · Unity UI 2.0|语言~English · Türkçe · Deutsch · Français · Español~Português · Русский · 简体中文 · 日本語 · 한국어|配音~正式配音录制前使用的合成语音~Piper — rhasspy（MIT 许可证）~英语语音模型基于 LibriTTS 语料库训练~H. Zen 等，2019 · openslr.org/60 · CC BY 4.0~西班牙语语音：carlfm 数据集（公有领域）~eSpeak NG（GPL-3.0 或更高版本）
+credits.body = 游戏作者~LenstedReal|故事、设计与代码~LenstedReal|世界~每一艘船、每一条街、每一座神殿都由游戏自身的代码搭建~贴图、图画与文字均为本作制作|音乐与音效~为本作原创的配乐与声音设计~《Hush, Little Tide》——原创摇篮曲|字体~Fira Sans — The Mozilla Foundation, Telefonica S.A.~Cormorant Garamond — Christian Thalmann, Catharsis Fonts~EB Garamond — Georg Duffner, Octavio Pardo~Caveat — The Caveat Project Authors~IM FELL English — Igino Marini~Noto Sans CJK · Noto Serif CJK — Google, Adobe~SIL Open Font License 1.1|引擎与程序库~Unity 6 (6000.3)~High Definition Render Pipeline 17.3~Input System 1.11 · Unity UI 2.0|语言~English · Türkçe · Deutsch · Français · Español~Português · Русский · 简体中文 · 日本語 · 한국어|配音~正式配音录制前使用的合成语音~Piper — rhasspy（MIT 许可证）~英语语音模型基于 LibriTTS 语料库训练~H. Zen 等，2019 · openslr.org/60 · CC BY 4.0~法语语音：基于 SIWIS 训练的 Piper 模型（CC BY 4.0）~西班牙语语音：carlfm 数据集（公有领域）~eSpeak NG（GPL-3.0 或更高版本）
 credits.thanks = 谢谢你的回应。

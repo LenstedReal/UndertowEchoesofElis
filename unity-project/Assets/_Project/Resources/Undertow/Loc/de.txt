@@ -215,9 +215,9 @@ ui.photo.help_kb = WASD bewegen · Maus umsehen · Leertaste / Strg hoch und run
 ui.photo.help_pad = Linker Stick bewegen · Rechter Stick umsehen · LB / RB runter und hoch · LT / RT zoomen (X halten für Fokus) · L3 / R3 Belichtung · Steuerkreuz links und rechts neigen · Steuerkreuz hoch Filter · Y Leiste ausblenden · A Foto · B verlassen
 ui.photo.saved = Foto gespeichert:
 ui.intro.act = Akt {0}
-ui.intro.line1 = Meine kleine Schwester Nessa ist spurlos verschwunden. Alle anderen haben aufgehört zu suchen. Ich nie.
-ui.intro.line2 = Heute Nacht habe ich sie wieder gehört: ein Lied draußen auf dem Wasser, vom Sturm herangetragen.
-ui.intro.line3 = Ich bin ihm durch den Nebel gefolgt, zu einem Schiff, das es nicht geben dürfte. Die Merciful Requiem.
+ui.intro.line1 = Vor fünfzehn Jahren ist meine kleine Schwester Nessa spurlos verschwunden. Alle anderen haben aufgehört zu suchen. Ich nie.
+ui.intro.line2 = Heute Nacht hat die Spieluhr, die ich aus einem Wrack geborgen habe, von selbst ihr Wiegenlied gespielt.
+ui.intro.line3 = Sie hat mich in den Nebel geführt, zu einem Schiff, das es nicht geben dürfte. Die Merciful Requiem.
 
 hud.saving = Speichere …
 toast.achievement = Erfolg freigeschaltet
@@ -782,5 +782,5 @@ ach.photographer.desc = Mach ein Bild im Fotomodus.
 ach.isabel.title = Isabels Lied
 ach.isabel.desc = Hör das Wiegenlied so, wie es zuerst geschrieben wurde.
 
-credits.body = EIN SPIEL VON~LenstedReal|GESCHICHTE, DESIGN UND CODE~LenstedReal|WELT~Jedes Schiff, jede Gasse, jeder Tempel entsteht im Code des Spiels~Texturen, Zeichnungen und Schriftzüge für dieses Spiel gefertigt|MUSIK UND TON~Eigens für dieses Spiel komponierte Musik und Klanggestaltung~„Hush, Little Tide“ — ein eigenes Wiegenlied|SCHRIFTEN~Fira Sans — The Mozilla Foundation, Telefonica S.A.~Cormorant Garamond — Christian Thalmann, Catharsis Fonts~EB Garamond — Georg Duffner, Octavio Pardo~Caveat — The Caveat Project Authors~IM FELL English — Igino Marini~Noto Sans CJK · Noto Serif CJK — Google, Adobe~SIL Open Font License 1.1|ENGINE UND BIBLIOTHEKEN~Unity 6 (6000.3)~High Definition Render Pipeline 17.3~Input System 1.11 · Unity UI 2.0|SPRACHEN~English · Türkçe · Deutsch · Français · Español~Português · Русский · 简体中文 · 日本語 · 한국어|STIMMEN~Synthetische Stimmen, bis die Besetzung aufgenommen ist~Piper — rhasspy (MIT-Lizenz)~Englisches Stimmmodell, trainiert mit LibriTTS~H. Zen et al., 2019 · openslr.org/60 · CC BY 4.0~Spanische Stimme: carlfm-Datensatz (gemeinfrei)~eSpeak NG (GPL-3.0 oder neuer)
+credits.body = EIN SPIEL VON~LenstedReal|GESCHICHTE, DESIGN UND CODE~LenstedReal|WELT~Jedes Schiff, jede Gasse, jeder Tempel entsteht im Code des Spiels~Texturen, Zeichnungen und Schriftzüge für dieses Spiel gefertigt|MUSIK UND TON~Eigens für dieses Spiel komponierte Musik und Klanggestaltung~„Hush, Little Tide“ — ein eigenes Wiegenlied|SCHRIFTEN~Fira Sans — The Mozilla Foundation, Telefonica S.A.~Cormorant Garamond — Christian Thalmann, Catharsis Fonts~EB Garamond — Georg Duffner, Octavio Pardo~Caveat — The Caveat Project Authors~IM FELL English — Igino Marini~Noto Sans CJK · Noto Serif CJK — Google, Adobe~SIL Open Font License 1.1|ENGINE UND BIBLIOTHEKEN~Unity 6 (6000.3)~High Definition Render Pipeline 17.3~Input System 1.11 · Unity UI 2.0|SPRACHEN~English · Türkçe · Deutsch · Français · Español~Português · Русский · 简体中文 · 日本語 · 한국어|STIMMEN~Synthetische Stimmen, bis die Besetzung aufgenommen ist~Piper — rhasspy (MIT-Lizenz)~Englisches Stimmmodell, trainiert mit LibriTTS~H. Zen et al., 2019 · openslr.org/60 · CC BY 4.0~Französische Stimmen: Piper-Modell, trainiert mit SIWIS (CC BY 4.0)~Spanische Stimme: carlfm-Datensatz (gemeinfrei)~eSpeak NG (GPL-3.0 oder neuer)
 credits.thanks = Danke, dass du geantwortet hast.

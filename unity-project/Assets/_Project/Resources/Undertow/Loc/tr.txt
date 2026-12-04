@@ -222,9 +222,9 @@ ui.photo.help_kb = WASD hareket · Fare bakış · Boşluk / Ctrl yukarı ve aş
 ui.photo.help_pad = Sol çubuk hareket · Sağ çubuk bakış · LB / RB aşağı ve yukarı · LT / RT yakınlaştırma (odak için X'i basılı tut) · L3 / R3 pozlama · Yön tuşu sol ve sağ yatış · Yön tuşu yukarı filtre · Y paneli gizle · A fotoğraf çek · B çık
 ui.photo.saved = Fotoğraf kaydedildi:
 ui.intro.act = {0}. Perde
-ui.intro.line1 = Küçük kız kardeşim Nessa iz bırakmadan kayboldu. Herkes aramayı bıraktı. Ben hiç bırakmadım.
-ui.intro.line2 = Bu gece onu yine duydum: suyun üzerinden yükselen, fırtınanın getirdiği bir şarkı.
-ui.intro.line3 = Sisin içinden onu takip ettim; var olmaması gereken bir gemiye kadar. Merciful Requiem.
+ui.intro.line1 = On beş yıl önce küçük kız kardeşim Nessa iz bırakmadan kayboldu. Herkes aramayı bıraktı. Ben hiç bırakmadım.
+ui.intro.line2 = Bu gece bir enkazdan çıkardığım müzik kutusu, onun ninnisini kendi kendine çalmaya başladı.
+ui.intro.line3 = Beni sisin içine, var olmaması gereken bir gemiye götürdü. Merciful Requiem.
 
 # ---------------------------------------------------------------- arayüz ve mesajlar
 hud.saving = Kaydediliyor…
@@ -802,5 +802,5 @@ ach.isabel.title = Isabel'in Şarkısı
 ach.isabel.desc = Ninniyi ilk yazıldığı hâliyle dinle.
 
 # ================================================================ EMEĞİ GEÇENLER  ( | blokları, ~ satırları ayırır; bloğun ilk satırı başlıktır )
-credits.body = YAPIM~LenstedReal|HİKÂYE, TASARIM VE KOD~LenstedReal|DÜNYA~Her gemi, sokak ve tapınak oyunun kendi koduyla kurulur~Dokular, çizimler ve yazılar bu oyun için üretildi|MÜZİK VE SES~Bu oyun için yapılmış özgün müzik ve ses tasarımı~“Uyu Küçük Dalga” — özgün bir ninni|YAZI TİPLERİ~Fira Sans — The Mozilla Foundation, Telefonica S.A.~Cormorant Garamond — Christian Thalmann, Catharsis Fonts~EB Garamond — Georg Duffner, Octavio Pardo~Caveat — The Caveat Project Authors~IM FELL English — Igino Marini~Noto Sans CJK · Noto Serif CJK — Google, Adobe~SIL Open Font License 1.1|MOTOR VE KÜTÜPHANELER~Unity 6 (6000.3)~High Definition Render Pipeline 17.3~Input System 1.11 · Unity UI 2.0|DİLLER~English · Türkçe · Deutsch · Français · Español~Português · Русский · 简体中文 · 日本語 · 한국어|SESLER~Asıl oyuncu kadrosu kaydedilene kadar sentez sesler~Piper — rhasspy (MIT lisansı)~İngilizce ses modeli LibriTTS ile eğitildi~H. Zen ve diğerleri, 2019 · openslr.org/60 · CC BY 4.0~İspanyolca ses: carlfm veri seti (kamu malı)~eSpeak NG (GPL-3.0 ya da sonrası)
+credits.body = YAPIM~LenstedReal|HİKÂYE, TASARIM VE KOD~LenstedReal|DÜNYA~Her gemi, sokak ve tapınak oyunun kendi koduyla kurulur~Dokular, çizimler ve yazılar bu oyun için üretildi|MÜZİK VE SES~Bu oyun için yapılmış özgün müzik ve ses tasarımı~“Uyu Küçük Dalga” — özgün bir ninni|YAZI TİPLERİ~Fira Sans — The Mozilla Foundation, Telefonica S.A.~Cormorant Garamond — Christian Thalmann, Catharsis Fonts~EB Garamond — Georg Duffner, Octavio Pardo~Caveat — The Caveat Project Authors~IM FELL English — Igino Marini~Noto Sans CJK · Noto Serif CJK — Google, Adobe~SIL Open Font License 1.1|MOTOR VE KÜTÜPHANELER~Unity 6 (6000.3)~High Definition Render Pipeline 17.3~Input System 1.11 · Unity UI 2.0|DİLLER~English · Türkçe · Deutsch · Français · Español~Português · Русский · 简体中文 · 日本語 · 한국어|SESLER~Asıl oyuncu kadrosu kaydedilene kadar sentez sesler~Piper — rhasspy (MIT lisansı)~İngilizce ses modeli LibriTTS ile eğitildi~H. Zen ve diğerleri, 2019 · openslr.org/60 · CC BY 4.0~Fransızca sesler: SIWIS ile eğitilmiş Piper modeli (CC BY 4.0)~İspanyolca ses: carlfm veri seti (kamu malı)~eSpeak NG (GPL-3.0 ya da sonrası)
 credits.thanks = Cevap verdiğin için teşekkürler.

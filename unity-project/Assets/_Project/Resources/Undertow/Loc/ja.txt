@@ -215,9 +215,9 @@ ui.photo.help_kb = WASD 移動 · マウス 視点 · Space / Ctrl 上昇・下�
 ui.photo.help_pad = 左スティック 移動 · 右スティック 視点 · LB / RB 下降・上昇 · LT / RT ズーム（X 長押しでピント）· L3 / R3 露出 · 十字キー左右 傾き · 十字キー上 フィルター · Y パネルを隠す · A 撮影 · B 終了
 ui.photo.saved = 写真を保存しました：
 ui.intro.act = 第{0}幕
-ui.intro.line1 = 妹のネッサが、跡形もなく消えた。誰もが捜すのをやめた。それでも、諦められなかった。
-ui.intro.line2 = 今夜、またあの子の声を聞いた。嵐に運ばれて、海の向こうから歌が届いたのだ。
-ui.intro.line3 = 霧の中、その歌を追った。たどり着いたのは、存在するはずのない船。マーシフル・レクイエム号。
+ui.intro.line1 = 十五年前、妹のネッサが跡形もなく消えた。誰もが捜すのをやめた。それでも、諦められなかった。
+ui.intro.line2 = 今夜、沈没船から引き揚げたオルゴールが、ひとりでにあの子の子守唄を奏ではじめた。
+ui.intro.line3 = その音に導かれて霧の中へ。たどり着いたのは、存在するはずのない船。マーシフル・レクイエム号。
 
 hud.saving = セーブ中…
 toast.achievement = 実績解除
@@ -782,5 +782,5 @@ ach.photographer.desc = フォトモードで写真を撮る。
 ach.isabel.title = イザベルの歌
 ach.isabel.desc = はじめに書かれたままの子守唄を聞く。
 
-credits.body = 制作~LenstedReal|シナリオ・デザイン・プログラム~LenstedReal|世界~すべての船、通り、神殿はゲーム自身のコードで組み立て~テクスチャ、絵、文字はこのゲームのために制作|音楽・サウンド~本作のために作られたオリジナル楽曲とサウンドデザイン~「Hush, Little Tide」— オリジナルの子守唄|フォント~Fira Sans — The Mozilla Foundation, Telefonica S.A.~Cormorant Garamond — Christian Thalmann, Catharsis Fonts~EB Garamond — Georg Duffner, Octavio Pardo~Caveat — The Caveat Project Authors~IM FELL English — Igino Marini~Noto Sans CJK · Noto Serif CJK — Google, Adobe~SIL Open Font License 1.1|エンジンとライブラリ~Unity 6 (6000.3)~High Definition Render Pipeline 17.3~Input System 1.11 · Unity UI 2.0|言語~English · Türkçe · Deutsch · Français · Español~Português · Русский · 简体中文 · 日本語 · 한국어|ボイス~正式なキャストの収録までは合成音声を使用しています~Piper — rhasspy（MIT ライセンス）~英語の音声モデルは LibriTTS コーパスで学習~H. Zen ほか、2019 · openslr.org/60 · CC BY 4.0~スペイン語の音声：carlfm データセット（パブリックドメイン）~eSpeak NG（GPL-3.0 以降）
+credits.body = 制作~LenstedReal|シナリオ・デザイン・プログラム~LenstedReal|世界~すべての船、通り、神殿はゲーム自身のコードで組み立て~テクスチャ、絵、文字はこのゲームのために制作|音楽・サウンド~本作のために作られたオリジナル楽曲とサウンドデザイン~「Hush, Little Tide」— オリジナルの子守唄|フォント~Fira Sans — The Mozilla Foundation, Telefonica S.A.~Cormorant Garamond — Christian Thalmann, Catharsis Fonts~EB Garamond — Georg Duffner, Octavio Pardo~Caveat — The Caveat Project Authors~IM FELL English — Igino Marini~Noto Sans CJK · Noto Serif CJK — Google, Adobe~SIL Open Font License 1.1|エンジンとライブラリ~Unity 6 (6000.3)~High Definition Render Pipeline 17.3~Input System 1.11 · Unity UI 2.0|言語~English · Türkçe · Deutsch · Français · Español~Português · Русский · 简体中文 · 日本語 · 한국어|ボイス~正式なキャストの収録までは合成音声を使用しています~Piper — rhasspy（MIT ライセンス）~英語の音声モデルは LibriTTS コーパスで学習~H. Zen ほか、2019 · openslr.org/60 · CC BY 4.0~フランス語の音声：SIWIS で学習した Piper モデル（CC BY 4.0）~スペイン語の音声：carlfm データセット（パブリックドメイン）~eSpeak NG（GPL-3.0 以降）
 credits.thanks = 応えてくれて、ありがとう。

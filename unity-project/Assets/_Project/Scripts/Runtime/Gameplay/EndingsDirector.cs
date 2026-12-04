@@ -151,10 +151,13 @@ namespace Undertow
                 if (!Game.Loc.Has(line)) continue;
                 var who = e == EndingId.Undertow && i >= 4 ? VoiceKind.Adrian : (e == EndingId.Surface && i >= 3 && i <= 4 ? VoiceKind.Ruth : VoiceKind.Whisper);
                 if (e == EndingId.Surface && i == 3) Game.Audio.Play2D("sfx_answering_machine", Bus.Effects, 0.9f);
-                string clip = "vo_" + line.Replace(".", "_");
-                if (Game.Audio.Clip(clip) != null) Game.Audio.Play2D(clip, Bus.Voice, 1f);
-                Game.UI.Subtitles.Say(who, Game.Loc[line], 5.5f);
-                yield return new WaitForSeconds(6.2f);
+                // the recording in the chosen language, if there is one; a long line holds the shot until it has been said
+                string clip = ActRuntime.VoiceClipId("vo_" + line.Replace(".", "_"));
+                var rec = clip != null ? Game.Audio.Clip(clip) : null;
+                float hold = rec != null ? Mathf.Max(6.2f, rec.length + 0.9f) : 6.2f;
+                if (rec != null) Game.Audio.Play2D(clip, Bus.Voice, 1f);
+                Game.UI.Subtitles.Say(who, Game.Loc[line], hold - 0.7f);
+                yield return new WaitForSeconds(hold);
             }
             // the title of the ending, quietly, then out
             var title = UIKit.Label(Game.UI.OverlayLayer, "EndingTitle", Game.Loc[key + ".title"], 64, FontRole.Title, TextAnchor.MiddleCenter, UIKit.Ink);

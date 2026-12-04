@@ -12,7 +12,8 @@ Yağmur, konuşan karakterler, gerçek insan figürleri, gemi içi iskelet, yeni
 - **IV. perde (Batık Tapınak):** yağmur yok; yakında damlayan su ve 70–140 saniyede bir tapınağın sarsılması: derin taş gıcırtısı, ekran sarsıntısı, yakına düşen moloz, fenerin titremesi. Ses altyazısı 10 dilde.
 
 ### Karakterler konuşuyor
-- **Seslendirme (10 dilde, açık kaynak, sıfır maliyet):** 56 replik × 10 dil = 560 kayıt. Adrian'ın 14 tepki ve 6 hikâye repliği, Nessa'nın 20 ve sahte Vanessa'nın 16 repliği. Her karakterin kendi sesi var: Adrian korkmuş, alçak sesli bir adam; Nessa uzaktan, yankıyla gelen sekiz yaşında bir kız; sahte Vanessa nefesli, hafif çift sesli ve tekinsiz bir kadın. İngilizcede sinir ağı tabanlı Piper (MIT) ve LibriTTS ile eğitilmiş ses modeli (CC BY 4.0; jenerikte adı geçiyor), İspanyolca Adrian'da Piper'ın kamu malı carlfm modeli, diğer dillerde eSpeak NG 1.52.0. MBROLA sesleri, lisansları satılan bir üründe kullanımı yasakladığı için kullanılmadı. Kayıtlar oyunun dil ayarına göre çalınır (`vo_<anahtar>_<dil>`); kaydı olmayan replikte eski mırıltı çalar, altyazı süresi kaydın uzunluğuna göre ayarlanır. Ayrıntı ve yeniden üretme: `Tools/voices_README.md`.
+- **Seslendirme (10 dilde, açık kaynak, sıfır maliyet):** 71 replik × 10 dil = 710 kayıt. Adrian'ın 14 tepki ve 6 hikâye repliği, Nessa'nın 20 ve sahte Vanessa'nın 16 repliği, üç sonun 15 anlatım satırı. Her karakterin kendi sesi var: Adrian korkmuş, alçak sesli bir adam; Nessa uzaktan, yankıyla gelen sekiz yaşında bir kız; sahte Vanessa nefesli, hafif çift sesli ve tekinsiz bir kadın. İngilizcede sinir ağı tabanlı Piper (MIT) ve LibriTTS ile eğitilmiş ses modeli (CC BY 4.0), Fransızcada kadın seslerinde Piper'ın SIWIS ile eğitilmiş modeli (CC BY 4.0), İspanyolca Adrian'da Piper'ın kamu malı carlfm modeli, diğer dillerde eSpeak NG 1.52.0. Atıflar jenerikte. MBROLA sesleri, lisansları satılan bir üründe kullanımı yasakladığı için kullanılmadı. Kayıtlar oyunun dil ayarına göre çalınır (`vo_<anahtar>_<dil>`); kaydı olmayan replikte eski mırıltı çalar, altyazı süresi kaydın uzunluğuna göre ayarlanır. Ayrıntı ve yeniden üretme: `Tools/voices_README.md`.
+- **Sonlar seslendirildi:** sakin, alçak sesli bir kadın anlatıcı; "Yüzey" sonunda annenin telesekreter mesajı telefon sesi ve bant cızırtısıyla; "Akıntı" sonunda Adrian'ın sudan gelen sesi. Uzun bir satırda sahne, kayıt bitene kadar bekler.
 - **Nessa ve sahte Vanessa da tepki veriyor (12 yeni replik, 10 dilde):** fener yağsız kalıp sönünce ve Adrian'ın aklı toparlanınca Nessa; aklı kayarken ve karanlıkta oyalandıkça sahte Vanessa konuşur. Fısıltı omzun hemen arkasından gelir (Nessa solda, sahte Vanessa sağda); altyazıda yön işareti çıkar. Hikâyede sesleri ilk kez duyulmadan konuşmazlar.
 - Tepkiler not, günlük, menü, ara sahne ya da başka bir konuşma sırasında söylenmez; altyazı kapalıyken de birbirinin üstüne binmez.
 
@@ -27,12 +28,16 @@ Yağmur, konuşan karakterler, gerçek insan figürleri, gemi içi iskelet, yeni
 
 ### Metinler
 - **10 dilde yazım ve anlam denetimi:** 175 düzeltme (en/tr/de/fr/es'te 71, pt-BR/ru/zh/ja/ko'da 104). Örnekler: Türkçede "figür başı" → "pruva figürü", "Vali'nin" → "Valinin", "Yakında" → "Yakınlarda"; Almancada, Fransızcada ve İspanyolcada anlam kaymaları ve hitap tutarlılığı; Japonca ve Korecede gemi adı "マーシフル / 머시풀" olarak birleştirildi. Ninninin iki biçimi ("küçük yan" / "küçük dalga") bilerek farklıdır ve her dilde korundu.
+- **Yeni Oyun girişi hikâyeye uyduruldu:** ilk sürümde Adrian ninniyi "fırtınanın getirdiği bir şarkı" olarak duyuyordu; Story Bible'a göre ise Nessa on beş yıl önce kaybolmuştu ve Adrian'ı gemiye, bir enkazdan çıkardığı müzik kutusunun kendi kendine çaldığı ninni götürür. Üç satır 10 dilde buna göre yeniden yazıldı.
+- Story Bible 1.0.0'a göre güncellendi: Adrian'ın kısa tepkileri ve giriş anlatımı, Nessa ile sahte Vanessa'nın kendiliğinden konuşmaları kurala bağlandı.
 - 21 yeni anahtar; her dilde 753 anahtar.
 
 ### Düzeltmeler
 - **Kayıt Yükle ekranı:** "[Del] Kaydı sil" yazısı 10 dilde "< Geri" düğmesinin üstüne biniyordu (başsız benzetimde ölçüldü); yazı düğmenin sağına alındı.
 - **Undertow > Validate Project** adımları sesleri (`"step_" + zemin + ...`) eksik dosya sanıp üç yanlış hata veriyordu; artık yalnızca tam ses adlarını denetler.
 - Seslendirmesi olmayan replikler için konsola her seferinde "missing audio clip" uyarısı düşmüyor.
+- Dil oyun içinde değiştirilince ekranda duran altyazı eski dilde kalıyordu; artık silinir, sonraki satır yeni dilde gelir.
+- Seslendirme kayıtları bellekte sıkıştırılmış tutulur ve çalarken çözülür: 710 kaydın hepsi oyuna girse de bellekte birkaç MB yer kaplar (2 GB RAM'li makineler için).
 
 ### Bu sürümde ne çalıştırıldı
 - **Derleme kapısı** (Unity 6000.3'ün, HDRP 17.3'ün, Input System 1.11.2'nin gerçek C# kaynaklarına karşı): oyun 65 dosya, editör 70 dosya; 0 hata, 0 uyarı.
@@ -40,7 +45,7 @@ Yağmur, konuşan karakterler, gerçek insan figürleri, gemi içi iskelet, yeni
 - **Varlık denetimi** (Validate Project'in kurallarının Unity'siz kopyası): her malzemenin dokusu, koddaki her ses adı, koddaki her metin anahtarı 10 dilde var; 0 hata.
 - **Başsız benzetim yeniden kuruldu ve koştu:** oyunun kendi kodu Unity'nin yerine geçen ekransız bir motorda çalıştı. Açılış (dil → uyarı → yeni parlaklık ekranı → ana menü); 10 dilde 18 menü ekranı (3.083 yazı ölçüldü); I. perdede HUD, duraklatma, günlük ve ayarlar (781 yazı); dört perdenin girişi ve başlık kartları 10 dilde (16.072 ölçüm); Yeni Oyun → giriş → I. perde, hem girişi bekleyerek hem tuşla geçerek, ardından 60 saniye oynanış; II–IV. perde 30'ar saniye; kayıt ve yükleme. **Hiçbir senaryoda hata fırlatılmadı; hiçbir dilde yazı kutusundan taşmadı ya da başka yazının üstüne binmedi.** 0.6.0 kodunda bulunan tek gerçek kusur (Kayıt Yükle ekranındaki çakışma) düzeltildi ve düzeltme benzetimde doğrulandı. Sınırları: Windows'un Çince/Japonca/Korece yazı tipleri yerine benzerleri ölçüldü (±%10); not okuyucu, cevap anı, fotoğraf modu ve son ekranları gezilmedi; üç son benzetimde baştan sona oynanmadı (bütün dallar mantık testlerinde koşuyor); fizik basitleştirilmiş.
 - **Önizleme çizimleri:** başsız benzetimin kurduğu sahnelerin (oyunun kendi geometrisi, dokuları ve ışıkları) yazılımla çizilmiş görüntüleri. Bunlar Unity/HDRP ekran görüntüsü değildir: yağmur katmanları, sis ve ışık yaklaşık çizilir.
-- **Çalıştırılmayanlar:** Unity'nin kendisiyle build (shader derleme, içe aktarma), gerçek bilgisayarda oynanış ve ölçüm. Sesler dinlenemedi; yalnızca süre, seviye ve kırpılma ölçüldü. Yağmur sıçramaları ve su halkaları yapılmadı.
+- **Çalıştırılmayanlar:** Unity'nin kendisiyle build (shader derleme, içe aktarma), gerçek bilgisayarda oynanış ve ölçüm. Sesler dinlenemedi; yalnızca süre, seviye ve kırpılma ölçüldü. Bu teslimde yetişmeyenler: yağmur sıçramaları ve su halkaları, duvar tabloları, Türkçenin ikinci bağımsız yazım denetimi, hikâyenin satır satır tam denetimi (girişteki çelişki bulundu ve düzeltildi), not okuyucu, jenerik ve son ekranlarının 10 dilde ve üç sonun başsız testte baştan sona koşulması.
 
 ## 0.6.0 — 4 Aralık 2026
 

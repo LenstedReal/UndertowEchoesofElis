@@ -215,9 +215,9 @@ ui.photo.help_kb = WASD se déplacer · Souris regarder · Espace / Ctrl monter 
 ui.photo.help_pad = Stick gauche se déplacer · Stick droit regarder · LB / RB descendre et monter · LT / RT zoom (maintenez X pour la mise au point) · L3 / R3 exposition · Croix gauche et droite incliner · Croix haut filtre · Y masquer le panneau · A photo · B quitter
 ui.photo.saved = Photo enregistrée :
 ui.intro.act = Acte {0}
-ui.intro.line1 = Ma petite sœur Nessa a disparu sans laisser de trace. Tout le monde a cessé de la chercher. Pas moi.
-ui.intro.line2 = Cette nuit, je l'ai entendue à nouveau : un chant sur l'eau, porté par la tempête.
-ui.intro.line3 = Je l'ai suivi à travers le brouillard, jusqu'à un navire qui ne devrait pas exister. Le Merciful Requiem.
+ui.intro.line1 = Il y a quinze ans, ma petite sœur Nessa a disparu sans laisser de trace. Tout le monde a cessé de la chercher. Pas moi.
+ui.intro.line2 = Cette nuit, la boîte à musique que j'ai remontée d'une épave s'est mise à jouer sa berceuse toute seule.
+ui.intro.line3 = Elle m'a mené dans le brouillard, jusqu'à un navire qui ne devrait pas exister. Le Merciful Requiem.
 
 hud.saving = Sauvegarde…
 toast.achievement = Succès débloqué
@@ -782,5 +782,5 @@ ach.photographer.desc = Prenez une photo en mode photo.
 ach.isabel.title = La chanson d'Isabel
 ach.isabel.desc = Écoutez la berceuse telle qu'elle a été écrite à l'origine.
 
-credits.body = UN JEU DE~LenstedReal|HISTOIRE, CONCEPTION ET CODE~LenstedReal|MONDE~Chaque navire, rue et temple est construit par le code du jeu~Textures, dessins et inscriptions créés pour ce jeu|MUSIQUE ET SON~Une musique et un design sonore originaux créés pour ce jeu~« Hush, Little Tide » — une berceuse originale|POLICES~Fira Sans — The Mozilla Foundation, Telefonica S.A.~Cormorant Garamond — Christian Thalmann, Catharsis Fonts~EB Garamond — Georg Duffner, Octavio Pardo~Caveat — The Caveat Project Authors~IM FELL English — Igino Marini~Noto Sans CJK · Noto Serif CJK — Google, Adobe~SIL Open Font License 1.1|MOTEUR ET BIBLIOTHÈQUES~Unity 6 (6000.3)~High Definition Render Pipeline 17.3~Input System 1.11 · Unity UI 2.0|LANGUES~English · Türkçe · Deutsch · Français · Español~Português · Русский · 简体中文 · 日本語 · 한국어|VOIX~Voix de synthèse en attendant l'enregistrement de la distribution~Piper — rhasspy (licence MIT)~Modèle de voix anglaise entraîné sur LibriTTS~H. Zen et al., 2019 · openslr.org/60 · CC BY 4.0~Voix espagnole : jeu de données carlfm (domaine public)~eSpeak NG (GPL-3.0 ou ultérieure)
+credits.body = UN JEU DE~LenstedReal|HISTOIRE, CONCEPTION ET CODE~LenstedReal|MONDE~Chaque navire, rue et temple est construit par le code du jeu~Textures, dessins et inscriptions créés pour ce jeu|MUSIQUE ET SON~Une musique et un design sonore originaux créés pour ce jeu~« Hush, Little Tide » — une berceuse originale|POLICES~Fira Sans — The Mozilla Foundation, Telefonica S.A.~Cormorant Garamond — Christian Thalmann, Catharsis Fonts~EB Garamond — Georg Duffner, Octavio Pardo~Caveat — The Caveat Project Authors~IM FELL English — Igino Marini~Noto Sans CJK · Noto Serif CJK — Google, Adobe~SIL Open Font License 1.1|MOTEUR ET BIBLIOTHÈQUES~Unity 6 (6000.3)~High Definition Render Pipeline 17.3~Input System 1.11 · Unity UI 2.0|LANGUES~English · Türkçe · Deutsch · Français · Español~Português · Русский · 简体中文 · 日本語 · 한국어|VOIX~Voix de synthèse en attendant l'enregistrement de la distribution~Piper — rhasspy (licence MIT)~Modèle de voix anglaise entraîné sur LibriTTS~H. Zen et al., 2019 · openslr.org/60 · CC BY 4.0~Voix françaises : modèle Piper entraîné sur SIWIS (CC BY 4.0)~Voix espagnole : jeu de données carlfm (domaine public)~eSpeak NG (GPL-3.0 ou ultérieure)
 credits.thanks = Merci d'avoir répondu.

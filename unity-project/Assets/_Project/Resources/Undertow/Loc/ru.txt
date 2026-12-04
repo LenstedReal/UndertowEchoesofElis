@@ -215,9 +215,9 @@ ui.photo.help_kb = WASD — движение · Мышь — обзор · Пр�
 ui.photo.help_pad = Левый стик — движение · Правый стик — обзор · LB / RB — вниз и вверх · LT / RT — зум (удерживайте X для фокуса) · L3 / R3 — экспозиция · Крестовина влево и вправо — наклон · Крестовина вверх — фильтр · Y — скрыть панель · A — снимок · B — выход
 ui.photo.saved = Снимок сохранён:
 ui.intro.act = Акт {0}
-ui.intro.line1 = Моя младшая сестра Несса исчезла без следа. Все перестали её искать. Все, кроме меня.
-ui.intro.line2 = Этой ночью я снова услышал её: песню над водой, принесённую бурей.
-ui.intro.line3 = Я пошёл за ней сквозь туман, к кораблю, которого не может быть. «Merciful Requiem».
+ui.intro.line1 = Пятнадцать лет назад моя младшая сестра Несса исчезла без следа. Все перестали её искать. Все, кроме меня.
+ui.intro.line2 = Этой ночью музыкальная шкатулка, которую я поднял с затонувшего судна, сама заиграла её колыбельную.
+ui.intro.line3 = Она привела меня в туман, к кораблю, которого не может быть. «Merciful Requiem».
 
 hud.saving = Сохранение…
 toast.achievement = Достижение получено
@@ -782,5 +782,5 @@ ach.photographer.desc = Сделай снимок в фоторежиме.
 ach.isabel.title = Песня Изабель
 ach.isabel.desc = Услышь колыбельную такой, какой её написали впервые.
 
-credits.body = ИГРА ОТ~LenstedReal|СЮЖЕТ, ДИЗАЙН И КОД~LenstedReal|МИР~Каждый корабль, улица и храм построены кодом самой игры~Текстуры, рисунки и надписи созданы для этой игры|МУЗЫКА И ЗВУК~Оригинальная музыка и звуковое оформление, созданные для этой игры~«Hush, Little Tide» — оригинальная колыбельная|ШРИФТЫ~Fira Sans — The Mozilla Foundation, Telefonica S.A.~Cormorant Garamond — Christian Thalmann, Catharsis Fonts~EB Garamond — Georg Duffner, Octavio Pardo~Caveat — The Caveat Project Authors~IM FELL English — Igino Marini~Noto Sans CJK · Noto Serif CJK — Google, Adobe~SIL Open Font License 1.1|ДВИЖОК И БИБЛИОТЕКИ~Unity 6 (6000.3)~High Definition Render Pipeline 17.3~Input System 1.11 · Unity UI 2.0|ЯЗЫКИ~English · Türkçe · Deutsch · Français · Español~Português · Русский · 简体中文 · 日本語 · 한국어|ГОЛОСА~Синтезированные голоса — до записи актёрского состава~Piper — rhasspy (лицензия MIT)~Английская голосовая модель обучена на LibriTTS~H. Zen et al., 2019 · openslr.org/60 · CC BY 4.0~Испанский голос: набор данных carlfm (общественное достояние)~eSpeak NG (GPL-3.0 или более поздняя)
+credits.body = ИГРА ОТ~LenstedReal|СЮЖЕТ, ДИЗАЙН И КОД~LenstedReal|МИР~Каждый корабль, улица и храм построены кодом самой игры~Текстуры, рисунки и надписи созданы для этой игры|МУЗЫКА И ЗВУК~Оригинальная музыка и звуковое оформление, созданные для этой игры~«Hush, Little Tide» — оригинальная колыбельная|ШРИФТЫ~Fira Sans — The Mozilla Foundation, Telefonica S.A.~Cormorant Garamond — Christian Thalmann, Catharsis Fonts~EB Garamond — Georg Duffner, Octavio Pardo~Caveat — The Caveat Project Authors~IM FELL English — Igino Marini~Noto Sans CJK · Noto Serif CJK — Google, Adobe~SIL Open Font License 1.1|ДВИЖОК И БИБЛИОТЕКИ~Unity 6 (6000.3)~High Definition Render Pipeline 17.3~Input System 1.11 · Unity UI 2.0|ЯЗЫКИ~English · Türkçe · Deutsch · Français · Español~Português · Русский · 简体中文 · 日本語 · 한국어|ГОЛОСА~Синтезированные голоса — до записи актёрского состава~Piper — rhasspy (лицензия MIT)~Английская голосовая модель обучена на LibriTTS~H. Zen et al., 2019 · openslr.org/60 · CC BY 4.0~Французские голоса: модель Piper, обученная на SIWIS (CC BY 4.0)~Испанский голос: набор данных carlfm (общественное достояние)~eSpeak NG (GPL-3.0 или более поздняя)
 credits.thanks = Спасибо, что ответили.

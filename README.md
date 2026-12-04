@@ -28,7 +28,7 @@ Oyunun tamamı [`unity-project/`](unity-project/) klasöründe: Unity **6000.3.2
 - [x] 0.4.0: eski bilgisayarlar için grafik ayarları ve çizim ölçeği, donmayan aşamalı yükleme, dünyadaki yazıların düzeltilmesi (10 dilde), genişletilmiş emeği geçenler
 - [x] 0.5.0: menüden önce açılış sahnesi, oyunun kendi fare imleci
 - [x] 0.6.0: 2048'lik dokular, yelkenler, fener ışığı, liman fırtınası, Adrian'ın altyazılı tepkileri (10 dil), az bellek koruması ve çökme sonrası güvenli açılış
-- [x] 1.0.0: yağmur ve ıslak zeminler, konuşan karakterler (10 dilde 560 kayıt), insan figürleri, gemi içi iskelet, yırtık yelkenler, parlaklık ekranı, Yeni Oyun girişi, 10 dilde yazım denetimi, başsız benzetim
+- [x] 1.0.0: yağmur ve ıslak zeminler, konuşan karakterler (10 dilde 710 kayıt), insan figürleri, gemi içi iskelet, yırtık yelkenler, parlaklık ekranı, Yeni Oyun girişi, 10 dilde yazım denetimi, başsız benzetim
 - [ ] 1.0.0'ın gerçek ekran kartlı bir Windows bilgisayarda oynanış testi
 - [ ] Gerçek oyuncu kaydı (seslendirme), 8 dilin anadili kontrolü
 - [ ] Steam sayfası + demo, Next Fest

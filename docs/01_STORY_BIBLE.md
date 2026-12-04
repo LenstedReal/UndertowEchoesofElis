@@ -21,13 +21,14 @@ On beş yıl önce kız kardeşi denizde kaybolan bir kurtarma dalgıcı, onun n
 - 32 yaşında. Ticari kurtarma dalgıcı, batık enkazlardan eşya çıkarıyor.
 - 17 yaşındayken 9 yaşındaki kız kardeşi Vanessa'ya bakmakla görevliydi. Vanessa o gece kayboldu.
 - Herkese "Uyuyordum, hiçbir şey duymadım" dedi. **Bu yalan.** Vanessa'nın kendisini çağırdığını duydu; karanlık sudan korktuğu için çadırdan çıkmadı.
-- Oyunda konuşmaz. Sadece kısa iç sesleri var: nefes, fısıltı, tek kelimelik tepkiler. Oyuncunun ona dönüşmesi için sessiz kalır.
+- Çoğunlukla sessizdir; oyuncunun ona dönüşmesi için konuşmayı uzatmaz. 1.0.0'dan beri kısa ve seyrek iç sesleri var: hikâyedeki birkaç satır ("Duymadım… duymadım"), korkutucu anlara birkaç kelimelik tepkiler (yakına düşen yıldırım, karanlık, fenerin yağının bitmesi, varlığın yaklaşması, aklının kayması) ve Yeni Oyun'un başında üç cümlelik bir iç anlatım.
 
 ### Vanessa Hale
 - Kayıp kız kardeş. Kaybolduğunda 9 yaşında: meraklı, deniz kabuğu ve çizim toplayan, ninniyi hep yanlış söyleyen bir çocuk ("Hush, little tide" yerine "Hush, little side").
 - Oyunda iki "Vanessa" sesi var:
   - **Gerçek yankı (Echo):** Vanessa'nın denizde kalmış gerçek parçası. Kısa, çocuksu, ninniyi **yanlış** söyler, oyuncuyu doğru yola yönlendirir.
   - **Taklit (Mimic):** Undertow'un Vanessa'yı taklit eden sesi. Daha olgun, ninniyi **doğru** söyler, oyuncuyu tehlikeye çeker.
+  - **Kendiliğinden konuşmaları (1.0.0):** Echo, fener yağsız kalıp sönünce Adrian'ı sesine çağırır ve aklı toparlanınca onu yüreklendirir ("Aferin. Şimdi gel ve beni bul."). Mimic, Adrian'ın aklı kayarken ve karanlıkta oyalandıkça onu dinlenmeye, karanlıkta kalmaya, suya davet eder; ninniyi **doğru** söyler ("Uyu küçük dalga… gerisini hatırlıyorsun."). İkisi de hikâyede sesleri ilk kez duyulmadan konuşmaz. Echo omzun solundan, Mimic sağından fısıldar.
   - Bu fark oyunun temel ipucudur. Dikkatli oyuncu bunu kendisi fark eder; fark etmeyen de oyunu bitirebilir ama başka bir sona gider.
 
 ### Undertow (Keeper / Bekçi)
@@ -125,7 +126,7 @@ Bu tablodaki hiçbir ipucu yalnızca not/metin olarak verilmez; her biri ses, me
 1. **Metin duvarı yok.** Bir not en fazla 80 kelime. Ses kaydı en fazla 45 saniye.
 2. **Her not seslendirilmiş** veya en azından okunurken ortam sesi değişiyor.
 3. **Anlatılan değil, gösterilen:** "Vanessa korkmuştu" yazma; küçük ayak izlerinin kapının önünde ileri geri gittiğini göster.
-4. **Adrian'ın iç sesi** en fazla 5 kelime ve seyrek.
+4. **Adrian'ın iç sesi** kısa (çoğunlukla 3–8 kelime) ve seyrek: aynı türden iki tepki arasında en az 70 saniye, herhangi iki ses arasında en az 22 saniye; not, menü, ara sahne ya da başka bir konuşma sırasında hiç konuşmaz.
 5. **İki dil düşünülerek yazılır:** Her satır İngilizce kaynak metinle yazılır, Türkçe çeviri edebi kalitede yapılır (makine çevirisi yok).
 
 ## 9. Örnek satırlar (ton örnekleri)

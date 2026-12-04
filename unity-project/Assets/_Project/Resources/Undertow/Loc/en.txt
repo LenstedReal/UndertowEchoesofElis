@@ -222,9 +222,9 @@ ui.photo.help_kb = WASD move · Mouse look · Space / Ctrl up and down · Q / E 
 ui.photo.help_pad = Left stick move · Right stick look · LB / RB down and up · LT / RT zoom (hold X to focus) · L3 / R3 exposure · D-pad left and right roll · D-pad up filter · Y hide panel · A take photo · B leave
 ui.photo.saved = Photo saved:
 ui.intro.act = Act {0}
-ui.intro.line1 = My little sister Nessa vanished without a trace. Everyone else stopped looking. I never did.
-ui.intro.line2 = Tonight I heard her again: a song out on the water, carried in on the storm.
-ui.intro.line3 = I followed it through the fog, to a ship that should not exist. The Merciful Requiem.
+ui.intro.line1 = Fifteen years ago, my little sister Nessa vanished without a trace. Everyone else stopped looking. I never did.
+ui.intro.line2 = Tonight the music box I brought up from a wreck began to play her lullaby by itself.
+ui.intro.line3 = It led me out into the fog, to a ship that should not exist. The Merciful Requiem.
 
 # ---------------------------------------------------------------- HUD and messages
 hud.saving = Saving…
@@ -802,5 +802,5 @@ ach.isabel.title = Isabel's Song
 ach.isabel.desc = Hear the lullaby as it was first written.
 
 # ================================================================ CREDITS  ( | separates blocks, ~ separates lines; the first line of a block is its heading )
-credits.body = A GAME BY~LenstedReal|STORY, DESIGN AND CODE~LenstedReal|WORLD~Every ship, street and temple is built by the game's own code~Textures, drawings and lettering made for this game|MUSIC AND SOUND~An original score and sound design made for this game~“Hush, Little Tide” — an original lullaby|TYPEFACES~Fira Sans — The Mozilla Foundation, Telefonica S.A.~Cormorant Garamond — Christian Thalmann, Catharsis Fonts~EB Garamond — Georg Duffner, Octavio Pardo~Caveat — The Caveat Project Authors~IM FELL English — Igino Marini~Noto Sans CJK · Noto Serif CJK — Google, Adobe~SIL Open Font License 1.1|ENGINE AND LIBRARIES~Unity 6 (6000.3)~High Definition Render Pipeline 17.3~Input System 1.11 · Unity UI 2.0|LANGUAGES~English · Türkçe · Deutsch · Français · Español~Português · Русский · 简体中文 · 日本語 · 한국어|VOICES~Synthetic voices until the cast is recorded~Piper — rhasspy (MIT licence)~English voice model trained on LibriTTS~H. Zen et al., 2019 · openslr.org/60 · CC BY 4.0~Spanish voice: carlfm dataset (public domain)~eSpeak NG (GPL-3.0-or-later)
+credits.body = A GAME BY~LenstedReal|STORY, DESIGN AND CODE~LenstedReal|WORLD~Every ship, street and temple is built by the game's own code~Textures, drawings and lettering made for this game|MUSIC AND SOUND~An original score and sound design made for this game~“Hush, Little Tide” — an original lullaby|TYPEFACES~Fira Sans — The Mozilla Foundation, Telefonica S.A.~Cormorant Garamond — Christian Thalmann, Catharsis Fonts~EB Garamond — Georg Duffner, Octavio Pardo~Caveat — The Caveat Project Authors~IM FELL English — Igino Marini~Noto Sans CJK · Noto Serif CJK — Google, Adobe~SIL Open Font License 1.1|ENGINE AND LIBRARIES~Unity 6 (6000.3)~High Definition Render Pipeline 17.3~Input System 1.11 · Unity UI 2.0|LANGUAGES~English · Türkçe · Deutsch · Français · Español~Português · Русский · 简体中文 · 日本語 · 한국어|VOICES~Synthetic voices until the cast is recorded~Piper — rhasspy (MIT licence)~English voice model trained on LibriTTS~H. Zen et al., 2019 · openslr.org/60 · CC BY 4.0~French voices: Piper model trained on SIWIS (CC BY 4.0)~Spanish voice: carlfm dataset (public domain)~eSpeak NG (GPL-3.0-or-later)
 credits.thanks = Thank you for answering.

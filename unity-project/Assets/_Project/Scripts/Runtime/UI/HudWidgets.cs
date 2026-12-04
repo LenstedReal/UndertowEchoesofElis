@@ -257,8 +257,18 @@ namespace Undertow
             else _queue.Enqueue(l);
         }
 
+        string _lang;
+
         public void Tick()
         {
+            // a line already on screen was written in the old language: after a language change it goes, the next comes in the new one
+            var lang = Game.Loc != null && Game.Loc.Language != null ? Game.Loc.Language.Code : null;
+            if (!string.Equals(lang, _lang, System.StringComparison.Ordinal))
+            {
+                bool first = _lang == null;
+                _lang = lang;
+                if (!first && (_lines.Count > 0 || _queue.Count > 0)) Clear();
+            }
             bool changed = false;
             for (int i = _lines.Count - 1; i >= 0; i--)
             {

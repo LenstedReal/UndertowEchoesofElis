@@ -12,7 +12,7 @@ Birinci şahıs, hikâye odaklı psikolojik korku oyunu. Dört bölüm (Lanetli 
 
 ## Durum — dürüst özet
 
-**1.0.0 (4 Aralık 2026) için not:** yağmur, konuşan karakterler (10 dilde 560 kayıt), gerçek insan figürleri, gemi içi iskelet, yeni parlaklık ekranı, Yeni Oyun girişi ve 10 dilde yazım denetimi bu sürümde. Derleme kapısı oyun ve editörde **0 hata, 0 uyarı**, 53/53 mantık testi, başsız benzetim yeniden koştu. Unity'nin kendisiyle build ve gerçek bilgisayarda oynanış burada yapılamadı. Ayrıntı: `CHANGES.md` → 1.0.0.
+**1.0.0 (4 Aralık 2026) için not:** yağmur, konuşan karakterler (10 dilde 710 kayıt), gerçek insan figürleri, gemi içi iskelet, yeni parlaklık ekranı, Yeni Oyun girişi ve 10 dilde yazım denetimi bu sürümde. Derleme kapısı oyun ve editörde **0 hata, 0 uyarı**, 53/53 mantık testi, başsız benzetim yeniden koştu. Unity'nin kendisiyle build ve gerçek bilgisayarda oynanış burada yapılamadı. Ayrıntı: `CHANGES.md` → 1.0.0.
 
 **0.4.0 ve 0.5.0 (1 Aralık 2026) için not:** 201 kontrollü başsız benzetim sonucu **0.3.3 koduna** aittir; benzetim 0.5.0 koduyla yeniden koşulmadı. 0.5.0'da derleme kapısı Unity'nin gerçek kaynak koduna karşı yeniden kuruldu: oyun ve editör yapılandırması **0 hata, 0 uyarı**; 53 mantık testi geçti. Ayrıntı: `CHANGES.md` → 0.5.0 → "Bu sürümde ne çalıştırıldı". 1.0.0 için kalan işler: `KNOWN_ISSUES.md`.
 
@@ -29,7 +29,7 @@ Birinci şahıs, hikâye odaklı psikolojik korku oyunu. Dört bölüm (Lanetli 
 
 - Proje **Unity Editor'de açılmadı.** Bu ortamda Unity ve GPU yok. 0.3.0–0.3.2 build'leri Unity Build Automation ile alınıp bulut bilgisayarda açıldı (pembe ekran 0.3.1'de, takılan parlaklık ekranı 0.3.2'de düzeldi). **0.3.3, 0.4.0, 0.5.0, 0.6.0 ve 1.0.0 henüz gerçek bir makinede açılmadı.** Hata çıkarsa F3 panelinin fotoğrafını ya da hata metnini gönder.
 - Performans, görüntü kalitesi ve ses karışımı gerçek donanımda ölçülmedi. 0.3.3 ışık birimini düzeltti; sahneler öncekinden belirgin biçimde karanlık (Ayarlar → Görüntü → Parlaklık).
-- Seslendirme: 56 replik 10 dilde açık kaynaklı konuşma sentezi ile (gerçek oyuncu kaydı değil). Müzik, yağmur ve efektler oyun için üretildi (telifsiz, özgün).
+- Seslendirme: 71 replik 10 dilde açık kaynaklı konuşma sentezi ile (gerçek oyuncu kaydı değil). Müzik, yağmur ve efektler oyun için üretildi (telifsiz, özgün).
 - Türkçe dışındaki 8 dil yapay zekâ taslağıdır; yayından önce anadili konuşan biri okumalı.
 
 Ayrıntılı liste: [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md). Bu sürümde neyin değiştiği: [`CHANGES.md`](CHANGES.md).

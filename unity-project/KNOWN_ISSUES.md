@@ -32,7 +32,7 @@ Eski listedeki sekiz maddenin durumu:
 3. Gemi duvarları: **yapıldı** (I. perdenin 7 iç mekânında posta, dirsek, süpürgelik; tavan kirişleri zaten vardı). II. perdedeki büyük enkazın içinde zaten kendi kaburgaları olduğu için oraya eklenmedi. Yelkenlerin kare kare yırtılması 1.0.0'da tamamen düzeldi.
 4. İnsan figürü: **yapıldı** (beş yerde siluet yerine gerçek oranlı figür). Sahte Vanessa, Ruth, Thorne ve Crane oyunda yalnızca ses olarak var; onların bedeni hiç yoktu, eklenmedi.
 5. Yağmur: görünür yağmur, yağmur sesi, su birikintileri ve ıslak zeminler **yapıldı.** Yağmur damlasının yerde sıçraması ve su birikintisinde halkalar **yapılmadı.**
-6. Seslendirme: **yapıldı** (560 kayıt, 10 dil). Bunlar sentez seslerdir; gerçek oyuncu kaydı değildir. Kayıtlar burada dinlenemedi; yalnızca süreleri (1,7–9,5 sn), seviyeleri ve kırpılma ölçüldü.
+6. Seslendirme: **yapıldı** (710 kayıt, 10 dil; sonların anlatımı dahil). Bunlar sentez seslerdir; gerçek oyuncu kaydı değildir. Kayıtlar burada dinlenemedi; yalnızca süreleri, seviyeleri ve kırpılma ölçüldü. eSpeak NG ile yapılan diller (İngilizce, İspanyolca Adrian ve Fransızca kadın sesleri dışındakiler) belirgin biçimde robotiktir.
 7. Başsız benzetim: **yeniden kuruldu ve koştu** (ayrıntı: `CHANGES.md` → 1.0.0). Üç son benzetimde baştan sona oynanmadı; mantık katmanında (bütün dallar) test ediliyor. Benzetimden yazılımla çizilmiş önizlemeler alındı; bunlar Unity ekran görüntüsü değildir.
 8. Gerçek donanımda ölçüm: **burada yapılamaz.** Mavi ekranın görüldüğü 2 GB RAM'li bilgisayar için 0.6.0'daki bellek koruması ve çökme sonrası güvenli açılış duruyor.
 
@@ -40,7 +40,7 @@ Yeni sınırlar:
 - Yağmur dokusunun saydamlığı içe aktarma kuralından gelir (`Resources/Undertow/Effects`). Proje ilk açılışta kendiliğinden uygular; yağmur gri bir perde gibi görünürse **Undertow > Configure Texture Importers** çalıştır.
 - Dışarıdan bir kapıya bakarken yağmurun dış katmanları kapının birkaç metre içinde görünebilir.
 - Gemi iskeletinin ayrıntı düzeyi bölüm yüklenirken seçilir; oyun içinde kalite değişince bir sonraki yüklemede uygulanır.
-- Dil oyun içinde değiştirildiğinde ekranda o an duran altyazı eski dilde kalır (bir sonraki satır yeni dilde gelir).
+- Bu teslimde yetişmeyenler: yağmur sıçramaları ve su halkaları, duvar tabloları, Türkçenin ikinci bağımsız yazım denetimi, hikâyenin satır satır tam denetimi, not okuyucu/jenerik/son ekranlarının 10 dilde ve üç sonun başsız testte baştan sona koşulması.
 
 ## 0.3.3'te nasıl test edildi
 
@@ -71,7 +71,7 @@ Bu benzetimin **göremediği** şeyler: gerçek görüntü (ışık, sis, gölge
 
 ## İçerik
 
-9. **Seslendirme sentez seslerle.** 56 replik 10 dilde açık kaynaklı konuşma sentezi ile seslendirildi (Piper, eSpeak NG; ayrıntı `Tools/voices_README.md`, lisanslar `THIRD_PARTY_NOTICES.md`). Gerçek oyuncu kaydı değildir. Kod önce `vo_<anahtar>_<dil>`, sonra `vo_<anahtar>` adlı kaydı arar, yoksa kısa "mırıltı" çalar; gerçek kayıtlar `Resources/Undertow/Audio` altına aynı adlarla konursa onları çalar.
+9. **Seslendirme sentez seslerle.** 71 replik 10 dilde açık kaynaklı konuşma sentezi ile seslendirildi (Piper, eSpeak NG; ayrıntı `Tools/voices_README.md`, lisanslar `THIRD_PARTY_NOTICES.md`). Gerçek oyuncu kaydı değildir. Kod önce `vo_<anahtar>_<dil>`, sonra `vo_<anahtar>` adlı kaydı arar, yoksa kısa "mırıltı" çalar; gerçek kayıtlar `Resources/Undertow/Audio` altına aynı adlarla konursa onları çalar.
 10. **Müzik ve efektler** bu oyun için kodla üretildi (özgün, telifsiz). Profesyonel bir ses tasarımcısının elinden geçmedi.
 11. **Görseller** prosedürel: modeller koddan kurulur, dokular üretilmiş JPG'lerdir. Fotogerçekçi 4K sanat değil; tutarlı ve okunaklı bir "sisli gri kutu+" seviyesindedir.
 12. **8 dil yapay zekâ taslağı** (Deutsch, Français, Español LatAm, Português BR, Русский, 简体中文, 日本語, 한국어). Hepsi eksiksiz ve testlerden geçiyor (yer tutucular, ipucu saatleri, iki sesin ayrımı) ama anadili konuşan birinin okuması gerekir. İngilizce ve Türkçe elden yazıldı. 1.0.0'da 10 dilin hepsi baştan sona denetlendi (175 düzeltme).

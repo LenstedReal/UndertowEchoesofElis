@@ -32,7 +32,13 @@ ECHO = ["a1_echo_first", "a1_boxes_echo", "a2_echo_lanterns", "a2_echo_dark", "a
         "a4_echo_choice", "a4_choice_echo_end", "react_nessa_dark_1", "react_nessa_dark_2", "react_nessa_dark_3",
         "react_nessa_calm_1", "react_nessa_calm_2", "react_nessa_calm_3"]
 # group -> (keys, voice); clip id = "vo_" + key + "_" + lang
-GROUPS = {"react": (REACT, "adrian"), "adrian": (ADRIAN_STORY, "adrian"), "mimic": (MIMIC, "mimic"), "echo": (ECHO, "echo")}
+# Endings (keys ending.<ending>.<n>, clip id ending_<ending>_<n>); speakers as in Gameplay/EndingsDirector.cs
+ENDING_NARRATOR = ["ending_answer_%d" % i for i in range(1, 6)] + ["ending_surface_1", "ending_surface_2", "ending_surface_5"] + \
+                  ["ending_undertow_1", "ending_undertow_2", "ending_undertow_3"]
+ENDING_RUTH = ["ending_surface_3", "ending_surface_4"]          # Mum on the answering machine
+ENDING_WATER = ["ending_undertow_4", "ending_undertow_5"]       # Adrian, the new voice in the water
+GROUPS = {"react": (REACT, "adrian"), "adrian": (ADRIAN_STORY, "adrian"), "mimic": (MIMIC, "mimic"), "echo": (ECHO, "echo"),
+          "narrator": (ENDING_NARRATOR, "narrator"), "ruth": (ENDING_RUTH, "ruth"), "water": (ENDING_WATER, "water")}
 LANGS = ["en", "tr", "de", "fr", "es", "pt-BR", "ru", "zh-Hans", "ja", "ko"]
 ESPEAK_VOICE = {"en": "en-us", "es": "es", "tr": "tr", "de": "de", "fr": "fr-fr", "pt-BR": "pt-br", "ru": "ru",
                 "zh-Hans": "cmn", "ja": "ja", "ko": "ko"}
@@ -40,11 +46,18 @@ ESPEAK_VOICE = {"en": "en-us", "es": "es", "tr": "tr", "de": "de", "fr": "fr-fr"
 PIPER_VOICE = {
     "adrian": {"en": ("en-us-libritts-high", 646, "rubberband=pitch=0.95:formant=preserved,"),
                "es": ("es-carlfm-x-low", None, "rubberband=pitch=0.95:formant=preserved,")},
-    "mimic": {"en": ("en-us-libritts-high", 513, "")},
-    "echo": {"en": ("en-us-libritts-high", 285, "rubberband=pitch=1.2:formant=shifted,")},
+    "mimic": {"en": ("en-us-libritts-high", 513, ""), "fr": ("fr-siwis-medium", None, "")},
+    "echo": {"en": ("en-us-libritts-high", 285, "rubberband=pitch=1.2:formant=shifted,"),
+             "fr": ("fr-siwis-medium", None, "rubberband=pitch=1.2:formant=shifted,")},
+    "narrator": {"en": ("en-us-libritts-high", 133, "rubberband=pitch=0.94:formant=preserved,"),
+                 "fr": ("fr-siwis-medium", None, "rubberband=pitch=0.92:formant=preserved,")},
+    "ruth": {"en": ("en-us-libritts-high", 703, "rubberband=pitch=0.95:formant=preserved,"),
+             "fr": ("fr-siwis-medium", None, "rubberband=pitch=0.88:formant=preserved,")},
 }
-ESPEAK_PITCH = {"adrian": "44", "mimic": "50", "echo": "50"}
-BASE_RATE = {"adrian": 0.9, "mimic": 0.85, "echo": 0.95}   # x default speed; raised only if a clip is too long
+PIPER_VOICE["water"] = PIPER_VOICE["adrian"]                     # same Adrian voice, wet FX
+ESPEAK_VARIANT = {"water": "adrian"}                             # espeak-ng variant if not the voice name
+ESPEAK_PITCH = {"adrian": "44", "mimic": "50", "echo": "50", "narrator": "42", "ruth": "46", "water": "44"}
+BASE_RATE = {"adrian": 0.9, "mimic": 0.85, "echo": 0.95, "narrator": 0.82, "ruth": 0.88, "water": 0.85}   # x default speed; raised only if a clip is too long
 TARGET_LUFS = -18.0
 
 # espeak-ng 1.52 reads Japanese kana only (kanji are spelled out as "Chinese letter"), so the
@@ -106,6 +119,27 @@ JA_KANA = {
     "react_nessa_calm_1": "そう、その まま。いきお して、エイドリアン。",
     "react_nessa_calm_2": "また、しずかに なったね。すすんで。",
     "react_nessa_calm_3": "よかった。さあ、わたしお みつけに きて。",
+    "ending_answer_1": "こたえられた よびごえわ、とどめて おけない。",
+    "ending_answer_2": "こえわ ひとつ、また ひとつと みずお はなれて いった。さいしょわ マリソル。いちばん ながく まって いたから。",
+    "ending_answer_3": "マーシフル レクイエムごうの ふなのりたち。だいだい ささげられた こどもたち。",
+    "ending_answer_4": "バネッサわ さいごの さいごまで まって いた。かれが くると たしかめる ために。",
+    "ending_answer_5": "きりの ない はまべお、ふたりの こどもが てお つないで いええ かえって いく。",
+    "ending_surface_1": "よあけと ともに、エイドリアンわ じぶんの ボートで めお さました。きりわ きえて いた。",
+    "ending_surface_2": "オルゴールわ ひざの うえに あった。それが なる ことわ、にどと なかった。",
+    "ending_surface_3": "エイドリアン、かあさんよ。やねうらで おばあちゃんの はこお みつけたの。あの うたの ことで、あなたに はなして いない ことが あるの。",
+    "ending_surface_4": "あなたお せめた ことなんて いちども ないのよ。いちども。おりかえし でんわ して。おねがい、でんわ して。",
+    "ending_surface_5": "かれわ その メッセージお けさなかった。いまでも、よるに ききかえす ことが ある。",
+    "ending_undertow_1": "がっしょうが みちる ことわ ない。ただ ふえて いく だけだ。",
+    "ending_undertow_2": "どこか べつの かいがんで、べつの なつに、ひとりの しょうねんが テントで ねむって いる。",
+    "ending_undertow_3": "きりわ さんじ じゅうななふんに おりる。",
+    "ending_undertow_4": "やあ。おれだよ。こわがらなくて いい。",
+    "ending_undertow_5": "みずの ところまで おいで。したわ あたたかいよ。",
+}
+# Other spoken-text fixes (the subtitle stays as written): espeak-ng reads "03:17" in Chinese as 37 and in Korean
+# with Sino-Korean hours, so the time is spelled out.
+TEXT_OVERRIDE = {
+    ("zh-Hans", "ending_undertow_3"): "雾在三点十七分降下。",
+    ("ko", "ending_undertow_3"): "안개는 세 시 십칠 분에 내려앉는다.",
 }
 
 VARIANTS = {
@@ -170,6 +204,46 @@ breath   20  16  12   8   5   3
 breathw 150 150 200 200 400 400
 consonants 80 70
 """,
+"narrator": """// Undertow: ending narrator, calm, low and intimate woman's voice (alto), breathy, soft consonants
+language variant
+name narrator
+gender female
+pitch 150 195
+flutter 1
+formant 0 110  85 150
+formant 1 112  85 170
+formant 2 104  75 150
+formant 3 108  65 150
+formant 4 108  55 150
+formant 5 108  45 150
+formant 6 100  35 150
+formant 7 105  30 150
+formant 8 105  25 150
+voicing 75
+breath   24  20  16  11   7   4
+breathw 150 150 200 200 400 400
+consonants 75 65
+""",
+"ruth": """// Undertow: Ruth (Mum), woman in her fifties, warm and tired: lower female pitch, more flutter
+language variant
+name ruth
+gender female
+pitch 160 215
+flutter 4
+formant 0 110  80 150
+formant 1 115  85 170
+formant 2 103  75 150
+formant 3 110  70 150
+formant 4 108  65 150
+formant 5 108  55 150
+formant 6 100  45 150
+formant 7 105  35 150
+formant 8 105  30 150
+voicing 85
+breath   12  10   8   6   4   2
+breathw 150 150 200 200 400 400
+consonants 85 75
+""",
 }
 
 # Post-processing per character voice ({pre} = optional Piper pitch filter, {fade_st} = fade-out start).
@@ -181,21 +255,44 @@ FX = {
                "acompressor=threshold=0.1:ratio=2.5:attack=5:release=120,"
                "adelay=40:all=1,apad=pad_dur={pad},"
                "aecho=0.9:0.6:13|23|37|53|79|113:0.22|0.17|0.12|0.08|0.05|0.03,"
-               "afade=t=in:d=0.02,afade=t=out:st={fade_st:.3f}:d=0.15[out]"),
+               "afade=t=in:d=0.02,afade=t=out:st={fade_st:.3f}:d={fade_d}[out]"),
     # Uncanny false Vanessa: soft/airy EQ, a quieter copy detuned by +31 cents and delayed 23 ms (chorus),
     # then a longer, wetter reverb-like echo so it sounds wrong.
     "mimic": ("[0:a]{pre}aresample=44100,highpass=f=120,lowpass=f=7500,equalizer=f=4500:t=q:w=1:g=2,"
               "asplit=2[m][c];[c]rubberband=pitch=1.018:formant=preserved,adelay=23:all=1,volume=0.45[c2];"
               "[m][c2]amix=inputs=2:normalize=0,adelay=40:all=1,apad=pad_dur={pad},"
               "aecho=0.85:0.7:43|79|127|191|277|383:0.3|0.24|0.18|0.12|0.08|0.05,"
-              "afade=t=in:d=0.02,afade=t=out:st={fade_st:.3f}:d=0.3[out]"),
+              "afade=t=in:d=0.02,afade=t=out:st={fade_st:.3f}:d={fade_d}[out]"),
     # Nessa heard from afar: thinner band (distance), lower direct level, long soft echo tail.
     "echo": ("[0:a]{pre}aresample=44100,highpass=f=220,lowpass=f=5200,equalizer=f=1500:t=q:w=1:g=1.5,"
              "adelay=40:all=1,apad=pad_dur={pad},"
              "aecho=0.7:0.8:110|230|360|510|690:0.42|0.3|0.2|0.13|0.08,"
-             "afade=t=in:d=0.02,afade=t=out:st={fade_st:.3f}:d=0.4[out]"),
+             "afade=t=in:d=0.02,afade=t=out:st={fade_st:.3f}:d={fade_d}[out]"),
+    # Ending narrator: dry and intimate (close mic), warm low end, softened highs, gentle compression, a faint small room.
+    "narrator": ("[0:a]{pre}aresample=44100,highpass=f=70,lowpass=f=8000,"
+                 "equalizer=f=180:t=q:w=1:g=2.5,equalizer=f=5000:t=q:w=1:g=-2,"
+                 "acompressor=threshold=0.1:ratio=2:attack=10:release=200,"
+                 "adelay=40:all=1,apad=pad_dur={pad},aecho=0.9:0.5:19|37|61|97:0.12|0.08|0.05|0.03,"
+                 "afade=t=in:d=0.02,afade=t=out:st={fade_st:.3f}:d={fade_d}[out]"),
+    # Ruth on an answering machine: telephone band (300-3400 Hz, steep), mid boost, hard compression, soft
+    # saturation, plus a little tape hiss (pink noise, 1.5-8 kHz) under the whole clip.
+    "ruth": ("[0:a]{pre}aresample=44100,highpass=f=300,highpass=f=300,lowpass=f=3400,lowpass=f=3400,"
+             "equalizer=f=1000:t=q:w=1:g=3,acompressor=threshold=0.15:ratio=4:attack=3:release=60,"
+             "asoftclip=type=tanh,adelay=40:all=1,apad=pad_dur={pad},"
+             "afade=t=in:d=0.02,afade=t=out:st={fade_st:.3f}:d={fade_d}[v];"
+             "anoisesrc=color=pink:amplitude=0.03:sample_rate=44100:duration={noise_d:.2f}:seed=317,"
+             "highpass=f=1500,lowpass=f=8000,volume=0.25[n];[v][n]amix=inputs=2:normalize=0:duration=first[out]"),
+    # Adrian as the new voice in the water: Adrian's voice, darker (low-pass 5.5 kHz), Mimic-like chorus and wet echo.
+    "water": ("[0:a]{pre}aresample=44100,highpass=f=80,lowpass=f=5500,"
+              "asplit=2[m][c];[c]rubberband=pitch=1.018:formant=preserved,adelay=23:all=1,volume=0.45[c2];"
+              "[m][c2]amix=inputs=2:normalize=0,adelay=40:all=1,apad=pad_dur={pad},"
+              "aecho=0.85:0.7:43|79|127|191|277|383:0.3|0.24|0.18|0.12|0.08|0.05,"
+              "afade=t=in:d=0.02,afade=t=out:st={fade_st:.3f}:d={fade_d}[out]"),
 }
-PAD = {"adrian": 0.45, "mimic": 1.0, "echo": 1.4}
+PAD = {"adrian": 0.45, "mimic": 1.0, "echo": 1.4, "narrator": 0.5, "ruth": 0.4, "water": 1.0}
+# fade-out: (starts this long before d + 0.04 + PAD, lasts)
+FADE = {"adrian": (0.15, 0.15), "mimic": (0.35, 0.3), "echo": (0.35, 0.4), "narrator": (0.2, 0.2), "ruth": (0.2, 0.2),
+        "water": (0.35, 0.3)}
 
 
 def run(cmd, **kw):
@@ -204,15 +301,17 @@ def run(cmd, **kw):
 
 def read_lines(project, lang, newkeys):
     path = os.path.join(project, "Assets/_Project/Resources/Undertow/Loc", lang + ".txt")
+    def clip_id(k):
+        return k[len("voice."):] if k.startswith("voice.") else k.replace(".", "_")
     out = {}
     for k, v in newkeys.items():
-        if k.startswith("voice.") and lang in v:
-            out[k[len("voice."):]] = v[lang]
+        if lang in v:
+            out[clip_id(k)] = v[lang]
     with open(path, encoding="utf-8-sig") as f:
         for line in f:
-            m = re.match(r"\s*voice\.([A-Za-z0-9_]+)\s*=\s*(.*?)\s*$", line)
-            if m:
-                out[m.group(1)] = m.group(2)
+            m = re.match(r"\s*([A-Za-z0-9_.]+)\s*=\s*(.*?)\s*$", line)
+            if m and (m.group(1).startswith("voice.") or m.group(1).startswith("ending.")):
+                out[clip_id(m.group(1))] = m.group(2)
     return out
 
 
@@ -254,7 +353,7 @@ def synth(tts, voice, lang, text, rate, out_wav):
         run(cmd, input=text.encode("utf-8"))
     else:
         env = dict(os.environ, ESPEAK_DATA_PATH=os.path.join(tts, "build-espeak"))
-        run([os.path.join(tts, "build-espeak/src/espeak-ng"), "-v", ESPEAK_VOICE[lang] + "+" + voice,
+        run([os.path.join(tts, "build-espeak/src/espeak-ng"), "-v", ESPEAK_VOICE[lang] + "+" + ESPEAK_VARIANT.get(voice, voice),
              "-s", str(int(round(175 * rate))), "-p", ESPEAK_PITCH[voice], "-g", "2", "-w", out_wav, "--", text], env=env)
 
 
@@ -265,7 +364,7 @@ def loudness(path):
     return float(m[-1]) if m else None
 
 
-FADE_END = {"adrian": 0.0, "mimic": -0.05, "echo": 0.05}   # fade-out end relative to d + 0.04 + PAD
+FADE_END = {v: f[1] - f[0] for v, f in FADE.items()}    # fade-out end relative to d + 0.04 + PAD
 
 
 def encode(mid, d, voice, out_ogg):
@@ -290,11 +389,11 @@ def reencode(tts, outdir, voice, lang, key):
 
 
 def max_dur(key):
-    return 5.0 if key.startswith("react_") else 12.0
+    return 5.0 if key.startswith("react_") else (16.0 if key.startswith("ending_") else 12.0)
 
 
 def make_clip(tts, work, outdir, voice, lang, key, text):
-    tts_text = JA_KANA[key] if lang == "ja" else clean(text)
+    tts_text = JA_KANA[key] if lang == "ja" else TEXT_OVERRIDE.get((lang, key), clean(text))
     out_ogg = os.path.join(outdir, "vo_%s_%s.ogg" % (key, lang))
     tag = "%s_%s" % (lang, key)
     base = BASE_RATE[voice]
@@ -304,8 +403,8 @@ def make_clip(tts, work, outdir, voice, lang, key, text):
         synth(tts, voice, lang, tts_text, rate, raw)
         d = trim_wav(raw, trm)
         pv = PIPER_VOICE[voice].get(lang)
-        fx = FX[voice].format(pre=pv[2] if pv else "", pad=PAD[voice],
-                              fade_st=max(0.0, d + 0.04 + PAD[voice] - (0.15 if voice == "adrian" else 0.35)))
+        fx = FX[voice].format(pre=pv[2] if pv else "", pad=PAD[voice], fade_d=FADE[voice][1], noise_d=d + 2.0,
+                              fade_st=max(0.0, d + 0.04 + PAD[voice] - FADE[voice][0]))
         run(["ffmpeg", "-hide_banner", "-y", "-v", "error", "-i", trm, "-filter_complex", fx, "-map", "[out]",
              "-ac", "1", "-ar", "44100", "-c:a", "pcm_f32le", mid])
         encode(mid, d, voice, out_ogg)

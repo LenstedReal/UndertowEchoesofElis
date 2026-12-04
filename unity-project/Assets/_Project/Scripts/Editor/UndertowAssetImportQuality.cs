@@ -89,10 +89,13 @@ namespace Undertow.Editor
             var importer = (AudioImporter)assetImporter;
             string file = Path.GetFileNameWithoutExtension(assetPath);
             bool longClip = file.StartsWith("amb_") || file.StartsWith("mus_") || file.StartsWith("lead_");
+            // spoken lines (vo_<line>_<language>, 560+ of them): kept compressed and decoded while they play, so a
+            // whole playthrough's worth of voices costs a few MB of memory instead of tens (2 GB machines)
+            bool speech = file.StartsWith("vo_") && !file.StartsWith("vo_hum_");
             var s = importer.defaultSampleSettings;
-            s.loadType = longClip ? AudioClipLoadType.Streaming : AudioClipLoadType.DecompressOnLoad;
+            s.loadType = longClip ? AudioClipLoadType.Streaming : (speech ? AudioClipLoadType.CompressedInMemory : AudioClipLoadType.DecompressOnLoad);
             s.compressionFormat = AudioCompressionFormat.Vorbis;
-            s.quality = longClip ? 0.6f : 0.75f;
+            s.quality = longClip || speech ? 0.6f : 0.75f;
             s.preloadAudioData = !longClip;
             importer.defaultSampleSettings = s;
             importer.loadInBackground = longClip;
