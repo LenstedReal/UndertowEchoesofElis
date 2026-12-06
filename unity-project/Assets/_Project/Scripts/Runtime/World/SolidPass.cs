@@ -21,7 +21,7 @@ namespace Undertow
         static readonly List<(Vector3 A, Vector3 B)> s_beams = new List<(Vector3, Vector3)>();
         public static IReadOnlyList<(Vector3 A, Vector3 B)> Beams => s_beams;
 
-        public const float BeamUnder = 1.1f;   // crouched she is 0.95 m (+ skin), standing 1.32 m
+        public const float BeamUnder = 1.15f;  // crouched she is 0.95 m (+ skin, + a ramp's slope), standing 1.32 m
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() { Colliders.Clear(); s_beams.Clear(); }

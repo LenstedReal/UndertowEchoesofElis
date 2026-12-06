@@ -34,7 +34,7 @@ Baştan yenilenmiş oyun: yeni hikâye, yeni açılış ve menü, yeniden kurula
 - Görüntü: gölgelerde soğuk, ışıklarda sıcak hafif renk dengesi; normal haritaların çatlaklarını koyulaştıran mikro gölge
   (Düşük ve üstü); temas gölgeleri artık Orta kalitede de açık; parıltı (bloom) kalitesi kademeye göre.
 - Eğilerek geçilen yerler: 1. perde alt güverte koridoru, 2. perde Karanlık Geçit ve 4. perde gelgit tünelinde yola
-  devrilmiş bir kiriş var; altından ancak eğilerek (Ctrl) geçilir, ayaktayken kısa bir ipucu çıkar.
+  devrilmiş bir kiriş var (yerden 1,15 m); altından ancak eğilerek (Ctrl) geçilir, ayaktayken kısa bir ipucu çıkar.
 - Perde geçişlerinde bir önceki perdenin bütün modelleri, dokuları ve malzemeleri bellekten atılır; zayıf
   ekran kartlarında 3. perdenin dakikalarca yüklenip donması buna bağlıydı.
 - "Çok düşük" kalitede önemli ışıklar küçük bir gölge bırakır: gölgesiz eşyalar havada duruyormuş gibi görünüyordu.
