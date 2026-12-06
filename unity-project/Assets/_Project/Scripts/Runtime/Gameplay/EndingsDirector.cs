@@ -6,9 +6,10 @@ using Undertow.Logic;
 namespace Undertow
 {
     /// <summary>
-    /// The three endings, each a short staged scene with subtitles, then the end credits and the menu.
-    /// Answer: two children walking along a dawn shoreline. Surface: Adrian wakes in his boat, the box is
-    /// silent, his mother's old message plays. Undertow: another shore, another tent, and his voice in the water.
+    /// The three endings (2.0), each a short staged scene with subtitles, then the end credits and the menu.
+    /// Answer = Homecoming: Callum brings Elis, still eight, out of the fog; Vera, seventy, holds her on the shore.
+    /// Surface = Sister: Elis stays so Callum can go; he wakes in his boat at dawn and Mum's message plays.
+    /// Undertow = Keeper: Elis ran alone; the fog keeps her, and years later her voice calls another child.
     /// </summary>
     public sealed class EndingsDirector : MonoBehaviour
     {
@@ -84,35 +85,54 @@ namespace Undertow
             {
                 case EndingId.Answer:
                 {
-                    // two small figures, hand in hand, walking away along the waterline
-                    _kids = new GameObject("Children").transform;
+                    // Homecoming: the old pier at first light. Callum's boat is tied up at the end where he brought her in
+                    // out of the fog; Vera, seventy, on her knees on the boards with Elis in her arms; her stick where it
+                    // fell; Callum, still in his drysuit, a few steps back
+                    const float deck = 0.55f;
+                    var pier = new PropMesh();
+                    var planks = pier["wood"];
+                    for (float z = 0f; z < 18f; z += 0.32f)
+                        planks.Box(new Vector3(Mathf.Sin(z * 7.3f) * 0.015f, deck - 0.04f, z + 0.15f), new Vector3(2.4f, 0.07f, 0.28f));
+                    var posts = pier["wood_dark"];
+                    for (float z = 0f; z <= 18f; z += 3f)
+                        for (int side = -1; side <= 1; side += 2)
+                            posts.Cylinder(new Vector3(side * 1.25f, -1.6f, z), Quaternion.identity, 2.5f + deck, 0.13f, 0.12f, 8);
+                    posts.Box(new Vector3(-1.25f, deck + 0.05f, 9f), new Vector3(0.12f, 0.1f, 18f));
+                    posts.Box(new Vector3(1.25f, deck + 0.05f, 9f), new Vector3(0.12f, 0.1f, 18f));
+                    pier["rope"].Cylinder(new Vector3(1.25f, deck + 0.1f, 16.5f), Quaternion.Euler(0f, 0f, -70f), 1.4f, 0.025f, 0.025f, 6);
+                    pier.Spawn("pier", transform, new Vector3(-4f, 0f, -24f), Quaternion.identity);
+                    Props.Rowboat().Spawn("callum_boat", transform, new Vector3(-1.4f, -0.2f, -8.2f), Quaternion.Euler(0f, 8f, 0f));
+                    _kids = new GameObject("Homecoming").transform;
                     _kids.SetParent(transform, false);
-                    foreach (float x in new[] { -0.28f, 0.28f })
-                    {
-                        // the older boy on the left, his little sister in her nightgown on the right; their hands meet between them
-                        bool boy = x < 0;
-                        var kid = HumanFigure.Build(new FigureSpec
-                        {
-                            Height = boy ? 1.25f : 1.05f, Child = true, Female = !boy,
-                            Clothes = boy ? FigureClothes.Shirt : FigureClothes.Nightgown, Pose = FigurePose.HoldHand,
-                            HoldSide = boy ? 1f : -1f, HasHandTarget = true, HandTarget = new Vector3(boy ? 0.27f : -0.27f, 0.64f, 0.03f),
-                        }.All("silhouette"));
-                        kid.Spawn("kid", _kids, new Vector3(x, 0, 0), Quaternion.identity);
-                    }
-                    _kids.position = new Vector3(-4f, -0.15f, -17.5f);
-                    _kids.rotation = Quaternion.Euler(0, 84, 0);
+                    _kids.position = new Vector3(-4f, deck, -11.5f);
+                    var vera = Act4Kit.Actor("karakter_vera_yasli", _kids, _kids.position + new Vector3(0f, 0f, -0.3f), 0f, StagePose.Kneel);
+                    var elis = Act4Kit.Actor("karakter_elis", _kids, _kids.position + new Vector3(0f, 0f, 0.18f), 180f);
+                    if (vera != null) Act4Kit.ArmsAround(vera, _kids.position + new Vector3(0f, 0.85f, 0.12f), 0.2f);
+                    if (elis != null) Act4Kit.ArmsAround(elis, _kids.position + new Vector3(0f, 0.95f, -0.22f), 0.16f);
+                    Act4Kit.Actor("karakter_callum_dalgic", _kids, _kids.position + new Vector3(0.75f, 0f, 2.0f), 200f);
+                    var stick = new PropMesh();
+                    stick["wood_dark"].Cylinder(Vector3.zero, Quaternion.Euler(0f, 0f, 90f), 0.9f, 0.014f, 0.012f, 6);
+                    stick.Spawn("stick", _kids, new Vector3(0.6f, 0.02f, -0.9f), Quaternion.Euler(0f, 30f, 0f));
+                    var wall = new PropMesh();
+                    wall["stone"].Box(new Vector3(0f, 0.9f, 0f), new Vector3(30f, 1.8f, 1.6f));
+                    wall.Spawn("harbour_wall", transform, new Vector3(-4f, -0.2f, -25f), Quaternion.identity);
+                    LightKit.Point("dawn_fill", transform, _kids.position + new Vector3(-1.5f, 1.6f, -2.5f), new Color(1f, 0.8f, 0.62f), 900f, 9f, false, false, 0.6f, 0.6f);
                     break;
                 }
                 case EndingId.Surface:
                 {
-                    // the boat at dawn, the music box on the seat, silent now
+                    // Sister: the salvage boat at dawn, Callum alone in it with the silent box; far out on the water,
+                    // where the fog is thinning, a small girl stands and watches him go
                     var boat = Props.Rowboat().Spawn("boat", transform, new Vector3(0, -0.2f, 6f), Quaternion.Euler(0, 20, 0));
                     Props.MusicBox(10f, true).Spawn("box", boat.transform, new Vector3(0.05f, 0.39f, -0.5f), Quaternion.Euler(0, 170, 0));
+                    Act4Kit.Actor("karakter_callum_dalgic", boat.transform, boat.transform.TransformPoint(new Vector3(0f, 0.2f, 0.6f)), 200f, StagePose.Sit);
+                    Act4Kit.Actor("karakter_elis", transform, new Vector3(-7f, -0.15f, 26f), 200f, StagePose.Stand, StageMode.Ghost);
                     break;
                 }
                 default:
                 {
-                    // another shore, another tent with a lamp inside, a boy asleep
+                    // Keeper: night, another coast. A girl who never grows up stands in the shallows with weed in her hair,
+                    // and on the beach behind her a tent with a lamp inside, where a child is asleep
                     var tent = new PropMesh();
                     var c = tent["cloth_blue"];
                     c.Quad(new Vector3(-1.1f, 0, -1.2f), new Vector3(-1.1f, 0, 1.2f), new Vector3(0, 1.3f, 1.2f), new Vector3(0, 1.3f, -1.2f));
@@ -121,6 +141,13 @@ namespace Undertow
                     c.Quad(new Vector3(1.1f, 0, -1.2f), new Vector3(1.1f, 0, 1.2f), new Vector3(0, 1.3f, 1.2f), new Vector3(0, 1.3f, -1.2f));
                     tent.Spawn("tent", transform, new Vector3(3f, -0.05f, -22f), Quaternion.Euler(0, -25, 0));
                     LightKit.Point("tent_lamp", transform, new Vector3(3f, 0.45f, -22f), LightKit.Lantern, 160f, 5f, false, false, 1.2f, 0.1f);
+                    var keeper = Act4Kit.Actor("karakter_elis", transform, new Vector3(1.5f, -0.22f, -16f), 160f, StagePose.Stand, StageMode.Ghost);
+                    if (keeper != null)
+                    {
+                        float h = CharacterStage.DefaultHeight("karakter_elis");
+                        Act4Kit.Moss(keeper.transform, new Vector3(0f, h * 0.9f, 0f), h, 31);
+                    }
+                    LightKit.Point("keeper_glow", transform, new Vector3(1.5f, 0.8f, -15.6f), LightKit.Sea, 120f, 4f, false, false, 0.8f, 0.3f);
                     break;
                 }
             }
@@ -149,7 +176,7 @@ namespace Undertow
             {
                 string line = key + "." + i;
                 if (!Game.Loc.Has(line)) continue;
-                var who = e == EndingId.Undertow && i >= 4 ? VoiceKind.Adrian : (e == EndingId.Surface && i >= 3 && i <= 4 ? VoiceKind.Ruth : VoiceKind.Whisper);
+                var who = e == EndingId.Undertow && i >= 4 ? VoiceKind.Adrian : (e == EndingId.Surface && i >= 3 && i <= 4 ? VoiceKind.Ruth : (e == EndingId.Answer && i == 4 ? VoiceKind.Callum : VoiceKind.Whisper));
                 if (e == EndingId.Surface && i == 3) Game.Audio.Play2D("sfx_answering_machine", Bus.Effects, 0.9f);
                 // the recording in the chosen language, if there is one; a long line holds the shot until it has been said
                 string clip = ActRuntime.VoiceClipId("vo_" + line.Replace(".", "_"));
@@ -187,15 +214,17 @@ namespace Undertow
             var e = Ending;
             if (e == EndingId.Answer && _kids != null)
             {
-                _kids.position += _kids.forward * 0.42f * Time.deltaTime;
-                foreach (Transform k in _kids) k.localPosition = new Vector3(k.localPosition.x, Mathf.Abs(Mathf.Sin(t * 5f + k.localPosition.x * 3f)) * 0.04f, 0);
-                _cam.position = new Vector3(-6f + t * 0.05f, 1.2f, -24f);
-                _cam.LookAt(_kids.position + Vector3.up * 0.6f);
+                // from the sea end of the pier, a slow push in on the two of them holding on, Callum at the edge of the frame
+                float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / 40f));
+                _cam.position = _kids.position + Vector3.Lerp(new Vector3(-3.4f, 1.35f, 4.2f), new Vector3(-1.7f, 1.05f, 2.1f), k);
+                _cam.LookAt(_kids.position + new Vector3(0.2f, 0.7f, -0.1f));
             }
             else if (e == EndingId.Surface)
             {
-                _cam.position = new Vector3(0.4f + Mathf.Sin(t * 0.3f) * 0.05f, 1.1f + Mathf.Sin(t * 0.5f) * 0.03f, 4.6f);
-                _cam.LookAt(new Vector3(0.1f, 0.2f, 5.6f));
+                // the silent box first, then up past Callum to the fog, where she stands on the water and watches him go
+                float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((t - 8f) / 22f));
+                _cam.position = new Vector3(0.4f + Mathf.Sin(t * 0.3f) * 0.05f, 1.1f + Mathf.Sin(t * 0.5f) * 0.03f + k * 0.3f, 4.6f - k * 1.2f);
+                _cam.LookAt(Vector3.Lerp(new Vector3(0.1f, 0.2f, 5.6f), new Vector3(-7f, 0.6f, 26f), k));
             }
             else
             {

@@ -15,19 +15,33 @@ namespace Undertow.Logic
         public string SavedUtc;   // ISO 8601
         public int Drawings;
         public bool Valid;
+        /// <summary>Save layout version the file was written with (before migration).</summary>
+        public int Version;
     }
 
-    /// <summary>GameState &lt;-&gt; JSON. Unknown keys are ignored, missing keys keep defaults, so old saves load.</summary>
+    /// <summary>
+    /// GameState &lt;-&gt; JSON. Unknown keys are ignored, missing keys keep defaults, so old saves load.
+    /// Every file carries "version" (<see cref="FormatVersion"/>); older files pass through <see cref="Migrate"/> when read.
+    /// </summary>
     public static class SaveCodec
     {
         public const string Magic = "undertow-save";
+
+        /// <summary>
+        /// Save layout. 1-3: 0.x and 1.x (and 2.0 development builds). 4: 2.0.0, whose chapters were rebuilt
+        /// for the new story, so a position saved in an older layout may now be inside a wall.
+        /// </summary>
+        public const int FormatVersion = 4;
+
+        /// <summary>Set on a state that was migrated from an older layout; the game shows a short note once and clears it.</summary>
+        public const string MigratedFlag = "save:migrated_2_0";
 
         public static string Encode(GameState s, int slot, DateTime utcNow)
         {
             var d = new Dictionary<string, object>
             {
                 ["magic"] = Magic,
-                ["version"] = GameState.CurrentVersion,
+                ["version"] = FormatVersion,
                 ["slot"] = slot,
                 ["savedUtc"] = utcNow.ToString("o", CultureInfo.InvariantCulture),
                 ["act"] = s.Act,
@@ -100,6 +114,9 @@ namespace Undertow.Logic
                 s.ActOilRunOuts = MiniJson.Int(st, "actRunOuts");
                 s.BraziersLit = MiniJson.Int(st, "braziers");
             }
+            int version = MiniJson.Int(d, "version", 1);
+            Migrate(s, version);
+            summary.Version = version;
             summary.Slot = MiniJson.Int(d, "slot", 0);
             summary.Act = s.Act;
             summary.Checkpoint = s.Checkpoint;
@@ -109,6 +126,39 @@ namespace Undertow.Logic
             summary.Valid = true;
             state = s;
             return true;
+        }
+
+        /// <summary>
+        /// Brings a state read from an older file up to <see cref="FormatVersion"/>. Returns true when anything changed.
+        /// Before 4 (2.0.0): the chapter the save was in starts again from its beginning. Its own progress (flags, dials,
+        /// the checkpoint position) is dropped; everything from earlier chapters, drawings, notes, radio calls, play time
+        /// and stats is kept, and every flag a chapter start needs is made sure of (as when picked from the chapter menu).
+        /// </summary>
+        public static bool Migrate(GameState s, int fromVersion)
+        {
+            if (s == null) return false;
+            bool changed = false;
+            if (fromVersion < 4 && s.Act >= 1 && s.Act <= 4)
+            {
+                string own = "a" + s.Act + "_";
+                string ownExact = "a" + s.Act;
+                s.Flags.RemoveWhere(f => f.StartsWith(own, StringComparison.Ordinal) || f.Contains(":" + own) || f.EndsWith(":" + ownExact, StringComparison.Ordinal));
+                foreach (var k in s.Ints.Keys.ToList())
+                    if (k.StartsWith("cp.", StringComparison.Ordinal) || k.Contains(":" + own) || k.EndsWith(":" + ownExact, StringComparison.Ordinal) || k.StartsWith(own, StringComparison.Ordinal))
+                        s.Ints.Remove(k);
+                var start = ContentDb.ChapterStartState(s.Act);
+                foreach (var f in start.Flags) s.Set(f);
+                if (s.Act >= 3 && s.Act2Path == EchoPath.None) s.Act2Path = start.Act2Path;
+                if (s.Act >= 4 && s.Answered < 0) s.Answered = start.Answered;
+                s.Checkpoint = "start";
+                s.ActWorstTier = 0;
+                s.ActOilRunOuts = 0;
+                if (s.Oil < Balance.StartOil * 0.5f) s.Oil = Balance.StartOil * 0.5f;
+                s.Set(MigratedFlag);
+                changed = true;
+            }
+            s.Version = FormatVersion;
+            return changed;
         }
 
         public static string FormatPlayTime(double seconds)

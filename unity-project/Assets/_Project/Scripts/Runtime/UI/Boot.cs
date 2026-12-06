@@ -49,8 +49,12 @@ namespace Undertow
                 yield return Game.UI.Fade(1f, 0.5f);
             }
             s.Save(Game.Saves.SettingsPath);
-            yield return Splash();
-            yield return Opening();
+            // 2.0 opening (studio key art): studio splash, the abyss, the title. Esc / Space / click skips it all.
+            _skip = false;
+            yield return Studio();
+            if (!_skip) yield return Abyss();
+            if (!_skip) yield return Title();
+            yield return new WaitForSecondsRealtime(0.2f);   // the skip press never reaches the menu
             Done = true;
             if (curtain != null) UnityEngine.Object.Destroy(curtain.gameObject);
             Game.UI.Replace(new MainMenu());
@@ -58,94 +62,156 @@ namespace Undertow
             yield return Game.UI.Fade(0f, 1.8f);
         }
 
-        static IEnumerator Splash()
+        static bool _skip;
+
+        /// <summary>Esc, Space or a click (or the pad's A / Start) skips the opening.</summary>
+        static bool SkipPressed()
         {
-            var layer = UIKit.Stretch(UIKit.Rect(Game.UI.OverlayLayer, "Splash"));
-            var bg = UIKit.Image(layer, "Bg", Color.black);
+            var k = Keyboard.current;
+            var m = Mouse.current;
+            var g = Gamepad.current;
+            bool p = (k != null && (k.escapeKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame || k.enterKey.wasPressedThisFrame))
+                  || (m != null && m.leftButton.wasPressedThisFrame)
+                  || (g != null && (g.buttonSouth.wasPressedThisFrame || g.startButton.wasPressedThisFrame));
+            if (p) _skip = true;
+            return p;
+        }
+
+        /// <summary>A full-screen layer above everything (also above the fade), black underneath.</summary>
+        static RectTransform Layer(string name, out CanvasGroup group)
+        {
+            var layer = UIKit.Stretch(UIKit.Rect(Game.UI.OverlayLayer, name));
+            var bg = UIKit.Image(layer, "Black", Color.black);
             UIKit.Stretch((RectTransform)bg.transform);
-            var group = layer.gameObject.AddComponent<CanvasGroup>();
-            var logoTex = Resources.Load<Texture2D>("Undertow/UI/lenstedreal_logo");
-            if (logoTex != null && logoTex.width > 32)
-            {
-                var logo = UIKit.Rect(layer, "Logo");
-                UIKit.Anchor(logo, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 50), new Vector2(240, 240));
-                logo.gameObject.AddComponent<RawImage>().texture = logoTex;
-            }
-            var t = UIKit.Label(layer, "Text", Game.Loc["boot.presents"], 30, FontRole.Document, TextAnchor.MiddleCenter, UIKit.Dim);
-            UIKit.Anchor((RectTransform)t.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -120), new Vector2(1000, 60));
-            t.fontStyle = FontStyle.Italic;
-            // the fade overlay sits above; draw the splash on top of it
+            var content = UIKit.Stretch(UIKit.Rect(layer, "Content"));
+            group = content.gameObject.AddComponent<CanvasGroup>();
+            group.alpha = 0f;
             layer.SetAsLastSibling();
-            float total = 4.2f;
-            for (float e = 0f; e < total; e += Time.unscaledDeltaTime)
+            return layer;
+        }
+
+        /// <summary>Fade in, hold, fade out on unscaled time; stops early on skip. tick gets the time and the 0..1 visibility.</summary>
+        static IEnumerator Play(CanvasGroup g, float fadeIn, float hold, float fadeOut, System.Action<float> tick = null)
+        {
+            float total = fadeIn + hold + fadeOut;
+            for (float e = 0f; e < total; e += Mathf.Min(Time.unscaledDeltaTime, 0.05f))
             {
-                float a = e < 1f ? e : (e > total - 1f ? total - e : 1f);
-                group.alpha = Mathf.Clamp01(a);
-                if (e > 0.6f && AnyPressed()) break;
+                float a = e < fadeIn ? e / fadeIn : (e > total - fadeOut ? (total - e) / fadeOut : 1f);
+                g.alpha = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(a));
+                tick?.Invoke(e);
+                if (e > 0.25f && SkipPressed()) break;
                 yield return null;
             }
+            g.alpha = 0f;
+        }
+
+        /// <summary>Scene 01: LenstedReal Studio, about 1.8 s. The emblem glows warm for a moment.</summary>
+        static IEnumerator Studio()
+        {
+            var tex = BootCinema.Load("boot_studio");
+            if (tex == null) yield break;
+            var layer = Layer("StudioSplash", out var g);
+            var content = (RectTransform)g.transform;
+            var pic = BootCinema.Cover(content, "Studio", tex);
+            var glow = UiFlicker.Add(BootCinema.AreaPx(pic.rectTransform, "EmblemGlow", tex.width, tex.height, 680, 110, 995, 440), new Vector2(0.5f, 0.5f), 420f, 0.0f);
+            UiDrift.Add(content, 26, 10, new Color(0.7f, 0.85f, 0.9f));
+            Game.Audio.Play2D("sfx_ship_bell", Bus.Effects, 0.22f, 0.7f);
+            var glowImg = glow.GetComponent<Image>();
+            yield return Play(g, 0.5f, 0.9f, 0.45f, e =>
+            {
+                // the emblem's orange edge breathes once
+                if (glowImg != null) glowImg.color = new Color(1f, 0.45f, 0.1f, 0.22f * Mathf.Sin(Mathf.Clamp01(e / 1.6f) * Mathf.PI));
+            });
             UnityEngine.Object.Destroy(layer.gameObject);
         }
 
         /// <summary>
-        /// The opening, each time the game starts: two lines on black, then the title while the ship's bell
-        /// strikes once and the theme comes in. Any key skips straight to the menu.
+        /// Scene 02: the abyss, about 5 s. Shot one drifts from the drowned woman's silhouette to the galleon under
+        /// the light rays; shot two finds the diver on the seabed, his lantern flickering. Rumble and creaks, no scares.
         /// </summary>
-        static IEnumerator Opening()
+        static IEnumerator Abyss()
         {
-            var layer = UIKit.Stretch(UIKit.Rect(Game.UI.OverlayLayer, "Opening"));
-            var bg = UIKit.Image(layer, "Bg", Color.black);
-            UIKit.Stretch((RectTransform)bg.transform);
-            // the fade overlay sits above; draw the opening on top of it
-            layer.SetAsLastSibling();
-            // nobody should have to sit through it twice
-            var skip = UIKit.Label(layer, "Skip", Game.Loc["boot.press_any"], 20, FontRole.Ui, TextAnchor.MiddleCenter, UIKit.Faint);
-            UIKit.Anchor((RectTransform)skip.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 60), new Vector2(1200, 40));
-            bool skipped = false;
-            string[] lines = { Game.Loc["boot.opening.1"], Game.Loc["boot.opening.2"] };
-            for (int i = 0; i < lines.Length && !skipped; i++)
+            var tex = BootCinema.Load("boot_cinematic_clean") ?? BootCinema.Load("boot_cinematic");
+            if (tex == null) yield break;
+            var layer = Layer("Abyss", out var g);
+            var content = (RectTransform)g.transform;
+            // shot one: the top of the key art (everything above the baked title)
+            var pic = BootCinema.Cover(content, "Shot1", tex);
+            var kb = pic.gameObject.AddComponent<KenBurns>();
+            // the whole scene, then a slow push towards the galleon (no hard crop)
+            kb.From = new Rect(0f, 0f, 1f, 1f);
+            kb.To = new Rect(0.14f, 0.12f, 0.8f, 0.8f);
+            kb.Seconds = 3.3f;
+            kb.Shake = 0.15f;
+            LightRays.Add(content, 4, 0.2f, 0.75f, 0.12f);
+            UiDrift.Add(content, 34, 14, new Color(0.65f, 0.82f, 0.85f));
+            Game.Audio.Play2D("sfx_hull_groan_big", Bus.Effects, 0.45f, 0.65f);
+            Game.Audio.Play2D("sfx_wood_groan_1", Bus.Effects, 0.3f, 0.8f);
+            yield return Play(g, 0.8f, 1.9f, 0.5f);
+            if (_skip) { UnityEngine.Object.Destroy(layer.gameObject); yield break; }
+            // shot two: the diver and his lantern
+            kb.From = new Rect(0f, 0.04f, 0.62f, 0.62f);
+            kb.To = new Rect(0.02f, 0.09f, 0.5f, 0.5f);
+            kb.Seconds = 2.6f;
+            kb.Shake = 0.08f;
+            kb.Restart();
+            UiFlicker.Add(content, new Vector2(0.38f, 0.33f), 220f, 0.4f);   // the diver's lantern
+            Game.Audio.Play2D("sfx_wood_groan_2", Bus.Effects, 0.25f, 0.6f);
+            yield return Play(g, 0.4f, 1.6f, 0.6f);
+            UnityEngine.Object.Destroy(layer.gameObject);
+        }
+
+        /// <summary>
+        /// Scene 03: the title, about 3 s. Out of the dark the trident first, then UNDERTOW under a cold metallic
+        /// sheen, then ECHOES OF ELIS; a deep impact under the water. The logo is the original artwork, never redrawn.
+        /// </summary>
+        static IEnumerator Title()
+        {
+            var bgTex = BootCinema.Load("boot_logo_bg");
+            var parts = new[] { BootCinema.Load("logo_trident"), BootCinema.Load("logo_title"), BootCinema.Load("logo_sub") };
+            if (bgTex == null || parts[0] == null || parts[1] == null || parts[2] == null) yield break;
+            var layer = Layer("TitleReveal", out var g);
+            var content = (RectTransform)g.transform;
+            var pic = BootCinema.Cover(content, "Bg", bgTex);
+            // the logo sits exactly where it is in the 1672 x 941 artwork (box 286,122 .. 1399,724)
+            var box = BootCinema.AreaPx(pic.rectTransform, "Logo", 1672f, 941f, 286f, 122f, 1399f, 724f);
+            var layers = new RawImage[3];
+            for (int i = 0; i < 3; i++)
             {
-                var card = UIKit.Stretch(UIKit.Rect(layer, "Line" + i));
-                var group = card.gameObject.AddComponent<CanvasGroup>();
-                group.alpha = 0f;
-                var t = UIKit.Label(card, "Text", lines[i], 40, FontRole.Document, TextAnchor.MiddleCenter, UIKit.Ink);
-                UIKit.Anchor((RectTransform)t.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1500, 140));
-                if (i == 1) Game.Audio.Play2D("sfx_hull_creak_2", Bus.Effects, 0.3f);
-                const float total = 4.4f;
-                for (float e = 0f; e < total; e += Time.unscaledDeltaTime)
-                {
-                    float a = e < 1.3f ? e / 1.3f : (e > total - 1.1f ? (total - e) / 1.1f : 1f);
-                    group.alpha = Mathf.Clamp01(a);
-                    if (e > 0.5f && AnyPressed()) { skipped = true; break; }
-                    yield return null;
-                }
-                UnityEngine.Object.Destroy(card.gameObject);
+                var rt = UIKit.Stretch(UIKit.Rect(box, "Part" + i));
+                var ri = rt.gameObject.AddComponent<RawImage>();
+                ri.texture = parts[i];
+                ri.raycastTarget = false;
+                ri.color = new Color(1f, 1f, 1f, 0f);
+                layers[i] = ri;
             }
-            if (!skipped)
+            // a narrow band of cold light that slides across the lettering once
+            var sheen = UIKit.Image(box, "Sheen", new Color(0.85f, 0.9f, 0.95f, 0f));
+            var shRt = (RectTransform)sheen.transform;
+            shRt.anchorMin = new Vector2(0f, 0.32f);
+            shRt.anchorMax = new Vector2(0f, 0.66f);
+            shRt.sizeDelta = new Vector2(90f, 0f);
+            shRt.localRotation = Quaternion.Euler(0, 0, -18f);
+            var dotTex = BootCinema.Load("dot");
+            if (dotTex != null) sheen.sprite = Sprite.Create(dotTex, new Rect(0, 0, dotTex.width, dotTex.height), new Vector2(0.5f, 0.5f));
+            UiDrift.Add(content, 30, 8, new Color(0.7f, 0.8f, 0.85f));
+            bool hit = false;
+            yield return Play(g, 0.5f, 2.6f, 0.6f, e =>
             {
-                var card = UIKit.Stretch(UIKit.Rect(layer, "Title"));
-                var group = card.gameObject.AddComponent<CanvasGroup>();
-                group.alpha = 0f;
-                var name = UIKit.Label(card, "Name", "UNDERTOW", 120, FontRole.Title, TextAnchor.MiddleCenter, UIKit.Ink);
-                UIKit.Anchor((RectTransform)name.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 44), new Vector2(1600, 180));
-                var rule = UIKit.Image(card, "Rule", UIKit.Accent);
-                var ruleRt = (RectTransform)rule.transform;
-                UIKit.Anchor(ruleRt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -56), new Vector2(0, 2));
-                var sub = UIKit.Label(card, "Sub", Game.Loc["ui.subtitle"], 38, FontRole.Document, TextAnchor.MiddleCenter, UIKit.Accent);
-                UIKit.Anchor((RectTransform)sub.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -104), new Vector2(1400, 70));
-                Game.Audio.Play2D("sfx_ship_bell", Bus.Effects, 0.5f);
-                if (!Game.Audio.MusicPlaying) Game.Audio.PlayMusic("mus_menu", 3f, 0.8f);
-                const float hold = 5.2f;
-                for (float e = 0f; e < hold; e += Time.unscaledDeltaTime)
+                layers[0].color = new Color(1f, 1f, 1f, Mathf.SmoothStep(0f, 1f, (e - 0.3f) / 0.7f));
+                layers[1].color = new Color(1f, 1f, 1f, Mathf.SmoothStep(0f, 1f, (e - 0.9f) / 0.8f));
+                layers[2].color = new Color(1f, 1f, 1f, Mathf.SmoothStep(0f, 1f, (e - 1.7f) / 0.7f));
+                float k = Mathf.Clamp01((e - 1.0f) / 1.3f);
+                shRt.anchorMin = new Vector2(k, 0.32f);
+                shRt.anchorMax = new Vector2(k, 0.66f);
+                sheen.color = new Color(0.85f, 0.9f, 0.95f, 0.18f * Mathf.Sin(k * Mathf.PI));
+                if (!hit && e > 1.75f)
                 {
-                    float a = e < 1.6f ? e / 1.6f : (e > hold - 1.2f ? (hold - e) / 1.2f : 1f);
-                    group.alpha = Mathf.Clamp01(a);
-                    // the line under the title draws itself outwards from the middle
-                    ruleRt.sizeDelta = new Vector2(Mathf.SmoothStep(0f, 520f, Mathf.Clamp01((e - 0.6f) / 2.2f)), 2f);
-                    if (e > 0.5f && AnyPressed()) break;
-                    yield return null;
+                    hit = true;
+                    Game.Audio.Play2D("sfx_crate_thud", Bus.Effects, 0.55f, 0.45f);
+                    Game.Audio.Play2D("sfx_whale_far", Bus.Effects, 0.35f, 0.9f);
                 }
-            }
+            });
             UnityEngine.Object.Destroy(layer.gameObject);
         }
 
@@ -182,6 +248,21 @@ namespace Undertow
                 var b = ButtonText(l.NativeName, () => Choose(lang.Code), false, 32);
                 // Chinese, Japanese and Korean names need a font that has the characters
                 if (l.Cjk) b.Label.font = Game.Loc.NamesFont();
+                // 2.0: each language with its country's flag
+                var flag = BootCinema.Load("flag_" + l.Code);
+                if (flag != null)
+                {
+                    var fr = UIKit.Rect(b.transform, "Flag");
+                    fr.anchorMin = fr.anchorMax = new Vector2(0f, 0.5f);
+                    fr.pivot = new Vector2(0f, 0.5f);
+                    fr.anchoredPosition = new Vector2(34f, 0f);
+                    fr.sizeDelta = new Vector2(44f, 33f);
+                    var fi = fr.gameObject.AddComponent<RawImage>();
+                    fi.texture = flag;
+                    fi.raycastTarget = false;
+                    var lrt = (RectTransform)b.Label.transform;
+                    lrt.offsetMin = new Vector2(34f + 60f, lrt.offsetMin.y);
+                }
                 if (l.Code == current) pick = b;
             }
             Finish();

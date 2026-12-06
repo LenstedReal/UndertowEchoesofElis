@@ -9,8 +9,11 @@ namespace Undertow
     /// <summary>Every option in the settings menu. Saved as JSON next to the save slots.</summary>
     public sealed class GameSettings
     {
-        /// <summary>Layout of the settings file. 2 (1.0.0): quality has five steps, "very low" is new at index 0.</summary>
-        public const int CurrentVersion = 2;
+        /// <summary>
+        /// Layout of the settings file. 2 (1.0.0): quality has five steps, "very low" is new at index 0.
+        /// 3 (2.0.0): gamma, camera rain drops, reduce flashes (older files simply get their defaults).
+        /// </summary>
+        public const int CurrentVersion = 3;
         public const int QualityCount = 5;
         public static readonly string[] QualityKeys = { "ui.quality.verylow", "ui.quality.low", "ui.quality.medium", "ui.quality.high", "ui.quality.ultra" };
         public static readonly int[] FrameCaps = { 0, 30, 60, 120, 144 };
@@ -46,6 +49,8 @@ namespace Undertow
         public bool ToggleListen;
         public float SanityEffects = 1f;        // strength of distortion post effects (accessibility)
         public bool Rumble = true;
+        /// <summary>Photosensitivity: lightning, muzzle-bright flashes and strobing light are softened and slowed (read by the weather and light code).</summary>
+        public bool ReduceFlashes;
 
         // graphics
         public int DisplayMode;                 // 0 borderless, 1 exclusive fullscreen, 2 windowed
@@ -65,6 +70,10 @@ namespace Undertow
         public bool FilmGrain = true;
         public bool ChromaticAberration = true;
         public bool DepthOfField = true;
+        /// <summary>Midtone gamma offset, -0.5..+0.5 (shown as 0.50..1.50); applied by <see cref="DisplayGamma"/> on top of Brightness.</summary>
+        public float Gamma;
+        /// <summary>Rain drops that run down the camera when Elis is outdoors in the rain (read by the rain code).</summary>
+        public bool CameraRainDrops = true;
 
         // audio
         public float Master = 0.9f;
@@ -120,20 +129,28 @@ namespace Undertow
         }
 
         // ------------------------------------------------------------------ persistence
+        /// <summary>Reads the settings file (or, if it is damaged, its finished temp copy or its backup); a first start gets this machine's preset.</summary>
         public static GameSettings Load(string path)
         {
             var s = new GameSettings();
-            try
+            foreach (var p in new[] { path, path + ".tmp", path + ".bak" })
             {
-                if (File.Exists(path) && MiniJson.TryParse(File.ReadAllText(path), out var root) && root is Dictionary<string, object> d)
-                    s.Read(d);
-                else
-                    s.ApplyPreset(FirstRunQuality(SystemInfo.graphicsMemorySize, SystemInfo.systemMemorySize, SystemInfo.graphicsDeviceName, SystemInfo.processorCount));
+                try
+                {
+                    if (!File.Exists(p)) continue;
+                    if (MiniJson.TryParse(File.ReadAllText(p), out var root) && root is Dictionary<string, object> d)
+                    {
+                        s.Read(d);
+                        return s;
+                    }
+                    Game.Warn("settings unreadable, trying the next copy: " + p);
+                }
+                catch (Exception e)
+                {
+                    Game.Warn("settings unreadable: " + e.Message);
+                }
             }
-            catch (Exception e)
-            {
-                Game.Warn("settings unreadable, using defaults: " + e.Message);
-            }
+            s.ApplyPreset(FirstRunQuality(SystemInfo.graphicsMemorySize, SystemInfo.systemMemorySize, SystemInfo.graphicsDeviceName, SystemInfo.processorCount));
             return s;
         }
 
@@ -158,20 +175,21 @@ namespace Undertow
             return 3;
         }
 
+        /// <summary>Atomic write (temp file, swap, backup) like the save slots.</summary>
         public void Save(string path)
         {
+            string json;
             try
             {
-                Directory.CreateDirectory(Path.GetDirectoryName(path));
-                var tmp = path + ".tmp";
-                File.WriteAllText(tmp, MiniJson.Serialize(Write(), true));
-                if (File.Exists(path)) File.Delete(path);
-                File.Move(tmp, path);
+                json = MiniJson.Serialize(Write(), true);
             }
             catch (Exception e)
             {
                 Game.Warn("settings not saved: " + e.Message);
+                return;
             }
+            if (!SaveService.WriteAtomic(path, json, t => MiniJson.TryParse(t, out var r) && r is Dictionary<string, object>))
+                Game.Warn("settings not saved: " + path);
         }
 
         Dictionary<string, object> Write() => new Dictionary<string, object>
@@ -184,6 +202,7 @@ namespace Undertow
             ["fov"] = (double)Fov, ["headBob"] = (double)HeadBob, ["cameraShake"] = (double)CameraShake, ["motionBlur"] = MotionBlur,
             ["invertY"] = InvertY, ["mouseSensitivity"] = (double)MouseSensitivity, ["padSensitivity"] = (double)PadSensitivity,
             ["toggleSprint"] = ToggleSprint, ["toggleCrouch"] = ToggleCrouch, ["toggleListen"] = ToggleListen, ["sanityEffects"] = (double)SanityEffects, ["rumble"] = Rumble,
+            ["reduceFlashes"] = ReduceFlashes, ["gamma"] = (double)Gamma, ["cameraRainDrops"] = CameraRainDrops,
             ["displayMode"] = DisplayMode, ["resW"] = ResolutionWidth, ["resH"] = ResolutionHeight, ["vsync"] = VSync,
             ["frameCap"] = FrameCapIndex, ["quality"] = Quality, ["brightness"] = (double)Brightness, ["aa"] = AntiAliasing,
             ["filmGrain"] = FilmGrain, ["chromatic"] = ChromaticAberration, ["dof"] = DepthOfField,
@@ -220,6 +239,9 @@ namespace Undertow
             ToggleListen = MiniJson.Bool(d, "toggleListen", ToggleListen);
             SanityEffects = MathX.Clamp01(MiniJson.Float(d, "sanityEffects", SanityEffects));
             Rumble = MiniJson.Bool(d, "rumble", Rumble);
+            ReduceFlashes = MiniJson.Bool(d, "reduceFlashes", ReduceFlashes);
+            Gamma = MathX.Clamp(MiniJson.Float(d, "gamma", Gamma), -0.5f, 0.5f);
+            CameraRainDrops = MiniJson.Bool(d, "cameraRainDrops", CameraRainDrops);
             DisplayMode = MathX.Clamp(MiniJson.Int(d, "displayMode", DisplayMode), 0, 2);
             ResolutionWidth = MiniJson.Int(d, "resW", 0);
             ResolutionHeight = MiniJson.Int(d, "resH", 0);
@@ -267,6 +289,7 @@ namespace Undertow
             if (LowMemory) mip = Mathf.Max(mip, VeryLowMemory ? 2 : 1);   // memory guard for 2-3 GB machines
             QualitySettings.globalTextureMipmapLimit = mip;
             QualitySettings.lodBias = Quality <= 1 ? 0.8f : (Quality == 2 ? 1f : (Quality == 3 ? 1.5f : 2f));
+            DisplayGamma.Apply(Gamma);
 
             if (!Application.isEditor)
             {
@@ -294,9 +317,10 @@ namespace Undertow
                     HudVisible = d.HudVisible; Fov = d.Fov; HeadBob = d.HeadBob; CameraShake = d.CameraShake; InvertY = d.InvertY;
                     MouseSensitivity = d.MouseSensitivity; PadSensitivity = d.PadSensitivity; ToggleSprint = d.ToggleSprint; ToggleCrouch = d.ToggleCrouch;
                     ToggleListen = d.ToggleListen; SanityEffects = d.SanityEffects; ShowVersion = d.ShowVersion; Rumble = d.Rumble;
+                    ReduceFlashes = d.ReduceFlashes; Mono = d.Mono; StreamerMode = d.StreamerMode;
                     break;
                 case "graphics":
-                    VSync = d.VSync; FrameCapIndex = d.FrameCapIndex; Brightness = d.Brightness;
+                    VSync = d.VSync; FrameCapIndex = d.FrameCapIndex; Brightness = d.Brightness; Gamma = d.Gamma; CameraRainDrops = d.CameraRainDrops;
                     FilmGrain = d.FilmGrain; ChromaticAberration = d.ChromaticAberration; Bloom = d.Bloom; MotionBlur = d.MotionBlur;
                     // "default" graphics are what this machine was given on its first start, not the developer's machine
                     ApplyPreset(FirstRunQuality(SystemInfo.graphicsMemorySize, SystemInfo.systemMemorySize, SystemInfo.graphicsDeviceName, SystemInfo.processorCount));

@@ -251,6 +251,12 @@ namespace Undertow
                 kit.Box(ch, mat, c + along * (half - 0.06f) + Vector3.up * (doorH * 0.5f), new Vector3(0.12f, doorH, st.WallThickness + 0.08f), rot);
                 kit.Box(ch, mat, c + Vector3.up * (doorH - 0.06f), new Vector3(o.Width, 0.14f, st.WallThickness + 0.1f), rot);
                 kit.Box(ch, mat, c + Vector3.up * 0.02f, new Vector3(o.Width, 0.04f, st.WallThickness + 0.12f), rot);
+                // 2.0: a swinging leaf, unless a locked-door blocker already stands in this doorway
+                bool blocked = false;
+                if (lv.Act != null)
+                    foreach (var b in lv.Act.Blockers)
+                        if (b.Rect.Expanded(0.6f).Contains(c.x, c.z)) { blocked = true; break; }
+                if (!blocked) SwingDoor.Build(kit.Root, c, along, across, o.Width, doorH, mat);
             }
             else if (o.Style == "arch")
             {

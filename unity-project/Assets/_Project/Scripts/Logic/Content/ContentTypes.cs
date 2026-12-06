@@ -127,7 +127,7 @@ namespace Undertow.Logic
         public string TextKey => "goal." + Flag;
     }
 
-    public enum VoiceKind { Echo, Mimic, Adrian, Thorne, Ruth, Choir, Whisper }
+    public enum VoiceKind { Echo, Mimic, Adrian, Thorne, Ruth, Choir, Whisper, Callum }   // 2.0 roles: Echo = Tamsin, Mimic = the Keeper, Adrian = Elis, Ruth = Mum
 
     /// <summary>A line that plays once when its conditions hold (spatial, with a subtitle).</summary>
     public sealed class VoiceCue

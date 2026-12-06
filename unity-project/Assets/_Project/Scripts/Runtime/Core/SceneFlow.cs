@@ -15,7 +15,8 @@ namespace Undertow
         int _pendingSlot = -1;
         bool _busy;
         bool _firstScene = true;
-        static readonly string[] TipKeys = { "tip.1", "tip.2", "tip.3", "tip.4", "tip.5", "tip.6", "tip.7", "tip.8", "tip.9", "tip.10" };
+        bool _prologueNext;     // set by NewGame: the prologue "Signal" plays before Act I's intro
+        static readonly string[] TipKeys = { "tip.1", "tip.2", "tip.3", "tip.4", "tip.5", "tip.6", "tip.7", "tip.8", "tip.9", "tip.10", "tip.11", "tip.12" };
 
         public bool Busy => _busy;
 
@@ -202,6 +203,8 @@ namespace Undertow
             Game.Saves.ActiveSlot = slot;
             // the intro below is shown once per save: a later Load or Continue of this slot finds it marked
             s.Set(IntroFlag(1));
+            // 2.0: the prologue too, once per save (Continue, Load and the chapter menu never pass an intro)
+            _prologueNext = s.Set(Prologue.SeenFlag);
             Game.Saves.Save(slot, s);
             Go(ContentDb.Act(1).SceneName, s, slot, 1, true);
         }
@@ -292,6 +295,8 @@ namespace Undertow
         IEnumerator GoCo(string scene, GameState state, int slot, int introAct, bool fullIntro)
         {
             _busy = true;
+            bool prologue = _prologueNext;
+            _prologueNext = false;
             Game.UI.Cinematic = false;
             // whatever music belongs to the place we are leaving (the menu theme, the choir) fades with the picture
             Game.Audio.StopMusic(0.8f);
@@ -345,6 +350,13 @@ namespace Undertow
                     // pause menu shut while the intro plays on black (it draws above the fade, which stays closed).
                     Game.UI.Cinematic = true;
                     Game.UI.HideLoading();
+                    if (prologue && fullIntro && introAct == 1)
+                    {
+                        // 2026, the diver's helmet camera, then back to 1997 for the narration and the title card
+                        yield return Guarded(Prologue.Play(), e => Debug.LogException(e));
+                        Prologue.Abort();
+                        Game.Achievements?.Unlock("prologue");
+                    }
                     yield return Guarded(ChapterIntro.Play(introAct, fullIntro), e => Debug.LogException(e));
                     ChapterIntro.Abort();
                     Game.UI.Cinematic = false;

@@ -77,26 +77,26 @@ namespace Undertow
             sky.bottom.Override(p.SkyBottom);
             sky.gradientDiffusion.Override(1.4f);
             sky.skyIntensityMode.Override(SkyIntensityMode.Exposure);
-            sky.exposure.Override(p.SkyExposure);
+            sky.exposure.Override(p.SkyExposure + Lift.SkyEV);
 
             _fog = _gp.Add<Fog>(false);
             _fog.enabled.Override(true);
             _fog.colorMode.Override(FogColorMode.ConstantColor);
             _fog.color.Override(p.FogTint);
-            _fog.meanFreePath.Override(p.FogDistance);
-            _baseFog = p.FogDistance;
+            _fog.meanFreePath.Override(Lift.Fog(p.FogDistance));
+            _baseFog = Lift.Fog(p.FogDistance);
             _fog.baseHeight.Override(-2f);
             _fog.maximumHeight.Override(p.FogHeight);
             _fog.maxFogDistance.Override(400f);
             _fog.enableVolumetricFog.Override(true);
-            _fog.albedo.Override(p.FogAlbedo);
-            _fog.anisotropy.Override(p.FogAnisotropy);
+            _fog.albedo.Override(p.FogAlbedo * Lift.FogAlbedo);
+            _fog.anisotropy.Override(Mathf.Min(p.FogAnisotropy, Lift.MaxAnisotropy));
             _fog.depthExtent.Override(48f);
             _fog.globalLightProbeDimmer.Override(0.5f);
 
             _exposure = _gp.Add<Exposure>(false);
             _exposure.mode.Override(ExposureMode.Fixed);
-            _exposure.fixedExposure.Override(p.Exposure);
+            _exposure.fixedExposure.Override(p.Exposure - Lift.EV);
             _exposure.compensation.Override(0f);
 
             var tone = _gp.Add<Tonemapping>(false);
@@ -115,7 +115,7 @@ namespace Undertow
             _color = color;
 
             var vig = _gp.Add<Vignette>(false);
-            vig.intensity.Override(p.Vignette);
+            vig.intensity.Override(Mathf.Min(p.Vignette, Lift.MaxVignette));
             vig.smoothness.Override(0.45f);
             vig.color.Override(Color.black);
 
@@ -151,7 +151,7 @@ namespace Undertow
             _sp = ScriptableObject.CreateInstance<VolumeProfile>();
             _sp.name = "SanityProfile";
             _sVignette = _sp.Add<Vignette>(false);
-            _sVignette.intensity.Override(0.55f);
+            _sVignette.intensity.Override(0.3f);
             _sVignette.smoothness.Override(0.6f);
             _sVignette.color.Override(new Color(0.02f, 0.03f, 0.035f));
             _sGrain = _sp.Add<FilmGrain>(false);
@@ -188,7 +188,7 @@ namespace Undertow
         public void ApplySettings()
         {
             var s = Game.Settings;
-            _exposure.compensation.Override(s.Brightness);
+            _exposure.compensation.Override(Lift.Compensation(s.Brightness));
             _grain.active = s.FilmGrain;
             _sGrain.active = s.FilmGrain;
             _ca.active = s.ChromaticAberration;
@@ -221,11 +221,11 @@ namespace Undertow
                 prof = ScriptableObject.CreateInstance<VolumeProfile>();
                 prof.name = "Interior_" + key;
                 var ilc = prof.Add<IndirectLightingController>(false);
-                float mul = Mathf.Lerp(0.05f, 0.7f, Mathf.Clamp01(ambient));
+                float mul = Mathf.Lerp(Lift.InteriorMin, 1.0f, Mathf.Clamp01(ambient));
                 ilc.indirectDiffuseLightingMultiplier.Override(mul);
-                ilc.reflectionLightingMultiplier.Override(Mathf.Lerp(0.1f, 0.8f, Mathf.Clamp01(ambient)));
+                ilc.reflectionLightingMultiplier.Override(Mathf.Lerp(0.5f, 1.0f, Mathf.Clamp01(ambient)));
                 var fog = prof.Add<Fog>(false);
-                fog.meanFreePath.Override(fogDistance);
+                fog.meanFreePath.Override(Lift.Fog(fogDistance));
                 _interiorProfiles[key] = prof;
             }
             var go = new GameObject("Interior_" + name);
@@ -244,13 +244,14 @@ namespace Undertow
         }
 
         /// <summary>Exposure compensation sweep used by the brightness calibration screen.</summary>
-        public void SetBrightness(float ev) => _exposure.compensation.Override(ev);
+        public void SetBrightness(float ev) => _exposure.compensation.Override(Lift.Compensation(ev));
 
         public void SetFogDistance(float d) => _fog.meanFreePath.Override(Mathf.Max(1f, d));
         public void RestoreFog() => _fog.meanFreePath.Override(_baseFog);
 
         /// <summary>Lightning / flash: momentarily brighter exposure.</summary>
-        public void Flash(float amount) => _flash = Mathf.Max(_flash, amount);
+        /// <summary>A white flash of the picture; "Reduce flashes" keeps a fifth of it (every caller goes through here).</summary>
+        public void Flash(float amount) => _flash = Mathf.Max(_flash, Game.Settings != null && Game.Settings.ReduceFlashes ? amount * 0.2f : amount);
 
         /// <summary>Hidden sanity drives the overlay (0 = calm, 1 = breaking). Accessibility setting scales it.</summary>
         public void SetStress(float stress01)
@@ -293,8 +294,27 @@ namespace Undertow
             if (_flash > 0f)
             {
                 _flash = Mathf.MoveTowards(_flash, 0f, Time.deltaTime * 2.5f);
-                _exposure.compensation.Override(Game.Settings.Brightness + _flash * 2.2f);
+                _exposure.compensation.Override(Lift.Compensation(Game.Settings.Brightness) + _flash * 2.2f);
             }
         }
+    }
+
+    /// <summary>
+    /// 2.0 aydinlatma: eski 1.0 cok karanlikti (oyuncu geri bildirimi). Tum perdelerin isigi buradan gecer;
+    /// tek yerden ayarlanir, perde dosyalarina dokunmadan her sahneye uygulanir.
+    /// </summary>
+    public static class Lift
+    {
+        public const float EV = 1.0f;              // sabit pozlama 1 EV daha aydinlik = 2 kat
+        public const float SkyEV = 0.6f;
+        public const float FogMul = 2.4f;          // ortadaki gri sis duvari uzaga
+        public const float FogMin = 38f;
+        public const float FogAlbedo = 0.6f;       // fener sisi beyazlatmasin
+        public const float MaxAnisotropy = 0.25f;
+        public const float MaxVignette = 0.1f;
+        public const float InteriorMin = 0.45f;    // hicbir oda zifiri karanlik degil
+        public static float Fog(float d) => Mathf.Max(d * FogMul, FogMin);
+        /// <summary>Ayar kaydiricisi -2..+2 -> -1..+1 EV: +2 artik ekrani beyaza bogmaz.</summary>
+        public static float Compensation(float slider) => Mathf.Clamp(slider, -2f, 2f) * 0.5f;
     }
 }

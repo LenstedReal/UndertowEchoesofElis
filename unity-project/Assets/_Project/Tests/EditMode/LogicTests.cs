@@ -19,8 +19,8 @@ namespace Undertow.Tests
             Assert.AreEqual(4f, Balance.ExamineCost, 1e-6f);
             Assert.AreEqual(15f, Balance.MusicReward, 1e-6f);
             Assert.AreEqual(3f, Balance.Hysteresis, 1e-6f);
-            Assert.AreEqual(0.075f, Balance.OilBurn, 1e-6f);
-            Assert.AreEqual(64f, Balance.StartOil, 1e-6f);
+            Assert.AreEqual(0.025f, Balance.OilBurn, 1e-6f);
+            Assert.AreEqual(100f, Balance.StartOil, 1e-6f);
         }
 
         [Test]
@@ -70,7 +70,7 @@ namespace Undertow.Tests
         {
             var l = new LanternModel(1f, true);
             bool died = false;
-            for (int i = 0; i < 20 && !died; i++) died = l.Tick(1f, false);
+            for (int i = 0; i < 60 && !died; i++) died = l.Tick(1f, false);
             Assert.IsTrue(died);
             Assert.IsFalse(l.Lit);
             Assert.AreEqual(1, l.RunOuts);
@@ -86,8 +86,8 @@ namespace Undertow.Tests
             var b = new LanternModel(50f, true);
             a.Tick(10f, false);
             b.Tick(10f, true);
-            Assert.AreEqual(50f - 0.75f, a.Oil, 1e-4f);
-            Assert.AreEqual(50f - 1.25f, b.Oil, 1e-4f);
+            Assert.AreEqual(50f - 0.25f, a.Oil, 1e-4f);
+            Assert.AreEqual(50f - 0.45f, b.Oil, 1e-4f);
         }
 
         [Test]
@@ -242,6 +242,10 @@ namespace Undertow.Tests
             // someone who filled the lantern below deck first must still get past "take the oil at the stern"
             var s = Session(1);
             s.Lantern.Restore(100f, true);
+            // 2.0: Act I opens on Vera's boat (Mum's music box, Mum's radio); the stern deck comes after them
+            Assert.AreEqual("a1_musicbox", s.CurrentGoal.Flag);
+            Assert.AreEqual(Outcome.Pickup, s.Interact("a1_musicbox").Outcome);
+            Assert.AreEqual(Outcome.Pickup, s.Interact("a1_radio").Outcome);
             Assert.AreEqual("a1_oil_stern", s.CurrentGoal.Flag);
             var r = s.Interact("a1_oil_stern");
             Assert.AreEqual(Outcome.OilFull, r.Outcome);

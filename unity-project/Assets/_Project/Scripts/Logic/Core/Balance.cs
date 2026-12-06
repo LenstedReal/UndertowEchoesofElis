@@ -25,9 +25,9 @@ namespace Undertow.Logic
 
         // Lantern oil (0..100).
         public const float OilMax = 100f;
-        public const float StartOil = 64f;
-        public const float OilBurn = 0.075f;        // per second while lit
-        public const float OilSprint = 0.05f;       // extra per second while sprinting with the lantern lit
+        public const float StartOil = 100f;         // 2.0: start with a full lamp
+        public const float OilBurn = 0.025f;        // per second while lit (2.0: 3x longer than 1.0; a full lamp burns ~66 min)
+        public const float OilSprint = 0.02f;       // extra per second while sprinting with the lantern lit
         public const float OilFlask = 42f;          // standard flask
         public const float OilLowWarning = 22f;
         public const float OilCritical = 8f;
@@ -44,7 +44,7 @@ namespace Undertow.Logic
         public const float WadeFactor = 0.72f;      // knee-deep water in Act III
         public const float InteractRange = 2.3f;
         public const float PlayerRadius = 0.3f;
-        public const float PlayerHeight = 1.75f;
+        public const float PlayerHeight = 1.32f;        // 2.0: Elis is eight
         public const float StepHeight = 0.36f;
 
         // Puzzles.

@@ -85,18 +85,28 @@ namespace Undertow
             Saves = new SaveService();
             Settings = GameSettings.Load(Saves.SettingsPath);
             SafeStart = CheckSafeStart();
+            // Steam before the language: on the very first start the game follows Steam's language setting
+            SteamService.Init();
             Loc = new Loc();
-            Loc.Load(string.IsNullOrEmpty(Settings.Language) ? Loc.SystemLanguageCode() : Settings.Language);
+            Loc.Load(!string.IsNullOrEmpty(Settings.Language) ? Settings.Language : (SteamService.LanguageCode() ?? Loc.SystemLanguageCode()));
             Input = new InputHub(Saves.BindingsPath);
             Audio = go.AddComponent<AudioHub>();
             Audio.Init();
             Achievements = new AchievementService(Saves);
+            Achievements.Platform = new SteamAchievements();   // local unlocks are mirrored to Steam (no-op without it)
+            SteamService.OverlayChanged += OnSteamOverlay;
             UI = UIRoot.Create(go.transform);
             Flow = go.AddComponent<SceneFlow>();
             Settings.Apply();
             Gfx.ResetAutoScale();
             if (SafeStart) UI.Toasts.Show(Loc["toast.safe_title"], Loc["toast.safe_body"], true, 10f);
             SceneManager.sceneLoaded += Flow.OnSceneLoaded;
+        }
+
+        /// <summary>Shift+Tab (the Steam overlay) pauses the game like losing focus does.</summary>
+        static void OnSteamOverlay(bool active)
+        {
+            if (active && Act != null && !Paused && UI != null && UI.CanPauseNow) UI.OpenPause();
         }
 
         static string LockPath => System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Saves.SettingsPath), "session.lock");
@@ -142,6 +152,7 @@ namespace Undertow
             Game.Input?.Tick();
             Gfx.Tick(Time.unscaledDeltaTime);
             Game.UI?.Tick();
+            Game.Achievements?.Tick(Time.unscaledDeltaTime);
         }
 
         void OnApplicationFocus(bool focus)
@@ -153,6 +164,8 @@ namespace Undertow
         {
             Game.Act?.SaveCheckpointNow("quit");
             Game.Settings?.Save(Game.Saves.SettingsPath);
+            Game.Achievements?.Save();
+            SteamService.Shutdown();   // after the last achievement is out (SteamRunner does the same if it quits first)
             Game.EndSession();
         }
     }

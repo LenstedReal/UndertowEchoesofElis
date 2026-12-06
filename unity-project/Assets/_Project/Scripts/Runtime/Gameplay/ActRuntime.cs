@@ -64,6 +64,9 @@ namespace Undertow
         {
             if (_started) return;
             _started = true;
+            // 2.0: the hiding places go in once the level stands (they check the floor and the furniture first)
+            try { HideSpotPlan.Place(this); }
+            catch (System.Exception e) { Debug.LogException(e); }
             StartCoroutine(Opening());
         }
 
@@ -119,12 +122,16 @@ namespace Undertow
                 Game.UI.Hud.Message(Game.Loc.F("msg.tut_lantern", Game.Input.Tag(Game.Input.Lantern)), 5f);
                 yield return new WaitForSeconds(6f);
                 Game.UI.Hud.Message(Game.Loc.F("msg.tut_listen", Game.Input.Tag(Game.Input.Listen)), 5f);
+                // 2.0: the carried things
+                yield return new WaitForSeconds(6f);
+                Game.UI.Hud.Message(Game.Loc.F("msg.tut_inventory", Game.Input.Tag(Game.Input.Inventory)), 5f);
                 State.Set("tut_lantern");
             }
         }
 
         void OnDestroy()
         {
+            if (Player != null && Player.Hidden) HideSpot.ForceClear();
             if (Game.Act == this) Game.Act = null;
             if (Game.Audio != null) Game.Audio.Duck = 0f;
             Game.Input?.StopRumble();
@@ -142,17 +149,31 @@ namespace Undertow
             if (room != Room) OnRoomChanged(room);
 
             bool control = !Player.InputLocked && Game.UI.ScreenCount == 0 && !Game.UI.Cinematic && !Finishing && !Game.Flow.Busy;
-            if (control && Game.Input.Lantern.WasPressedThisFrame()) ToggleLantern();
+            if (control && Game.Input.Lantern.WasPressedThisFrame())
+            {
+                // no flame inside a hiding place: it would shine through every crack
+                if (Player.Hidden) Game.UI.Hud.Message(Game.Loc["msg.hide_no_light"], 2.5f);
+                else ToggleLantern();
+            }
             ListenTick(control, dt);
-            if (control && Game.Input.Interact.WasPressedThisFrame() && Player.Focus != null) Use(Player.Focus);
+            if (control && Game.Input.Interact.WasPressedThisFrame())
+            {
+                if (Player.Hidden) { if (HideSpot.Current != null) HideSpot.Current.Exit(this); }
+                else if (Player.Focus != null) Use(Player.Focus);
+                else if (Player.HideFocus != null) Player.HideFocus.Enter(this);
+            }
+            // 2.0: the carried things, turned over in the hand (pauses like the journal)
+            if (control && Game.Input.Inventory != null && Game.Input.Inventory.WasPressedThisFrame() && Game.UI.CanPauseNow)
+                Game.UI.Push(new InventoryScreen());
 
-            if (control) WalkInExits(feet);
+            if (control && !Player.Hidden) WalkInExits(feet);
             if (Session.Lantern.Tick(dt, Player.Sprinting)) OnLanternOut();
-            Player.Lantern.Sync(Session.Lantern, (Room != null && Room.Outdoor ? 0.6f : 0.1f) + _tremor, PhotoHide);
+            Player.Lantern.Sync(Session.Lantern, (Room != null && Room.Outdoor ? 0.6f : 0.1f) + _tremor, Mathf.Max(PhotoHide, Player.Hidden ? 1f : 0f));
             SystemsTick(dt, feet);
             var hud = Game.UI.Hud;
             hud.Oil01 = Session.Lantern.Oil / Balance.OilMax;
             hud.OilLow = Session.Lantern.Low;
+            hud.Mind01 = Session.Sanity.Value / Balance.SanityMax;
         }
 
         /// <summary>Some exits are places, not objects: walking into the fog or down the sea stairs is the choice.</summary>
@@ -252,7 +273,7 @@ namespace Undertow
                     if (r.SanityDelta < 0f)
                     {
                         Game.Audio.Play2D("sfx_sting_low", Bus.Effects, 0.55f);
-                        World.Atmos.Flash(0.25f);
+                        Flash(0.25f);
                         Player.Shake(0.25f, 0.5f);
                     }
                     if (r.Outcome == Outcome.Pickup) hud.Message(loc.F("msg.picked_up", loc[it.TitleKey]));
@@ -370,7 +391,7 @@ namespace Undertow
                     var pos = box != null ? World.ItemPoint(box) : at;
                     Game.Audio.PlayAt("mb_lullaby_echo", pos, Bus.Music, 0.9f, 1f, 2f, 30f, true);
                     Game.UI.Hud.Message(Game.Loc["msg.bells_solved_" + Act.Id], 4.5f);
-                    World.Atmos.Flash(0.18f);
+                    Flash(0.18f);
                 }));
             }
         }

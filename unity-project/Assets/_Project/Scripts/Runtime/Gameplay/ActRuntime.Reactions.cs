@@ -57,7 +57,7 @@ namespace Undertow
                 var from = Player.EyePos + (back + side * 0.6f).normalized * 2.6f + Vector3.down * 0.3f;
                 Game.Audio.PlayAt(clip, from, Bus.Voice, c != null ? 1f : 0.7f, 1f, 1.5f, 30f, true);
                 Game.UI.Subtitles.Say(who, text, seconds, from);
-                if (who == VoiceKind.Mimic && World != null && World.Atmos != null) World.Atmos.Flash(0.05f);
+                if (who == VoiceKind.Mimic && World != null && World.Atmos != null) Flash(0.05f);
             }
             _reactQuietUntil = now + 22f;
             _reactAgain[evt] = now + again;
@@ -83,7 +83,9 @@ namespace Undertow
             string lang = Game.Loc != null && Game.Loc.Language != null ? Game.Loc.Language.Code : "en";
             string id = baseId + "_" + lang;
             if (HasVoiceClip(id)) return id;
-            return HasVoiceClip(baseId) ? baseId : null;
+            if (HasVoiceClip(baseId)) return baseId;
+            // 2.0: the cast speaks English (the story is set in Cornwall); other languages read their own subtitles
+            return lang != "en" && HasVoiceClip(baseId + "_en") ? baseId + "_en" : null;
         }
 
         static bool HasVoiceClip(string id)

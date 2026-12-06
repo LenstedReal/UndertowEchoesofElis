@@ -119,7 +119,7 @@ namespace Undertow
             Caption("caption.mirror_tent", 3.5f, mirror);
             yield return new WaitForSeconds(2.4f);
             var outside = mirror - p.Forward * 9f + Vector3.up * 0.4f;
-            Say(VoiceKind.Echo, "voice.a3_mirror_call", 3.2f, outside, "vo_a3_mirror_call");
+            Say(VoiceKind.Callum, "voice.a3_mirror_call", 3.2f, outside, "vo_a3_mirror_call");
             yield return new WaitForSeconds(1.2f);
             bool answered = false, done = false;
             Game.UI.Push(new AnswerPrompt(7.5f, a => { answered = a; done = true; }));

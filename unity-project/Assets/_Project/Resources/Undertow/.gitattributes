@@ -1,7 +1,9 @@
 # Generated game assets (audio, textures, fonts, localisation) are kept in plain Git, not LFS,
 # so a fresh clone builds the game without downloading any LFS objects.
-# Everything here is small: ~136 short OGG clips, JPG textures, OFL fonts and text tables.
+# OGG clips, textures, fonts, text tables and the GLB models (each file under 50 MB, the GitHub warning size).
 *.ogg -filter binary
 *.jpg binary
 *.ttf binary
 *.txt text eol=lf
+*.png -filter -diff -merge binary
+*.glb binary

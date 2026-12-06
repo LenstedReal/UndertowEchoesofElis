@@ -70,12 +70,113 @@ namespace Undertow
                         if (!run.Skipped) yield return run.Wait(0.35f);
                     }
                 }
+                // 2.0: Act IV opens on the temple: the statue lets its spear fall with a roar, only then the title
+                if (actId == 4 && full && !run.Skipped) yield return SpearDrop(run);
                 if (!run.Skipped) yield return TitleCard(run, def, actId, full);
             }
             finally
             {
                 if (run.Layer != null) Object.Destroy(run.Layer.gameObject);
                 if (_active == run.Layer) _active = null;
+            }
+        }
+
+        /// <summary>
+        /// The temple guardian, lit from above, very still. The floor starts to tremble, dust falls,
+        /// the trident tips out of its hand, falls and strikes the stone. Black. Then the title.
+        /// Rendered on a small stage far below the world with its own camera; skipped if the model is missing.
+        /// </summary>
+        static IEnumerator SpearDrop(Run run)
+        {
+            var src = ModelLib.Load("tapinak_heykeli_3d");
+            if (src == null) yield break;
+            var stage = new GameObject("SpearStage");
+            stage.transform.position = new Vector3(0f, -800f, 0f);
+            RenderTexture rt = null;
+            RectTransform view = null;
+            try
+            {
+                var statue = Object.Instantiate(src, stage.transform);
+                statue.transform.localPosition = Vector3.zero;
+                statue.transform.localRotation = Quaternion.identity;
+                foreach (var c in statue.GetComponentsInChildren<Collider>(true)) Object.Destroy(c);
+                Transform spear = null;
+                foreach (var t in statue.GetComponentsInChildren<Transform>(true)) if (t.name == "mizrak") spear = t;
+                var rs = statue.GetComponentsInChildren<Renderer>(true);
+                var b = rs.Length > 0 ? rs[0].bounds : new Bounds(stage.transform.position + Vector3.up * 2f, Vector3.one * 4f);
+                foreach (var r in rs) b.Encapsulate(r.bounds);
+                float h = Mathf.Max(1f, b.size.y);
+                // floor
+                var floor = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                Object.Destroy(floor.GetComponent<Collider>());
+                floor.transform.SetParent(stage.transform, false);
+                floor.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                floor.transform.localScale = Vector3.one * 40f;
+                floor.GetComponent<Renderer>().sharedMaterial = MatLib.Get("stone");
+                // light: a cold shaft from above and two embers at the feet
+                LightKit.Spot("Shaft", stage.transform, new Vector3(0f, h * 2.6f, h * 0.9f), Quaternion.LookRotation(new Vector3(0f, -1f, -0.35f)), LightKit.Moon, 52000f, h * 5f, 38f, true, true);
+                LightKit.Point("EmberL", stage.transform, new Vector3(-1.6f, 0.9f, 1.4f), LightKit.Lantern, 2600f, 9f, false);
+                LightKit.Point("EmberR", stage.transform, new Vector3(1.6f, 0.9f, 1.4f), LightKit.Lantern, 2600f, 9f, false);
+                // camera low at the feet, looking up at the guardian
+                var camGo = new GameObject("SpearCam");
+                camGo.transform.SetParent(stage.transform, false);
+                var cam = camGo.AddComponent<Camera>();
+                cam.fieldOfView = 42f;
+                cam.nearClipPlane = 0.05f;
+                cam.farClipPlane = 200f;
+                var look = b.center + Vector3.up * h * 0.12f;
+                camGo.transform.position = new Vector3(b.center.x + 0.4f, stage.transform.position.y + 0.9f, b.center.z + h * 1.65f);
+                camGo.transform.rotation = Quaternion.LookRotation(look - camGo.transform.position);
+                rt = new RenderTexture(Mathf.Max(640, Screen.width), Mathf.Max(360, Screen.height), 24, RenderTextureFormat.DefaultHDR);
+                cam.targetTexture = rt;
+                view = UIKit.Stretch(UIKit.Rect(run.Layer, "SpearView"));
+                var img = view.gameObject.AddComponent<RawImage>();
+                img.texture = rt;
+                img.raycastTarget = false;
+                var group = view.gameObject.AddComponent<CanvasGroup>();
+                group.alpha = 0f;
+
+                var basePos = camGo.transform.position;
+                var baseRot = camGo.transform.rotation;
+                Vector3 pivot = spear != null ? new Vector3(spear.position.x, stage.transform.position.y, spear.position.z) : Vector3.zero;
+                float fallen = 0f, total = 7.2f;
+                bool rumble = false, tip = false, hit = false;
+                for (float e = 0f; e < total; e += Mathf.Min(Time.unscaledDeltaTime, 0.1f))
+                {
+                    group.alpha = Mathf.Clamp01(e / 1.2f) * Mathf.Clamp01((total - e) / 0.6f);
+                    float shake = 0f;
+                    if (e > 1.6f && !rumble) { rumble = true; Game.Audio?.Play2D("sfx_hull_groan_big", Bus.Effects, 0.9f, 0.7f); }
+                    if (e > 1.6f && e < 4.4f) shake = 0.012f + 0.02f * Mathf.Clamp01((e - 1.6f) / 2f);
+                    if (e > 3.0f && spear != null)
+                    {
+                        if (!tip) { tip = true; Game.Audio?.Play2D("sfx_wood_groan_2", Bus.Effects, 0.6f, 0.6f); }
+                        // tips over around its foot, slow at first then faster (gravity)
+                        float k = Mathf.Clamp01((e - 3.0f) / 1.35f);
+                        float target = 84f * k * k;
+                        spear.RotateAround(pivot, Vector3.forward, -(target - fallen));
+                        fallen = target;
+                        if (k >= 1f && !hit)
+                        {
+                            hit = true;
+                            Game.Audio?.Play2D("sfx_debris_fall", Bus.Effects, 1f, 0.75f);
+                            Game.Audio?.Play2D("sfx_crate_thud", Bus.Effects, 1f, 0.55f);
+                        }
+                    }
+                    if (hit && e < 5.4f) shake = 0.06f * Mathf.Clamp01((5.4f - e) / 1.0f);
+                    camGo.transform.position = basePos + Random.insideUnitSphere * shake;
+                    camGo.transform.rotation = baseRot * Quaternion.Euler(Random.Range(-1f, 1f) * shake * 40f, Random.Range(-1f, 1f) * shake * 40f, 0f);
+                    // slow push in
+                    camGo.transform.position += (look - basePos).normalized * e * 0.12f;
+                    if (run.Skipped) break;
+                    yield return run.Wait(0.001f);   // one frame, and lets the player skip
+                }
+                if (!run.Skipped) yield return run.Wait(0.5f);
+            }
+            finally
+            {
+                if (view != null) Object.Destroy(view.gameObject);
+                Object.Destroy(stage);
+                if (rt != null) { rt.Release(); Object.Destroy(rt); }
             }
         }
 

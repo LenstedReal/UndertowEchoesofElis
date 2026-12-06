@@ -22,9 +22,9 @@ namespace Undertow
         public ActRuntime Rt;
 
         public const float StandHeight = Balance.PlayerHeight;
-        public const float CrouchHeight = 1.2f;
-        public const float StandEye = 1.62f;
-        public const float CrouchEye = 1.06f;
+        public const float CrouchHeight = 0.95f;
+        public const float StandEye = 1.2f;       // a child's eye line: the world is taller than you
+        public const float CrouchEye = 0.78f;
         public const int LosMask = ~(1 << 2);
 
         float _yaw, _pitch;
@@ -33,10 +33,16 @@ namespace Undertow
         Vector3 _vel;
         float _vy;
         float _stepAcc, _bobT, _bobAmp;
+        bool _bareFoot;
         float _shakeAmp, _shakeUntil, _shakeSeed;
         float _fovKick, _fovListen;
         float _roll;
         int _lockCount;
+        // 2.0: hiding (barrel, wardrobe, under a bunk ...): the body is parked, the look is held to the opening
+        bool _hidden;
+        float _hideEye = StandEye, _hideYaw0, _hideYawLimit = 180f, _hidePitchUp = -85f, _hidePitchDown = 85f;
+        // a caught / collapsing child sinks: metres the eye drops, eased in over seconds
+        float _sink, _sinkTarget, _sinkSpeed = 1f;
         Coroutine _look;
         int _lookGen;
         bool _lookLocked;
@@ -53,6 +59,10 @@ namespace Undertow
         public Vector3 Forward => Cam != null ? Cam.transform.forward : transform.forward;
         public float Yaw => _yaw;
         public float Pitch => _pitch;
+        /// <summary>Inside a hiding place (HideSpot).</summary>
+        public bool Hidden => _hidden;
+        /// <summary>The hiding place in reach and in view (when no item is), or null.</summary>
+        public HideSpot HideFocus { get; private set; }
 
         public static PlayerRig Create(ActRuntime rt, Vector3 feet, float yaw)
         {
@@ -120,6 +130,11 @@ namespace Undertow
 
         public void Teleport(Vector3 feet, float yaw, float pitch = 0f)
         {
+            if (_hidden)
+            {
+                _hidden = false;
+                HideSpot.ForceClear();
+            }
             Body.enabled = false;
             transform.position = feet;
             Body.enabled = true;
@@ -137,6 +152,55 @@ namespace Undertow
             _shakeAmp = Mathf.Max(_shakeAmp, amount * k);
             _shakeUntil = Mathf.Max(_shakeUntil, Time.time + seconds);
             Game.Input.Rumble(0.25f * amount, 0.45f * amount, Mathf.Min(seconds, 0.6f));
+        }
+
+        /// <summary>Into a hiding place: the body is parked at feet, the eye drops to eye metres, the look stays within the opening.</summary>
+        public void EnterHide(Vector3 feet, float yaw, float eye, float yawLimit, float pitchUp, float pitchDown)
+        {
+            _hidden = true;
+            Body.enabled = false;
+            transform.position = feet;
+            _yaw = yaw;
+            _hideYaw0 = yaw;
+            _pitch = Mathf.Clamp(0f, pitchUp, pitchDown);
+            _hideEye = eye;
+            _eye = eye;
+            _hideYawLimit = yawLimit;
+            _hidePitchUp = pitchUp;
+            _hidePitchDown = pitchDown;
+            _vel = Vector3.zero;
+            _vy = 0f;
+            Speed = 0f;
+            Sprinting = false;
+            _sprintLatched = false;
+            Focus = null;
+            HideFocus = null;
+            ApplyLook();
+        }
+
+        /// <summary>Out of the hiding place, standing at feet (crouched if there is no room to stand).</summary>
+        public void ExitHide(Vector3 feet, float yaw)
+        {
+            _hidden = false;
+            transform.position = feet;
+            Body.enabled = true;
+            _yaw = yaw;
+            _pitch = 0f;
+            _vel = Vector3.zero;
+            _vy = 0f;
+            _height = CrouchHeight;
+            Body.height = _height;
+            Body.center = new Vector3(0, _height * 0.5f, 0);
+            _crouch = !CanStand() || _crouch;
+            ApplyLook();
+        }
+
+        /// <summary>The eye drops by 'metres' over 'seconds' (caught, collapsing); 0 brings it back at once.</summary>
+        public void Sink(float metres, float seconds)
+        {
+            _sinkTarget = Mathf.Max(0f, metres);
+            if (seconds <= 0.001f) { _sink = _sinkTarget; _sinkSpeed = 100f; }
+            else _sinkSpeed = Mathf.Max(0.05f, Mathf.Abs(_sinkTarget - _sink) / seconds);
         }
 
         /// <summary>Turns the view towards a point over 'seconds' (input is locked meanwhile when lockInput).</summary>
@@ -215,14 +279,31 @@ namespace Undertow
                 d = m != null ? m.delta.ReadValue() * (0.075f * s.MouseSensitivity) : Vector2.zero;
             }
             if (Lantern != null && Rt.Listening) d *= 0.65f;
+            if (_hidden) d *= 0.7f;   // small, careful movements in the dark
             _yaw += d.x;
             _pitch += s.InvertY ? d.y : -d.y;
             _pitch = Mathf.Clamp(_pitch, -85f, 85f);
+            if (_hidden)
+            {
+                float off = Mathf.Clamp(Mathf.DeltaAngle(_hideYaw0, _yaw), -_hideYawLimit, _hideYawLimit);
+                _yaw = _hideYaw0 + off;
+                _pitch = Mathf.Clamp(_pitch, _hidePitchUp, _hidePitchDown);
+            }
         }
 
         void Move(float dt, bool control)
         {
             var s = Game.Settings;
+            if (_hidden)
+            {
+                Speed = 0f;
+                Sprinting = false;
+                Wading = false;
+                _vel = Vector3.zero;
+                _eye = Mathf.MoveTowards(_eye, _hideEye, dt * 3f);
+                _roll = Mathf.Lerp(_roll, 0f, dt * 4f);
+                return;
+            }
             Vector2 mv = control ? Vector2.ClampMagnitude(Game.Input.Move.ReadValue<Vector2>(), 1f) : Vector2.zero;
             // crouch
             if (control)
@@ -272,7 +353,7 @@ namespace Undertow
             // footsteps
             if (Body.isGrounded && Speed > 0.4f)
             {
-                float stride = _crouch ? 0.55f : (Sprinting ? 0.92f : 0.7f);
+                float stride = _crouch ? 0.45f : (Sprinting ? 0.78f : 0.56f);   // a child's stride
                 _stepAcc += Speed * dt;
                 if (_stepAcc >= stride)
                 {
@@ -312,7 +393,12 @@ namespace Undertow
             }
             int n = Random.Range(1, 5);
             float vol = _crouch ? 0.35f : (Sprinting ? 0.95f : 0.65f);
-            Game.Audio.PlayAt("step_" + surf + "_" + n, transform.position + Vector3.up * 0.05f, Bus.Effects, vol, Random.Range(0.93f, 1.07f), 1f, 18f);
+            // 2.0: Elis lost her right boot on the Vera: one step a rubber boot, the next a bare foot (softer, lighter)
+            bool lostBoot = Rt != null && (Rt.Act == null || Rt.Act.Id >= 2 || Rt.State.Has("a1_boot"));
+            _bareFoot = lostBoot && !_bareFoot;
+            if (_bareFoot && surf != "water") { vol *= 0.55f; }
+            float pitch = (_bareFoot ? 1.14f : 0.97f) * Random.Range(0.95f, 1.05f);
+            Game.Audio.PlayAt("step_" + surf + "_" + n, transform.position + Vector3.up * 0.05f, Bus.Effects, vol, pitch, 1f, 18f);
             Rt.OnFootstep(Sprinting);
         }
 
@@ -343,9 +429,11 @@ namespace Undertow
             _bobT += dt * (moving ? Mathf.Lerp(6.5f, 10.5f, target) : 2f);
             float y = Mathf.Sin(_bobT) * 0.032f * _bobAmp * k;
             float x = Mathf.Cos(_bobT * 0.5f) * 0.022f * _bobAmp * k;
-            // breathing when still
+            // breathing when still (hiding: as hard as she breathes, and still while she holds it)
             float breathe = Mathf.Sin(Time.time * 1.3f) * 0.006f * (1f - _bobAmp);
-            Head.localPosition = new Vector3(x, _eye + y + breathe, 0f);
+            if (_hidden) breathe = HideSpot.Holding ? 0f : Mathf.Sin(Time.time * Mathf.Lerp(3.7f, 11.4f, HideSpot.Panting)) * Mathf.Lerp(0.005f, 0.013f, HideSpot.Panting);
+            _sink = Mathf.MoveTowards(_sink, _sinkTarget, dt * _sinkSpeed);
+            Head.localPosition = new Vector3(x, Mathf.Max(0.15f, _eye + y + breathe - _sink), 0f);
         }
 
         void ShakeTick()
@@ -408,8 +496,26 @@ namespace Undertow
             }
             Focus = best;
             var hud = Game.UI.Hud;
+            var inp = Game.Input;
+            bool free = !InputLocked && Game.UI.ScreenCount == 0 && !Game.UI.Cinematic;
+            HideFocus = best == null && !_hidden && free && HideSpot.Current == null ? HideSpot.FindFocus(EyePos, Forward, Balance.InteractRange) : null;
+            if (_hidden)
+            {
+                Focus = null;
+                hud.LookingAtInteractable = false;
+                hud.PromptText = free ? inp.Tag(inp.Interact) + "  " + Game.Loc["ui.hide.leave"] + "      " + inp.Tag(inp.HoldBreath) + "  " + Game.Loc["ui.hide.hold"] : null;
+                hud.PromptDimmed = false;
+                return;
+            }
+            if (HideFocus != null)
+            {
+                hud.LookingAtInteractable = true;
+                hud.PromptText = inp.Tag(inp.Interact) + "  " + Game.Loc[HideFocus.PromptKey];
+                hud.PromptDimmed = false;
+                return;
+            }
             hud.LookingAtInteractable = best != null;
-            hud.PromptText = best != null ? Game.Input.Tag(Game.Input.Interact) + "  " + best.Prompt : null;
+            hud.PromptText = best != null ? inp.Tag(inp.Interact) + "  " + best.Prompt : null;
             hud.PromptDimmed = best != null && best.Item.Need != null && !Rt.Session.NeedsMet(best.Item);
         }
 

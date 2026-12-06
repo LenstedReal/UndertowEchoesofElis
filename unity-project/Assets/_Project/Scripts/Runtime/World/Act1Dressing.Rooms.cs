@@ -193,7 +193,9 @@ namespace Undertow
             DressUtil.Puddles(w, room, 3, rng);
         }
 
-        // ------------------------------------------------------------------ Vanessa's cabin
+        // ------------------------------------------------------------------ Tamsin's cabin
+        // (room id a1_nessa kept for saves): the small cabin Tamsin Pell, drowned off Saltmere in 1893, has made her own.
+        // Toys from no single century, her school slate, her button boots by the bed, her note for Elis on the quilt.
         void Nessa(World w)
         {
             var room = w.Act.Room("a1_nessa");
@@ -236,7 +238,24 @@ namespace Undertow
             string[] cols = { "cloth_red", "cloth_blue", "brass", "black", "algae" };
             for (int i = 0; i < 5; i++)
                 w.Kit.B("a1_nessa", cols[i]).Cylinder(new Vector3(11.9f + i * 0.06f, G + 0.556f, 39.3f + rng.Range(-0.05f, 0.05f)), Quaternion.Euler(0, rng.Range(0, 180), 90), 0.07f, 0.006f, 0.006f, 6);
-            w.Kit.Box("a1_nessa", "paper", new Vector3(12.25f, G + 0.553f, 39.4f), new Vector3(0.28f, 0.002f, 0.21f), Yaw(-8));
+            // her school slate in its wooden frame (the a1_slate item), a stub of slate pencil beside it
+            var slate = new PropMesh();
+            slate["wood"].Box(new Vector3(0f, 0.008f, 0f), new Vector3(0.3f, 0.016f, 0.23f), Quaternion.identity);
+            slate["black"].Box(new Vector3(0f, 0.017f, 0f), new Vector3(0.26f, 0.004f, 0.19f), Quaternion.identity);
+            slate["chalk"].Box(new Vector3(-0.03f, 0.0195f, 0.05f), new Vector3(0.16f, 0.001f, 0.012f), Quaternion.identity);
+            slate["chalk"].Box(new Vector3(0.0f, 0.0195f, -0.01f), new Vector3(0.2f, 0.001f, 0.008f), Quaternion.identity);
+            slate["chalk"].Box(new Vector3(0.0f, 0.0195f, -0.04f), new Vector3(0.2f, 0.001f, 0.008f), Quaternion.identity);
+            slate.BakeInto(w.Kit, "a1_nessa", new Vector3(12.32f, G + 0.551f, 39.36f), Yaw(-8));
+            w.Kit.B("a1_nessa", "darkmetal").Cylinder(new Vector3(12.5f, G + 0.556f, 39.2f), Quaternion.Euler(0, 70, 90), 0.06f, 0.004f, 0.004f, 6);
+            // her button boots, side by side under the bed, laced as if for school
+            foreach (float dz in new[] { 0f, 0.13f })
+            {
+                var bt = new PropMesh();
+                bt["black"].Box(new Vector3(0f, 0.035f, 0.03f), new Vector3(0.07f, 0.07f, 0.17f), Quaternion.identity);
+                bt["black"].Cylinder(new Vector3(0f, 0.04f, -0.02f), Quaternion.identity, 0.12f, 0.038f, 0.034f, 10);
+                bt["brass"].Box(new Vector3(0.036f, 0.1f, -0.02f), new Vector3(0.004f, 0.08f, 0.012f), Quaternion.identity);
+                bt.BakeInto(w.Kit, "a1_nessa", new Vector3(14.32f, G, 47.0f + dz), Yaw(-88));
+            }
             DressUtil.Bake(w, "a1_nessa", Props.Stool(), new Vector3(12.1f, G, 39.95f), Yaw(0));
             // toy chest, lid open
             DressUtil.Bake(w, "a1_nessa", Props.Chest(true), new Vector3(14.95f, G, 39.6f), Yaw(-90), new Vector3(0.5f, 0.5f, 0.8f));
@@ -503,6 +522,9 @@ namespace Undertow
             {
                 Game.Audio.PlayAt("sfx_grate_open", new Vector3(9f, G + 0.5f, 84f), Bus.Effects, 1f);
             });
+
+            BoatLight(w, state);
+            StageCharacters(w, state);
         }
     }
 }

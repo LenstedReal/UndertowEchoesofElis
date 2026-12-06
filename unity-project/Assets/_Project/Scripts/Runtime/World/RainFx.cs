@@ -203,6 +203,65 @@ namespace Undertow
         }
 
         static float Range(System.Random rng, float a, float b) => a + (float)rng.NextDouble() * (b - a);
+
+        // ------------------------------------------------------------------ 2.0: drops on the camera (RainLens)
+        static Texture2D _lensDrop, _lensTrail;
+
+        /// <summary>
+        /// A water bead on glass: a clear body, the sky's light gathered in a bright crescent at its foot (a drop is
+        /// a little lens and turns the picture upside down), a dark rim above and one sharp glint.
+        /// </summary>
+        public static Texture2D LensDrop()
+        {
+            if (_lensDrop != null) return _lensDrop;
+            const int n = 64;
+            var px = new Color32[n * n];
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float u = (x + 0.5f) / n * 2f - 1f, v = (y + 0.5f) / n * 2f - 1f;     // v up
+                    // slightly heavier at the bottom, like a hanging drop
+                    float vv = v < 0f ? v * 0.9f : v * 1.08f;
+                    float r = Mathf.Sqrt(u * u + vv * vv);
+                    if (r >= 1f) { px[y * n + x] = new Color32(0, 0, 0, 0); continue; }
+                    float edge = Mathf.SmoothStep(1f, 0.82f, r);                        // soft outline
+                    float rim = Mathf.Clamp01((r - 0.62f) / 0.38f) * Mathf.Clamp01(v * 1.4f + 0.4f);   // dark upper rim
+                    float crescent = Mathf.Clamp01(1f - Mathf.Abs(r - 0.7f) / 0.2f) * Mathf.Clamp01(-v * 1.6f);   // light below
+                    float glint = Mathf.Exp(-((u + 0.32f) * (u + 0.32f) + (v - 0.4f) * (v - 0.4f)) / 0.012f);
+                    float lum = 0.55f + 0.45f * crescent + 0.6f * glint - 0.45f * rim;
+                    float a = edge * (0.18f + 0.32f * rim + 0.4f * crescent + 0.7f * glint);
+                    byte c = (byte)(255 * Mathf.Clamp01(lum));
+                    px[y * n + x] = new Color32((byte)(c * 0.92f), (byte)(c * 0.96f), c, (byte)(255 * Mathf.Clamp01(a)));
+                }
+            _lensDrop = new Texture2D(n, n, TextureFormat.RGBA32, true) { name = "lens_drop", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, hideFlags = HideFlags.DontUnloadUnusedAsset };
+            _lensDrop.SetPixels32(px);
+            _lensDrop.Apply(true, true);
+            return _lensDrop;
+        }
+
+        /// <summary>The wet trail a sliding drop leaves: a thin, uneven streak fading upwards.</summary>
+        public static Texture2D LensTrail()
+        {
+            if (_lensTrail != null) return _lensTrail;
+            const int w = 16, h = 128;
+            var px = new Color32[w * h];
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    float v = (y + 0.5f) / h;                       // 0 bottom (the drop) .. 1 top
+                    float wob = Mathf.Sin(v * 19f) * 0.08f + Mathf.Sin(v * 47f) * 0.04f;
+                    float u = (x + 0.5f) / w * 2f - 1f - wob;
+                    float width = Mathf.Lerp(0.55f, 0.2f, v);
+                    float a = Mathf.Clamp01(1f - Mathf.Abs(u) / width) * Mathf.Pow(1f - v, 1.4f) * 0.55f;
+                    float lum = 0.7f + 0.3f * Mathf.Clamp01(-u);
+                    byte c = (byte)(255 * lum);
+                    px[y * w + x] = new Color32(c, c, c, (byte)(255 * a));
+                }
+            _lensTrail = new Texture2D(w, h, TextureFormat.RGBA32, true) { name = "lens_trail", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, hideFlags = HideFlags.DontUnloadUnusedAsset };
+            _lensTrail.SetPixels32(px);
+            _lensTrail.Apply(true, true);
+            return _lensTrail;
+        }
     }
 
     /// <summary>

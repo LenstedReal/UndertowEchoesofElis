@@ -117,19 +117,92 @@ namespace Undertow
         // ------------------------------------------------------------------ build
         void BuildShells()
         {
-            // made in code with a real alpha channel (no dependence on how a file was imported)
-            var tex = RainTex.Streaks();
-            if (tex == null) return;
-            var shellGo = new GameObject("RainShell");
-            _shell = shellGo.transform;
-            _shell.SetParent(transform, false);
-            _layers = new[]
-            {
-                MakeLayer(tex, "RainNear", 2.2f, 1.6f, 3.2f, 7.5f, 0.42f, true),
-                MakeLayer(tex, "RainMid", 4.6f, 2.2f, 4.2f, 6.5f, 0.36f, false),
-                MakeLayer(tex, "RainFar", 8.5f, 3.0f, 5.5f, 5.5f, 0.26f, true),
-            };
-            shellGo.SetActive(false);
+            // 2.0: the 1.0 rain was three textured cylinders around the eye. They blinded the view, left a dry
+            // "umbrella" around the player and showed through roofs. The rain is now real particles that fall
+            // from above and die on the first thing they hit (roof, deck, wall), so it never rains indoors.
+            BuildParticles();
+        }
+
+        ParticleSystem _ps;
+        ParticleSystem.EmissionModule _emit;
+        static Texture2D _dropTex;
+        const float RainRate = 5200f;   // drops per second at full storm, around a 26 x 26 m patch
+
+        static Texture2D DropTexture()
+        {
+            if (_dropTex != null) return _dropTex;
+            const int w = 8, h = 64;
+            _dropTex = new Texture2D(w, h, TextureFormat.RGBA32, false) { name = "RainDrop", wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[w * h];
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    float fx = 1f - Mathf.Abs((x + 0.5f) / w * 2f - 1f);
+                    float fy = Mathf.Sin((y + 0.5f) / h * Mathf.PI);
+                    byte a = (byte)Mathf.RoundToInt(255f * Mathf.Clamp01(fx * fx * fy));
+                    px[y * w + x] = new Color32(255, 255, 255, a);
+                }
+            _dropTex.SetPixels32(px);
+            _dropTex.Apply(false, true);
+            return _dropTex;
+        }
+
+        void BuildParticles()
+        {
+            var go = new GameObject("RainParticles");
+            go.transform.SetParent(transform, false);
+            _ps = go.AddComponent<ParticleSystem>();
+            _ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = _ps.main;
+            main.loop = true;
+            main.playOnAwake = false;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.startLifetime = 1.5f;
+            main.startSpeed = 0f;
+            main.startSize = new ParticleSystem.MinMaxCurve(0.010f, 0.017f);
+            main.maxParticles = 10000;
+            main.gravityModifier = 0f;
+            var vel = _ps.velocityOverLifetime;
+            vel.enabled = true;
+            vel.space = ParticleSystemSimulationSpace.World;
+            vel.x = new ParticleSystem.MinMaxCurve(-0.9f, -0.4f);
+            vel.y = new ParticleSystem.MinMaxCurve(-13f, -10.5f);
+            vel.z = new ParticleSystem.MinMaxCurve(0.2f, 0.6f);
+            var shape = _ps.shape;
+            shape.enabled = true;
+            shape.shapeType = ParticleSystemShapeType.Box;
+            shape.scale = new Vector3(26f, 0.5f, 26f);
+            _emit = _ps.emission;
+            _emit.enabled = true;
+            _emit.rateOverTime = 0f;
+            var col = _ps.collision;
+            col.enabled = true;
+            col.type = ParticleSystemCollisionType.World;
+            col.mode = ParticleSystemCollisionMode.Collision3D;
+            col.quality = ParticleSystemCollisionQuality.Medium;
+            col.collidesWith = PlayerRig.LosMask;
+            col.lifetimeLoss = 1f;
+            col.radiusScale = 0.5f;
+            col.enableDynamicColliders = false;
+            var r = go.GetComponent<ParticleSystemRenderer>();
+            r.renderMode = ParticleSystemRenderMode.Stretch;
+            r.velocityScale = 0.045f;
+            r.lengthScale = 1f;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            var mat = MatLib.Instance("rain");
+            if (mat.HasProperty(BaseMapId)) mat.SetTexture(BaseMapId, DropTexture());
+            mat.SetColor(BaseColorId, new Color(RainTint.r, RainTint.g, RainTint.b, 0.55f));
+            r.sharedMaterial = mat;
+        }
+
+        void SetParticles(float rate, Vector3 eye)
+        {
+            if (_ps == null) return;
+            _ps.transform.position = eye + new Vector3(0.6f, 9f, -0.8f);
+            _emit.rateOverTime = rate;
+            if (rate > 1f) { if (!_ps.isPlaying) _ps.Play(); }
+            else if (_ps.isPlaying) _ps.Stop(false, ParticleSystemStopBehavior.StopEmitting);
         }
 
         Layer MakeLayer(Texture2D tex, string name, float radius, float tileW, float tileH, float speed, float alpha, bool full)
@@ -228,6 +301,7 @@ namespace Undertow
             if (!live)
             {
                 SetShell(false);
+                SetParticles(0f, Vector3.zero);
                 SetFx(false);
                 FadeLoops(0f, 0f, udt * 0.8f);
                 return;
@@ -240,6 +314,7 @@ namespace Undertow
 
             if (!_storm)
             {
+                SetParticles(0f, act.Player.transform.position);
                 if (!Game.Paused) DripTick(act, dt);
                 return;
             }
@@ -250,6 +325,8 @@ namespace Undertow
             float target = _open ? 1f : 0f;
             _fade = Mathf.MoveTowards(_fade, target, udt * (target > _fade ? 0.8f : 1.1f));
             var cam = act.Player.Cam;
+            int pq = Game.Settings != null ? Game.Settings.Quality : 3;
+            SetParticles(RainRate * _fade * (pq < 2 ? 0.5f : 1f), cam != null ? cam.transform.position : act.Player.transform.position);
             bool show = _layers != null && cam != null && _fade > 0.002f;
             SetShell(show);
             if (show)
@@ -725,6 +802,11 @@ namespace Undertow
                 }
             }
             if (_puddleMesh != null) Destroy(_puddleMesh);
+            if (_ps != null)
+            {
+                var pr = _ps.GetComponent<ParticleSystemRenderer>();
+                if (pr != null && pr.sharedMaterial != null) Destroy(pr.sharedMaterial);
+            }
         }
     }
 }

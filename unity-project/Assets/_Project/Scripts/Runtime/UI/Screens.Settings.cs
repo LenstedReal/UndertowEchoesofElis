@@ -102,17 +102,18 @@ namespace Undertow
                         Game.Loc.Load(s.Language);   // the UI rebuilds every screen in the new language
                     }, "ui.help.language");
                     Option("ui.opt.subtitles", () => On(s.Subtitles), d => { s.Subtitles = !s.Subtitles; Changed(); }, "ui.help.subtitles");
-                    Option("ui.opt.speaker_names", () => On(s.SpeakerNames), d => { s.SpeakerNames = !s.SpeakerNames; Changed(); });
+                    Option("ui.opt.speaker_names", () => On(s.SpeakerNames), d => { s.SpeakerNames = !s.SpeakerNames; Changed(); }, "ui.help.speaker_names");
                     Option("ui.opt.objective_hints", () => On(s.ObjectiveHints), d => { s.ObjectiveHints = !s.ObjectiveHints; Changed(); }, "ui.help.objective_hints");
                     Option("ui.opt.crosshair", () => On(s.Crosshair), d => { s.Crosshair = !s.Crosshair; Changed(); });
                     Option("ui.opt.hud", () => On(s.HudVisible), d => { s.HudVisible = !s.HudVisible; Changed(); }, "ui.help.hud");
                     Slider("ui.opt.fov", () => Mathf.InverseLerp(70f, 120f, s.Fov), v => { s.Fov = Mathf.Round(Mathf.Lerp(70f, 120f, v)); Changed(); }, () => Mathf.RoundToInt(s.Fov) + "°", 1f / 50f, "ui.help.fov");
                     Slider("ui.opt.headbob", () => s.HeadBob, v => { s.HeadBob = v; Changed(); }, () => Pct(s.HeadBob), 0.1f, "ui.help.headbob");
-                    Slider("ui.opt.shake", () => s.CameraShake, v => { s.CameraShake = v; Changed(); }, () => Pct(s.CameraShake), 0.1f);
+                    Slider("ui.opt.shake", () => s.CameraShake, v => { s.CameraShake = v; Changed(); }, () => Pct(s.CameraShake), 0.1f, "ui.help.shake");
                     Option("ui.opt.show_version", () => On(s.ShowVersion), d => { s.ShowVersion = !s.ShowVersion; Changed(); });
                     Option("ui.opt.streamer", () => On(s.StreamerMode), d => { s.StreamerMode = !s.StreamerMode; Changed(); }, "ui.help.streamer");
                     break;
                 case 1:
+                    Option("ui.opt.reduce_flashes", () => On(s.ReduceFlashes), d => { s.ReduceFlashes = !s.ReduceFlashes; Changed(); }, "ui.help.reduce_flashes");
                     Option("ui.opt.subtitle_size", () => loc["ui.size." + Mathf.Clamp(s.SubtitleSize, 0, 3)], d => { s.SubtitleSize = (s.SubtitleSize + d + 4) % 4; Changed(); });
                     Slider("ui.opt.subtitle_bg", () => s.SubtitleBackground, v => { s.SubtitleBackground = v; Changed(); }, () => Pct(s.SubtitleBackground), 0.05f);
                     Option("ui.opt.captions", () => On(s.SoundCaptions), d => { s.SoundCaptions = !s.SoundCaptions; Changed(); }, "ui.help.captions");
@@ -147,9 +148,11 @@ namespace Undertow
                     Option("ui.opt.textures", () => loc[s.TextureQuality == 0 ? "ui.tex.half" : "ui.tex.full"], d => { s.TextureQuality = 1 - s.TextureQuality; ChangedApply(); }, "ui.help.textures");
                     Option("ui.opt.aa", () => loc["ui.aa." + Mathf.Clamp(s.AntiAliasing, 0, 3)], d => { s.AntiAliasing = (s.AntiAliasing + d + 4) % 4; Changed(); }, "ui.help.aa");
                     Slider("ui.opt.brightness", () => Mathf.InverseLerp(-2f, 2f, s.Brightness), v => { s.Brightness = Mathf.Round(Mathf.Lerp(-2f, 2f, v) * 10f) / 10f; Changed(); }, () => (s.Brightness >= 0 ? "+" : "") + s.Brightness.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture), 0.025f, "ui.help.brightness");
+                    Slider("ui.opt.gamma", () => Mathf.InverseLerp(-0.5f, 0.5f, s.Gamma), v => { s.Gamma = Mathf.Round(Mathf.Lerp(-0.5f, 0.5f, v) * 20f) / 20f; Changed(); }, () => (1f + s.Gamma).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture), 0.05f, "ui.help.gamma");
                     ActionRow("ui.opt.calibrate", () => Game.UI.Push(new BrightnessScreen(false)));
                     Option("ui.opt.bloom", () => On(s.Bloom), d => { s.Bloom = !s.Bloom; Changed(); }, "ui.help.bloom");
                     Option("ui.opt.motion_blur", () => On(s.MotionBlur), d => { s.MotionBlur = !s.MotionBlur; Changed(); }, "ui.help.motion_blur");
+                    Option("ui.opt.rain_drops", () => On(s.CameraRainDrops), d => { s.CameraRainDrops = !s.CameraRainDrops; Changed(); }, "ui.help.rain_drops");
                     Option("ui.opt.film_grain", () => On(s.FilmGrain), d => { s.FilmGrain = !s.FilmGrain; Changed(); });
                     Option("ui.opt.chromatic", () => On(s.ChromaticAberration), d => { s.ChromaticAberration = !s.ChromaticAberration; Changed(); });
                     Option("ui.opt.dof", () => On(s.DepthOfField), d => { s.DepthOfField = !s.DepthOfField; Changed(); }, "ui.help.dof");

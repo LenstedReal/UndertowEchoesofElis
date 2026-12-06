@@ -16,7 +16,11 @@ namespace Undertow
 
         public readonly InputActionAsset Asset;
         public readonly InputActionMap Player;
-        public readonly InputAction Move, Look, Interact, Lantern, Listen, Sprint, Crouch, Journal, Pause, Photo, HideHud;
+        public readonly InputAction Move, Look, Interact, Lantern, Listen, Sprint, Crouch, Journal, Pause, Photo, HideHud, Radio;
+        /// <summary>2.0: the carried things, turned in the hand (Tab / I / pad View).</summary>
+        public readonly InputAction Inventory;
+        /// <summary>2.0: held while hiding: Elis holds her breath (Space / right trigger).</summary>
+        public readonly InputAction HoldBreath;
 
         public bool UsingGamepad { get; private set; }
         public event Action DeviceChanged;
@@ -30,7 +34,7 @@ namespace Undertow
         {
             ("ui.input.move", Move), ("ui.input.interact", Interact), ("ui.input.lantern", Lantern), ("ui.input.listen", Listen),
             ("ui.input.sprint", Sprint), ("ui.input.crouch", Crouch), ("ui.input.journal", Journal), ("ui.input.photo", Photo),
-            ("ui.input.hidehud", HideHud),
+            ("ui.input.hidehud", HideHud), ("ui.input.radio", Radio), ("ui.input.inventory", Inventory), ("ui.input.holdbreath", HoldBreath),
         };
 
         public InputHub(string overridesPath)
@@ -60,10 +64,14 @@ namespace Undertow
             Listen = Button("Listen", "<Keyboard>/q", "<Gamepad>/leftTrigger", "<Mouse>/rightButton");
             Sprint = Button("Sprint", "<Keyboard>/leftShift", "<Gamepad>/leftStickPress");
             Crouch = Button("Crouch", "<Keyboard>/c", "<Gamepad>/buttonEast", "<Keyboard>/leftCtrl");
-            Journal = Button("Journal", "<Keyboard>/tab", "<Gamepad>/select", "<Keyboard>/j");
+            // 2.0: Tab and the pad's View button open the inventory; the journal moves to J and the d-pad's right
+            Journal = Button("Journal", "<Keyboard>/j", "<Gamepad>/dpad/right");
             Pause = Button("Pause", "<Keyboard>/escape", "<Gamepad>/start");
             Photo = Button("Photo", "<Keyboard>/p", "<Gamepad>/dpad/down");
             HideHud = Button("HideHud", "<Keyboard>/h", "<Gamepad>/dpad/up");
+            Radio = Button("Radio", "<Keyboard>/r", "<Gamepad>/dpad/left");
+            Inventory = Button("Inventory", "<Keyboard>/tab", "<Gamepad>/select", "<Keyboard>/i");
+            HoldBreath = Button("HoldBreath", "<Keyboard>/space", "<Gamepad>/rightTrigger");
 
             LoadOverrides();
             Asset.Enable();
@@ -138,6 +146,28 @@ namespace Undertow
         }
 
         public string Tag(InputAction a) => "[" + Glyph(a) + "]";
+
+        /// <summary>
+        /// True when one of the controls bound to the action was pressed this frame, even while the gameplay map is
+        /// switched off (a screen is open). Lets a screen close with the very key that opened it, rebinding included.
+        /// </summary>
+        public bool PressedRaw(InputAction a, bool skipNav = false)
+        {
+            if (a == null) return false;
+            if (a.enabled && !skipNav) return a.WasPressedThisFrame();
+            try
+            {
+                foreach (var c in a.controls)
+                {
+                    if (!(c is UnityEngine.InputSystem.Controls.ButtonControl b) || !b.wasPressedThisFrame) continue;
+                    // skipNav: a d-pad or stick direction moves through a screen's grid, it does not close it
+                    if (skipNav && (c.parent is UnityEngine.InputSystem.Controls.DpadControl || c.parent is UnityEngine.InputSystem.Controls.StickControl)) continue;
+                    return true;
+                }
+            }
+            catch (Exception) { }
+            return false;
+        }
 
         public int BindingIndex(InputAction a, bool gamepad)
         {

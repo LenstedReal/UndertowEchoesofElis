@@ -7,13 +7,14 @@ namespace Undertow
     /// <summary>
     /// Act IV — the sunken temple: pale stone under a ceiling of moving water, turquoise shafts of light,
     /// a beam carried by four mirrors and a lens to the altar, a whale's bones, and something vast outside.
+    /// 2.0 places (forecourt, Tide Stair, Threshold) are in Act4Places; the story moments in Act4Director.
     /// </summary>
     public sealed class Act4Dressing : IActDressing
     {
         Rng _rng;
         readonly List<(GameObject go, string flag)> _beams = new List<(GameObject, string)>();
         static Quaternion Yaw(float d) => Quaternion.Euler(0, d, 0);
-        static bool WaterCeil(RoomDef r) => r.Id == "a4_cross" || r.Id == "a4_gal" || r.Id == "a4_altar" || r.Id == "a4_nave";
+        static bool WaterCeil(RoomDef r) => r.Id == "a4_cross" || r.Id == "a4_gal" || r.Id == "a4_altar" || r.Id == "a4_nave" || r.Id == "a4_tide2";
 
         public LevelStyle Style(World w)
         {
@@ -44,6 +45,9 @@ namespace Undertow
             AltarRoom(w);
             Beams(w, state);
             Outside(w);
+            // 2.0: the forecourt, Dad's wall, the boot, Hester's alcove, the Tide Stair, the sea door, the Threshold
+            Act4Places.Build(w, state);
+            Act4Director.Attach(w, state);
         }
 
         // ------------------------------------------------------------------ architecture
@@ -358,6 +362,16 @@ namespace Undertow
             int k = 0;
             foreach (var (pos, lm, ang) in shafts)
                 LightKit.Spot("shaft_" + k++, w.Root, pos, Quaternion.Euler(86f, k * 37f, 0f), LightKit.Sea, lm, 14f, ang, k % 3 == 0, false, 1.8f);
+            // 2.0: the open forecourt and the Threshold have no water ceiling: a high cold light through the fog
+            if (act.Room("a4_court") != null)
+            {
+                LightKit.Spot("court_sky", w.Root, new Vector3(10f, 16f, -18f), Quaternion.Euler(80f, 20f, 0f), LightKit.Sea, 9000f, 34f, 90f, true, false, 1.6f);
+                LightKit.Point("court_fill", w.Root, new Vector3(10f, 3.5f, -14f), LightKit.Sea, 1400f, 22f, false, false, 0.8f, 1.5f);
+            }
+            if (act.Room("a4_gate") != null)
+                LightKit.Spot("gate_sky", w.Root, new Vector3(42f, Act4Content.GateFloor + 14f, 136f), Quaternion.Euler(84f, 0f, 0f), LightKit.Sea, 6000f, 30f, 90f, false, false, 1.4f);
+            foreach (var (pos, lm, ang) in new[] { (new Vector3(42f, Act4Content.TideFloor + 4.6f, 100f), 1800f, 50f), (new Vector3(14.6f, 2.2f, 83f), 600f, 50f) })
+                LightKit.Spot("shaft_" + k++, w.Root, pos, Quaternion.Euler(86f, k * 37f, 0f), LightKit.Sea, lm, 10f, ang, false, false, 1.2f);
             // the nave's shell ring: the safe light at the start
             LightKit.Point("nave_glow", w.Root, NaveGlow, LightKit.Sea, 600f, 9f, false, false, 0.8f, 1.2f);
             w.LightZones.Add(new LightZone { Pos = NaveGlow, Radius = 6f, Safe = true });

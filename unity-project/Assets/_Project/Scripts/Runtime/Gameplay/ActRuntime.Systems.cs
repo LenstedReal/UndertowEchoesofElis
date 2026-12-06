@@ -54,8 +54,10 @@ namespace Undertow
         void SystemsTick(float dt, Vector3 feet)
         {
             EvaluateLight(feet);
-            bool sea = StaringAtSea();
-            var input = new SanityInput { InSafeLight = InSafeLight, Dark = InDark, Moonlit = !InLight && !InSafeLight && !InDark, StaringAtSea = sea, Dt = dt };
+            bool sea = StaringAtSea() && !Player.Hidden;
+            // hiding: the thin light through the crack keeps the worst of the dark away
+            bool hidDark = InDark && Player.Hidden;
+            var input = new SanityInput { InSafeLight = InSafeLight, Dark = InDark && !hidDark, Moonlit = (!InLight && !InSafeLight && !InDark) || hidDark, StaringAtSea = sea, Dt = dt };
             if (Listening) input.Dt = dt * 0.6f;   // listening calms a little
             if (Session.Sanity.Tick(input)) OnTierChanged();
             Session.SyncToState();
@@ -67,6 +69,7 @@ namespace Undertow
             DistortTick();
             AmbientTick(dt, feet);
             ReactionsTick();
+            ChaseDirector.Tick(this, dt);
         }
 
         // ------------------------------------------------------------------ light
@@ -158,7 +161,8 @@ namespace Undertow
         void PresenceTick(float dt, Vector3 feet)
         {
             if (_rescuing || Finishing) return;
-            if (InDark) _presence += Balance.PresenceRiseDark * dt * (Player.Sprinting ? 1.25f : 1f);
+            if (InDark && Player.Hidden) _presence -= Balance.PresenceFallLight * dt * 0.2f;   // a hiding place shelters from the dark too
+            else if (InDark) _presence += Balance.PresenceRiseDark * dt * (Player.Sprinting ? 1.25f : 1f);
             else _presence -= Balance.PresenceFallLight * dt * (InLight ? 1f : 0.35f);
             _presence = Mathf.Clamp(_presence, 0f, 1.05f);
             if (_presence >= Balance.PresenceDisplace) Rescue("dark");
@@ -174,6 +178,7 @@ namespace Undertow
         IEnumerator RescueCo(string reason)
         {
             _rescuing = true;
+            if (Player.Hidden && HideSpot.Current != null) HideSpot.Current.Release(this);
             Player.Lock();
             Game.Audio.PlayAt("sfx_undertow_breath", Player.EyePos - Player.Forward * 0.8f, Bus.Effects, 0.9f, 1f, 0.5f, 6f);
             if (Game.Settings.SoundCaptions) Game.UI.Subtitles.Caption(Game.Loc["caption.breath"], 2.5f);
@@ -249,7 +254,7 @@ namespace Undertow
             if (inner) Game.Audio.Play2D(clip, Bus.Voice, 0.9f);
             else Game.Audio.PlayAt(clip, from, Bus.Voice, 1f, 1f, 2.5f, 45f, true);
             Game.UI.Subtitles.Say(v.Kind, text, seconds, inner ? (Vector3?)null : from);
-            if (v.Kind == VoiceKind.Mimic) World.Atmos.Flash(0.08f);
+            if (v.Kind == VoiceKind.Mimic) Flash(0.08f);
             if (v.Leads) StartLead(v);
             else if (v.SetsFlag != null) RaiseFlag(v.SetsFlag);
         }
@@ -446,6 +451,20 @@ namespace Undertow
             _tremor = Mathf.MoveTowards(_tremor, 0f, dt * 0.5f);
         }
 
+        /// <summary>A white flash of the picture, softened when the player asked for fewer flashes.</summary>
+        public void Flash(float amount)
+        {
+            if (World == null || World.Atmos == null) return;
+            World.Atmos.Flash(amount);   // Atmos.Flash softens it when "Reduce flashes" is on
+        }
+
+        /// <summary>A shake of the temple (Act IV's long chase brings the ceiling down around Elis).</summary>
+        public void Quake()
+        {
+            if (Player == null || Finishing) return;
+            StartCoroutine(TempleTremor());
+        }
+
         IEnumerator TempleTremor()
         {
             Game.Audio.Play2D("sfx_temple_settle_" + Random.Range(1, 3), Bus.Ambience, 0.95f, Random.Range(0.72f, 0.8f));
@@ -465,15 +484,16 @@ namespace Undertow
         {
             bool outdoor = Room != null && Room.Outdoor;
             float far = Random.Range(0.4f, 1f);
-            World.Atmos.Flash(outdoor ? 0.7f * far : 0.25f * far);
+            Flash(outdoor ? 0.7f * far : 0.25f * far);
             if (World.Moon != null)
             {
                 float baseLux = World.MoonLux;
-                World.Moon.intensity = baseLux * (outdoor ? 14f : 6f) * far;
+                float k = Game.Settings.ReduceFlashes ? 0.25f : 1f;   // fewer flashes: the strike lights the scene, it does not strobe
+                World.Moon.intensity = baseLux * Mathf.Max(1f, (outdoor ? 14f : 6f) * far * k);
                 yield return new WaitForSeconds(0.09f);
                 World.Moon.intensity = baseLux;
                 yield return new WaitForSeconds(0.12f);
-                World.Moon.intensity = baseLux * 6f * far;
+                if (!Game.Settings.ReduceFlashes) World.Moon.intensity = baseLux * 6f * far;
                 yield return new WaitForSeconds(0.07f);
                 World.Moon.intensity = baseLux;
             }

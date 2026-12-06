@@ -204,6 +204,7 @@ namespace Undertow
                 case VoiceKind.Thorne: return this["speaker.thorne"];
                 case VoiceKind.Ruth: return this["speaker.ruth"];
                 case VoiceKind.Choir: return this["speaker.choir"];
+                case VoiceKind.Callum: return this["speaker.callum"];
                 default: return this["speaker.whisper"];
             }
         }
@@ -218,6 +219,7 @@ namespace Undertow
                 case VoiceKind.Thorne: return new Color(0.82f, 0.74f, 0.6f);
                 case VoiceKind.Ruth: return new Color(0.92f, 0.76f, 0.8f);
                 case VoiceKind.Choir: return new Color(0.7f, 0.9f, 0.86f);
+                case VoiceKind.Callum: return new Color(0.7f, 0.78f, 0.88f);
                 default: return new Color(0.75f, 0.75f, 0.78f);
             }
         }

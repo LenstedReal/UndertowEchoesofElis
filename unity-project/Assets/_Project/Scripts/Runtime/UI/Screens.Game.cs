@@ -54,11 +54,14 @@ namespace Undertow
         RectTransform _page;
         readonly List<Text> _tabLabels = new List<Text>();
 
+        float _opened;
+
         public JournalScreen(int tab) { _tab = tab; }
 
         public override void Build(RectTransform root)
         {
             Root = root;
+            _opened = Time.unscaledTime;
             _tabLabels.Clear();
             var bg = UIKit.Image(root, "Bg", new Color(0.02f, 0.02f, 0.025f, 0.92f));
             UIKit.Stretch((RectTransform)bg.transform);
@@ -190,7 +193,8 @@ namespace Undertow
                         Game.Loc["ui.input.move"] + "  —  " + (inp.UsingGamepad ? "[L]" : "[W A S D]"),
                         Line("ui.input.interact", inp.Interact), Line("ui.input.lantern", inp.Lantern), Line("ui.input.listen", inp.Listen),
                         Line("ui.input.sprint", inp.Sprint), Line("ui.input.crouch", inp.Crouch), Line("ui.input.journal", inp.Journal),
-                        Line("ui.input.photo", inp.Photo), Line("ui.input.hidehud", inp.HideHud), Line("ui.input.pause", inp.Pause),
+                        Line("ui.input.inventory", inp.Inventory), Line("ui.input.holdbreath", inp.HoldBreath),
+                        Line("ui.input.photo", inp.Photo), Line("ui.input.hidehud", inp.HideHud), Line("ui.input.radio", inp.Radio), Line("ui.input.pause", inp.Pause),
                     }) + "\n\n<i>" + Game.Loc["ui.journal.tip"] + "</i>";
                     var t = UIKit.Label(_page, "Text", text, 30, FontRole.Hand, TextAnchor.UpperLeft, ink);
                     UIKit.Stretch((RectTransform)t.transform);
@@ -208,7 +212,18 @@ namespace Undertow
             int d = 0;
             if ((k != null && k.qKey.wasPressedThisFrame) || (g != null && g.leftShoulder.wasPressedThisFrame)) d = -1;
             if ((k != null && k.eKey.wasPressedThisFrame) || (g != null && g.rightShoulder.wasPressedThisFrame)) d = 1;
-            if ((k != null && (k.tabKey.wasPressedThisFrame || k.jKey.wasPressedThisFrame)) || (g != null && g.selectButton.wasPressedThisFrame)) { OnBack(); return; }
+            // the key that opened it closes it; the inventory key swaps over to the carried things
+            if (Time.unscaledTime - _opened > 0.15f)
+            {
+                if (Game.Input.PressedRaw(Game.Input.Journal, true)) { OnBack(); return; }
+                if (Game.Input.PressedRaw(Game.Input.Inventory, true) && Game.Act != null)
+                {
+                    UIKit.PlayMove();
+                    Game.UI.Pop(this);
+                    Game.UI.Push(new InventoryScreen());
+                    return;
+                }
+            }
             if (d == 0) return;
             _tab = (_tab + d + Tabs.Length) % Tabs.Length;
             UIKit.PlayMove();

@@ -18,9 +18,17 @@ namespace Undertow
         public string PromptText;
         public bool PromptDimmed;
         public float Oil01 = 1f;
+        public float Mind01 = 1f;        // 2.0: sanity, always on screen
+        Image _mindIcon, _mindBack, _mindFill;
         public bool OilLow;
         public bool Listening;
         public Vector3? ListenTarget;
+        // 2.0: the held breath while hiding: a ring around the centre that empties
+        public float Breath01 = 1f;
+        public bool BreathVisible;
+        public bool BreathHeld;
+        Image _breathBack, _breathFill;
+        float _breathAlpha;
 
         public Hud(RectTransform layer)
         {
@@ -55,10 +63,34 @@ namespace Undertow
             fr.offsetMin = Vector2.zero;
             fr.offsetMax = Vector2.zero;
 
+            // 2.0: the mind gauge above the oil: a brain and a bar that turns red and trembles as fear grows
+            var mindTex = Resources.Load<Texture2D>("Undertow/UI/icon_mind");
+            _mindIcon = UIKit.Image(layer, "MindIcon", new Color(0.8f, 0.86f, 0.9f, 0.8f),
+                mindTex != null ? Sprite.Create(mindTex, new Rect(0, 0, mindTex.width, mindTex.height), new Vector2(0.5f, 0.5f)) : UIKit.Soft);
+            UIKit.Anchor((RectTransform)_mindIcon.transform, new Vector2(0, 0), new Vector2(0.5f, 0.5f), new Vector2(64, 112), new Vector2(40, 40));
+            _mindBack = UIKit.Image(layer, "MindBack", new Color(1, 1, 1, 0.18f));
+            UIKit.Anchor((RectTransform)_mindBack.transform, new Vector2(0, 0), new Vector2(0, 0.5f), new Vector2(96, 112), new Vector2(180, 4));
+            _mindFill = UIKit.Image(_mindBack.transform, "Fill", new Color(0.8f, 0.86f, 0.9f, 0.9f));
+            var mf = (RectTransform)_mindFill.transform;
+            mf.anchorMin = Vector2.zero;
+            mf.anchorMax = new Vector2(1, 1);
+            mf.pivot = new Vector2(0, 0.5f);
+            mf.offsetMin = Vector2.zero;
+            mf.offsetMax = Vector2.zero;
+
             _listenVignette = UIKit.Image(layer, "ListenVignette", new Color(0.45f, 0.65f, 0.7f, 0f), UIKit.Vignette);
             UIKit.Stretch((RectTransform)_listenVignette.transform, -200, -200, -200, -200);
             _listenArrow = UIKit.Image(layer, "ListenArrow", new Color(0.85f, 0.95f, 1f, 0f), UIKit.Dot);
             UIKit.Anchor((RectTransform)_listenArrow.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(16, 16));
+
+            _breathBack = UIKit.Image(layer, "BreathBack", new Color(1f, 1f, 1f, 0f), UIKit.Ring);
+            UIKit.Anchor((RectTransform)_breathBack.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -150), new Vector2(64, 64));
+            _breathFill = UIKit.Image(layer, "BreathFill", new Color(0.8f, 0.9f, 1f, 0f), UIKit.Ring);
+            UIKit.Anchor((RectTransform)_breathFill.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -150), new Vector2(64, 64));
+            _breathFill.type = Image.Type.Filled;
+            _breathFill.fillMethod = Image.FillMethod.Radial360;
+            _breathFill.fillOrigin = (int)Image.Origin360.Top;
+            _breathFill.fillClockwise = false;
 
             _saveIcon = UIKit.Image(layer, "Save", new Color(1f, 0.57f, 0.15f, 0f), UIKit.Ring);
             UIKit.Anchor((RectTransform)_saveIcon.transform, new Vector2(1, 0), new Vector2(0.5f, 0.5f), new Vector2(-60, 120), new Vector2(30, 30));
@@ -125,11 +157,32 @@ namespace Undertow
             // oil gauge
             if (_lastOil >= 0f && Mathf.Abs(Oil01 - _lastOil) > 0.05f) ShowOil();
             if (_lastOil < 0f || Mathf.Abs(Oil01 - _lastOil) > 0.05f) _lastOil = Oil01;
-            float oa = OilLow ? 0.65f + 0.35f * Mathf.Sin(now * 4f) : FadeFor(_oilShowUntil, now, 1f);
+            float oa = OilLow ? 0.65f + 0.35f * Mathf.Sin(now * 4f) : Mathf.Max(0.5f, FadeFor(_oilShowUntil, now, 1f));   // 2.0: never hidden
             _oilIcon.color = new Color(1f, 0.57f, 0.15f, oa * 0.9f);
             _oilBack.color = new Color(1, 1, 1, oa * 0.18f);
             _oilFill.color = new Color(1f, OilLow ? 0.35f : 0.57f, 0.15f, oa);
             ((RectTransform)_oilFill.transform).anchorMax = new Vector2(Mathf.Clamp01(Oil01), 1);
+            // mind gauge: calm silver, then amber, then red; trembles below a third
+            float m = Mathf.Clamp01(Mind01);
+            var mc2 = m > 0.6f ? new Color(0.8f, 0.86f, 0.9f) : (m > 0.3f ? new Color(1f, 0.7f, 0.3f) : new Color(0.9f, 0.15f, 0.12f));
+            float pulse = m < 0.3f ? 0.7f + 0.3f * Mathf.Sin(now * (6f + (0.3f - m) * 30f)) : 0.85f;
+            _mindIcon.color = new Color(mc2.r, mc2.g, mc2.b, pulse);
+            _mindFill.color = new Color(mc2.r, mc2.g, mc2.b, pulse);
+            ((RectTransform)_mindFill.transform).anchorMax = new Vector2(m, 1);
+            float shake = m < 0.3f ? (0.3f - m) * 10f : 0f;
+            _mindIcon.rectTransform.anchoredPosition = new Vector2(64f + Random.Range(-shake, shake), 112f + Random.Range(-shake, shake));
+            // breath (hiding): shown while it is held or still filling again
+            bool showBreath = BreathVisible && (BreathHeld || Breath01 < 0.995f);
+            _breathAlpha = Mathf.MoveTowards(_breathAlpha, showBreath ? 1f : 0f, dt * 3f);
+            float b01 = Mathf.Clamp01(Breath01);
+            var bc = b01 > 0.3f ? new Color(0.8f, 0.9f, 1f) : new Color(0.95f, 0.3f, 0.22f);
+            float bp = BreathHeld && b01 < 0.3f ? 0.6f + 0.4f * Mathf.Sin(now * 14f) : 0.9f;
+            _breathFill.fillAmount = b01;
+            _breathFill.color = new Color(bc.r, bc.g, bc.b, _breathAlpha * bp);
+            _breathBack.color = new Color(1f, 1f, 1f, _breathAlpha * 0.12f);
+            float bs = BreathHeld ? 1f - (1f - b01) * 0.12f : 1f;
+            _breathFill.rectTransform.localScale = Vector3.one * bs;
+            if (!BreathVisible) Breath01 = 1f;
             // listen
             float la = _listenVignette.color.a;
             _listenVignette.color = new Color(0.45f, 0.65f, 0.7f, Mathf.MoveTowards(la, Listening ? 0.35f : 0f, dt * 2f));

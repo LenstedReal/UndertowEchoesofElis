@@ -57,6 +57,15 @@ namespace Undertow
             }
         }
 
+        /// <summary>Notes the hand can carry away (papers, letters, a watch); boards, carvings and books stay.</summary>
+        static readonly System.Collections.Generic.HashSet<string> TakeableProps = new System.Collections.Generic.HashSet<string>
+            { "bunknote", "childnote", "counternote", "sealedletter", "pact", "wristwatch" };
+        /// <summary>2.0: keepsakes Elis looks at and then keeps (they go into the inventory and leave the world).</summary>
+        static readonly System.Collections.Generic.HashSet<string> CarriedProps = new System.Collections.Generic.HashSet<string>
+            { "locket", "pocketwatch" };
+        public static bool IsTakeable(ItemDef it) => it != null && it.Prop != null &&
+            (it.Kind == ItemKind.Note && TakeableProps.Contains(it.Prop) || it.Kind == ItemKind.Examine && CarriedProps.Contains(it.Prop));
+
         public void Hide()
         {
             _gone = true;
@@ -78,7 +87,8 @@ namespace Undertow
         /// <summary>Puts moving parts where the saved state says (after a load).</summary>
         public void Sync(ActSession s)
         {
-            if (s.IsConsumed(Item) && (Item.Kind == ItemKind.Pickup || Item.Kind == ItemKind.Oil || Item.Kind == ItemKind.Drawing))
+            if ((s.IsConsumed(Item) && (Item.Kind == ItemKind.Pickup || Item.Kind == ItemKind.Oil || Item.Kind == ItemKind.Drawing))
+                || (IsTakeable(Item) && s.State.NotesRead.Contains(Item.Id)))
             {
                 _gone = true;
                 gameObject.SetActive(false);
@@ -144,6 +154,11 @@ namespace Undertow
                 case Outcome.Oil:
                 case Outcome.Drawing:
                     Hide();
+                    break;
+                case Outcome.Note:
+                case Outcome.Examine:
+                    // 2.0: loose papers go into the journal and leave the world (1.0 left them lying there); a locket into a pocket
+                    if (IsTakeable(Item)) Hide();
                     break;
                 case Outcome.BrazierLit:
                     SetFire(true, false);
@@ -269,7 +284,8 @@ namespace Undertow
             var bc = go.AddComponent<BoxCollider>();
             bc.isTrigger = true;
             bc.center = center;
-            bc.size = new Vector3(Mathf.Max(0.3f, size.x), Mathf.Max(0.3f, size.y), Mathf.Max(0.3f, size.z));
+            // 2.0: generous reach (1.0 triggers were as small as the prop: bells, notes and chests were hard to hit)
+            bc.size = new Vector3(Mathf.Max(0.6f, size.x + 0.3f), Mathf.Max(0.6f, size.y + 0.3f), Mathf.Max(0.6f, size.z + 0.3f));
         }
 
         static void Solid(GameObject go, Vector3 center, Vector3 size)
@@ -791,6 +807,7 @@ namespace Undertow
                     Trigger(go, Vector3.zero, new Vector3(0.6f, 0.6f, 0.6f));
                     break;
             }
+            ModelLib.Dress(go, it);   // 2.0: the hand-made model, if there is one
             ia.Visuals = go.GetComponentsInChildren<Renderer>();
             return go;
         }

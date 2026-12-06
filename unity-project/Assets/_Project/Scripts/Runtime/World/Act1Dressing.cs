@@ -5,9 +5,10 @@ using Undertow.Logic;
 namespace Undertow
 {
     /// <summary>
-    /// Act I — the galleon "Merciful Requiem". Stern at z = 0, bow towards +z, centre line x = 8.
+    /// Act I — Captain Silas Merrow's galleon "Merciful Requiem". Stern at z = 0, bow towards +z, centre line x = 8.
     /// Upper deck y = 0, gun deck y = -4, sea at y = -5.2. The upper deck between z 56 and 92 has
-    /// collapsed into the cargo hold.
+    /// collapsed into the cargo hold. 2.0: the chapter opens on Vera, the family's boat, moored at the port
+    /// quarter (Act1Dressing.Boat.cs), with the galleon's gangway climbing to an entry port in the stern bulwark.
     /// </summary>
     public sealed partial class Act1Dressing : IActDressing
     {
@@ -59,13 +60,16 @@ namespace Undertow
             var st = new LevelStyle();
             st.FloorMat = r =>
             {
+                if (r.Id == "a1_gangway") return "wood";
                 if (r.Kind == RoomKind.Deck) return "deck";
                 if (r.IsRamp) return "wood";
                 if (r.Id == "a1_cargo") return "deck";
                 return "deck_dry";
             };
             st.CeilMat = r => r.Id == "a1_capt" ? "panel" : "deck_dry";
-            st.Steps = r => r.IsRamp;
+            // the boat's own deck is the model's; the gangway is one long plank walk with cleats (Boat), not a stair
+            st.FloorVisible = r => r.Id != "a1_boat";
+            st.Steps = r => r.IsRamp && r.Id != "a1_gangway";
             st.FrameMat = o => "wood_dark";
             st.Wall = wp =>
             {
@@ -73,6 +77,9 @@ namespace Undertow
                 bool alongX = wp.AlongX;
                 float z = (wp.A.Z + wp.B.Z) * 0.5f;
                 bool collapseEdge = alongX && (Mathf.Abs(wp.A.Z - CollapseA) < 0.05f || Mathf.Abs(wp.A.Z - CollapseB) < 0.05f);
+                // Vera's cockpit is closed by the model's rails (invisible walls); the gangway and the entry port have hand rails
+                if (r.Id == "a1_boat") return new WallLook(WallMode.Hidden, "hull");
+                if (r.Id == "a1_gangway" || r.Id == "a1_entry") return new WallLook(WallMode.Railing, "wood_dark", "wood_dark");
                 if (r.Kind == RoomKind.Deck)
                 {
                     if (wp.Kind == EdgeKind.Void) return collapseEdge ? new WallLook(WallMode.Hidden, "hull") : new WallLook(WallMode.Bulwark, "hull", "wood_dark");
@@ -103,6 +110,7 @@ namespace Undertow
         public void Dress(World w, GameState state)
         {
             _rng = new Rng(1301);
+            Boat(w, state);
             Hull(w);
             Transom(w);
             Prow(w);
@@ -119,7 +127,8 @@ namespace Undertow
             BowDeck(w);
             Captain(w);
             SeaAndBilge(w);
-            // frames, hanging knees and waterways in the cabins (after the rooms, so furniture is kept clear); Nessa's pinned drawings stay uncovered
+            Audit(w);   // 2.0 audit: the Creature figurines, the store lamp (Act1Dressing.Audit.cs)
+            // frames, hanging knees and waterways in the cabins (after the rooms, so furniture is kept clear); Tamsin's pinned drawings stay uncovered
             ShipFrames.Dress(w, Style(w), new Vector3(10.03f, G + 1.45f, 40.4f), new Vector3(10.03f, G + 1.3f, 47.0f));
             w.Anchor("beneath", new Vector3(-1.6f, -0.8f, 33f));
         }
@@ -225,9 +234,9 @@ namespace Undertow
                 var lan = Props.HangingLantern(false);
                 lan.BakeInto(w.Kit, "stern", basePos + Vector3.up * 1.25f, Quaternion.Euler(0, 20, 0), 1.9f);
             }
-            // flag staff with a rag of a flag
-            trim.Cylinder(new Vector3(CX, 1.3f, -0.25f), Quaternion.Euler(-8, 0, 0), 5.2f, 0.06f, 0.035f, 8);
-            Props.Sail(1.5f, 0.9f, _rng, "cloth_red", 0.55f).BakeInto(w.Kit, "stern", new Vector3(CX + 0.78f, 6.2f, -0.95f), Quaternion.Euler(0, 90, -6));
+            // ensign staff on the port quarter of the taffrail: the Turkish flag (model turk_bayragi, placed by WorldFlags) flies from its top,
+            // out over the sea astern - seen from Vera's boat before Elis climbs aboard
+            trim.Cylinder(new Vector3(0.6f, 1.3f, -0.25f), Quaternion.identity, 2.2f, 0.07f, 0.06f, 8);
             // the ship's name on the inside of the stern bulwark: the first thing you read when you turn round
             var nb = new PropMesh();
             nb["wood_dark"].Box(new Vector3(0, 0, -0.02f), new Vector3(2.9f, 0.5f, 0.04f), Quaternion.identity);
