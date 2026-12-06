@@ -1,4 +1,5 @@
 // Steamworks.NET (https://github.com/rlabrecque/Steamworks.NET, MIT) behind the game's ISteamBackend.
+// Copy this folder to Assets/_Project/Scripts/Runtime/Core/Steam/ after installing Steamworks.NET (docs/steam/README.md).
 // This file is in its own assembly (Undertow.Steam.asmdef) that Unity only compiles when STEAMWORKS_NET is defined:
 // the asmdef defines it itself as soon as the package "com.rlabrecque.steamworks.net" is installed (and Steamworks.NET's
 // editor script also adds it to the project's scripting defines). Without the package the game builds and runs, Steam off.

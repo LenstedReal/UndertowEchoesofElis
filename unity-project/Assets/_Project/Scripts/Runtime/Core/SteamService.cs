@@ -7,7 +7,7 @@ using Undertow.Logic;
 namespace Undertow
 {
     /// <summary>
-    /// The calls the game needs from Steamworks. The real implementation (Runtime/Core/Steam/SteamworksBackend.cs) lives in
+    /// The calls the game needs from Steamworks. The real implementation (docs/steam/steamworks_bridge/SteamworksBackend.cs, copied into Runtime/Core/Steam/ once Steamworks.NET is installed) lives in
     /// its own assembly that only compiles when Steamworks.NET is installed (STEAMWORKS_NET), so this project builds and
     /// runs without the package: then there is simply no backend and every Steam call is a no-op.
     /// </summary>

@@ -35,8 +35,8 @@ Note: the source art is 1672 px wide; the Library Hero was upscaled. Re-export f
 |---|---|
 | `Scripts/Runtime/Core/SteamService.cs` | `ISteamBackend` + `SteamService` (init, callbacks, shutdown, achievement queue, two-way sync, overlay, language, app id). No Steamworks types: always compiles. |
 | `Scripts/Runtime/Core/SteamRunner.cs` | Small DontDestroyOnLoad object: `SteamAPI.RunCallbacks` every frame, `SteamAPI.Shutdown` on quit. |
-| `Scripts/Runtime/Core/Steam/SteamworksBackend.cs` | The only file that touches `Steamworks.*`, inside `#if STEAMWORKS_NET && !DISABLESTEAMWORKS`. |
-| `Scripts/Runtime/Core/Steam/Undertow.Steam.asmdef` | Its own assembly: `defineConstraints: STEAMWORKS_NET`, `versionDefines: com.rlabrecque.steamworks.net → STEAMWORKS_NET`, platforms Editor + Windows/Linux/macOS standalone. Without the package the assembly is simply skipped, so the game compiles and runs today with Steam off. |
+| `docs/steam/steamworks_bridge/SteamworksBackend.cs` | The only file that touches `Steamworks.*`, inside `#if STEAMWORKS_NET && !DISABLESTEAMWORKS`. Kept outside `Assets/` until Steamworks.NET is installed (see Install). |
+| `docs/steam/steamworks_bridge/Undertow.Steam.asmdef` | Its own assembly for the file above: `defineConstraints: STEAMWORKS_NET`, `versionDefines: com.rlabrecque.steamworks.net → STEAMWORKS_NET`. Kept outside `Assets/`: with the package missing, this assembly made Unity Build Automation's player build fail (InvalidCastException in the script compilation pipeline, "scripts had compiler errors" with no `error CS` line), so the game ships with Steam off until the package is added. |
 | `Scripts/Runtime/Core/Game.cs` | `SteamService.Init()` at boot (before the language is chosen), `Achievements.Platform = new SteamAchievements()`, overlay → pause, `SteamService.Shutdown()` on quit. |
 
 Steamworks.NET calls used (all of them): `Packsize.Test`, `DllCheck.Test`, `SteamAPI.RestartAppIfNecessary`, `SteamAPI.Init`,
@@ -49,7 +49,8 @@ Steamworks.NET calls used (all of them): `Packsize.Test`, `DllCheck.Test`, `Stea
 1. Unity → Window → Package Manager → **+** → *Add package from git URL…* →
    `https://github.com/rlabrecque/Steamworks.NET.git?path=/com.rlabrecque.steamworks.net`
    (pin a version by adding `#<version>` from the GitHub Releases page, e.g. `…steamworks.net#2024.8.0`).
-2. Nothing else to switch on: `Undertow.Steam.asmdef` defines `STEAMWORKS_NET` for itself when the package is present
+2. Copy the folder `docs/steam/steamworks_bridge/` to `unity-project/Assets/_Project/Scripts/Runtime/Core/Steam/` (both files).
+   Nothing else to switch on: `Undertow.Steam.asmdef` defines `STEAMWORKS_NET` for itself when the package is present
    (Steamworks.NET's editor script may also add it to *Player Settings → Scripting Define Symbols*; both are fine).
 3. If the Console says the assembly reference `com.rlabrecque.steamworks.net` is missing, open the package folder,
    select its `.asmdef`, copy its exact name and put it in `Undertow.Steam.asmdef` → *Assembly Definition References*
