@@ -49,7 +49,7 @@ Baştan yenilenmiş oyun: yeni hikâye, yeni açılış ve menü, yeniden kurula
 - Çerçeveli soy ağacı modeli (soy_agaci) yeni soy ağacı resmini taşıyor.
 - Eski kayıtlar için özel işlem yok: eski bir kayıt herkesinki gibi okunur, okunamıyorsa diğer bozuk kayıtlar gibi kenara alınır.
 - Derleme düzeltmesi: Steamworks köprüsü (SteamworksBackend.cs + Undertow.Steam.asmdef) Steamworks.NET kurulana kadar `docs/steam/steamworks_bridge/` klasöründe duruyor; paket yokken bu ayrı derleme birimi Unity Build Automation derlemesini bozuyordu. Oyun şimdilik Steam kapalı derlenir.
-- Derleme düzeltmesi: glTFast 6.18.0, Unity 6000.3 ile derlenmiyordu (ImageConversionImageLoader, CS1503); 6.14.1 sürümüne sabitlendi.
+- Derleme düzeltmesi: glTFast paketi Unity Build Automation'da oyun derlemesini bozuyordu (glTFast'sız test dalı derlendi, glTFast'lı sürüm derlenmedi). Paket kaldırıldı; 112 model `Resources/Undertow/Models/*.glb.bytes` olarak duruyor ve oyunun kendi okuyucusu `GlbLoader` ile açılıyor (düğüm adları, iskeletli karakterler, malzemeler ve dokular aynı). Model malzemeleri için üç yeni şablon malzeme: model_opaque, model_twosided, model_cutout (alfa kesmeli).
 - docs/steam: 74 başarım simgesi (37 açık, 37 kilitli) ve tamamı kodla üretilmiş 47 saniyelik tanıtım videosu (telsiz, kalyon, kask kamerası, sisin tuttuğu çocukların kronolojisi 1724–1997, soy ağacı, çizim, nabız, atlayış, başlık; hiçbir sahnede yakınlaştırma yok)
   (oyun içi çekim değildir).
 - Yeni ayarlar: gamma, kamera yağmur damlaları, flaşları azalt.
@@ -58,7 +58,7 @@ Baştan yenilenmiş oyun: yeni hikâye, yeni açılış ve menü, yeniden kurula
 - 10 dilde tam metin; İngilizce seslendirme, her dilde kendi altyazısı. Açılış metinleri de 10 dilde.
 - Açılış için yeni sesler: üç daktilo tuş vuruşu ve alçak su altı uğultusu (oyun için sentezlendi, dışarıdan
   kayıt yok).
-- Jenerik: MakeHuman (CC0), glTFast, flag-icons (MIT), Piper ses atıfları.
+- Jenerik: MakeHuman (CC0), flag-icons (MIT), Piper ses atıfları.
 
 ## 1.0.0
 

@@ -20,6 +20,7 @@ namespace Undertow
         public bool DoubleSided;
         public bool Unlit;
         public bool Additive;
+        public bool AlphaClip;             // cut-out: pixels under alpha 0.5 are not drawn (hair cards, relief figures)
     }
 
     /// <summary>
@@ -58,6 +59,10 @@ namespace Undertow
             new MatDef { Name = "water", Tex = "water", Color = new Color(0.018f, 0.03f, 0.036f), Smooth = 0.94f, NormalScale = 0.7f },
             new MatDef { Name = "water_shallow", Tex = "water", Color = new Color(0.05f, 0.075f, 0.075f, 0.62f), Smooth = 0.95f, NormalScale = 0.5f, Transparent = true },
             new MatDef { Name = "glass", Color = new Color(0.55f, 0.65f, 0.7f, 0.22f), Smooth = 0.96f, Transparent = true },
+            // templates for the models read by GlbLoader (copied, then given the model's own colour and textures)
+            new MatDef { Name = "model_opaque", Tex = "wood_raw", Smooth = 0.25f },
+            new MatDef { Name = "model_twosided", Tex = "cloth", Smooth = 0.2f, DoubleSided = true },
+            new MatDef { Name = "model_cutout", Tex = "cloth", Smooth = 0.2f, DoubleSided = true, AlphaClip = true },
             new MatDef { Name = "mirror", Color = new Color(0.82f, 0.86f, 0.88f), Smooth = 0.985f, Metal = 1f },
             new MatDef { Name = "mirror_old", Tex = "iron", Color = new Color(0.62f, 0.66f, 0.66f), Smooth = 0.9f, Metal = 1f, NormalScale = 0.15f },
             new MatDef { Name = "paper", Tex = "paper", Color = Color.white, Smooth = 0.05f, DoubleSided = true },
@@ -200,6 +205,11 @@ namespace Undertow
                 if (m.HasProperty("_EmissiveColorLDR")) m.SetColor("_EmissiveColorLDR", d.Emission);
             }
             if (d.DoubleSided && m.HasProperty("_DoubleSidedEnable")) m.SetFloat("_DoubleSidedEnable", 1f);
+            if (d.AlphaClip)
+            {
+                if (m.HasProperty("_AlphaCutoffEnable")) m.SetFloat("_AlphaCutoffEnable", 1f);
+                if (m.HasProperty("_AlphaCutoff")) m.SetFloat("_AlphaCutoff", 0.5f);
+            }
             if (d.Transparent)
             {
                 HDMaterial.SetSurfaceType(m, true);

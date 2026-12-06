@@ -7,7 +7,7 @@ Birinci şahıs, hikâye odaklı psikolojik korku oyunu. Prolog, dört perde (Me
 | Unity Editor | **6000.3.27f1** |
 | Render pipeline | HDRP **17.3.0** |
 | Input | Input System (yalnızca yeni sistem) |
-| Modeller | glTFast 6.14.1 (`Resources/Undertow/Models/*.glb`, 112 model) |
+| Modeller | Oyunun kendi GLB okuyucusu `GlbLoader` (`Resources/Undertow/Models/*.glb.bytes`, 112 model; paket yok) |
 | Hedef | Windows x86-64, DirectX 11 / DirectX 12 |
 | Sürüm | `bundleVersion` 2.0.0 |
 
@@ -105,4 +105,4 @@ Assets/_Project/
 
 ## Lisanslar
 
-Yazı tipleri SIL Open Font License 1.1 ile: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). Karakter gövdeleri MakeHuman (CC0), model yükleyici glTFast, bayrak simgeleri flag-icons (MIT), sentetik sesler Piper (MIT, LibriTTS CC BY 4.0). Müzik, ses efektleri, dokular ve metinler bu oyun için üretildi.
+Yazı tipleri SIL Open Font License 1.1 ile: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). Karakter gövdeleri MakeHuman (CC0), modeller oyunun kendi okuyucusuyla açılır (glTF paketi yok), bayrak simgeleri flag-icons (MIT), sentetik sesler Piper (MIT, LibriTTS CC BY 4.0). Müzik, ses efektleri, dokular ve metinler bu oyun için üretildi.

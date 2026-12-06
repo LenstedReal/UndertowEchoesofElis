@@ -5,7 +5,7 @@ using Undertow.Logic;
 namespace Undertow
 {
     /// <summary>
-    /// 2.0: the hand-made models (Resources/Undertow/Models/*.glb, imported by Unity glTFast, metres, +Y up,
+    /// 2.0: the hand-made models (Resources/Undertow/Models/*.glb.bytes, read at runtime by GlbLoader, metres, +Y up,
     /// +Z = the model's front, pivot at the bottom centre unless noted in the contact sheets).
     ///
     /// HOW TO USE (act dressings, story moments):
@@ -112,12 +112,12 @@ namespace Undertow
 
         static readonly Dictionary<string, GameObject> Cache = new Dictionary<string, GameObject>();
 
-        /// <summary>The imported model (a prefab: Instantiate it), or null when it is missing.</summary>
+        /// <summary>The model's hidden template (Instantiate it), or null when it is missing or unreadable.</summary>
         public static GameObject Load(string file)
         {
             if (string.IsNullOrEmpty(file)) return null;
             if (Cache.TryGetValue(file, out var g)) return g;
-            g = Resources.Load<GameObject>("Undertow/Models/" + file);
+            g = GlbLoader.Load(file);   // Resources/Undertow/Models/<file>.glb.bytes, read by the game itself (no glTF package)
             Cache[file] = g;
             if (g == null) Debug.LogWarning("[Undertow] model not found: " + file + " (old look kept)");
             return g;
