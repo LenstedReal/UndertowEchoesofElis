@@ -91,10 +91,13 @@ namespace Undertow
             // doorways
             foreach (var o in w.Level.Openings)
             {
-                float half = o.Width * 0.5f + 0.5f;
+                // the whole approach stays free on both sides: a door leaf opens only when she gets within
+                // SwingDoor.Reach of it, so a solid barrel a metre in front of it must never keep her back
+                float half = o.Width * 0.5f + 0.9f;
+                const float depth = 2.4f;
                 float ox0, ox1, oz0, oz1;
-                if (o.EdgeAlongX) { ox0 = o.Center.X - half; ox1 = o.Center.X + half; oz0 = o.Center.Z - 0.9f; oz1 = o.Center.Z + 0.9f; }
-                else { oz0 = o.Center.Z - half; oz1 = o.Center.Z + half; ox0 = o.Center.X - 0.9f; ox1 = o.Center.X + 0.9f; }
+                if (o.EdgeAlongX) { ox0 = o.Center.X - half; ox1 = o.Center.X + half; oz0 = o.Center.Z - depth; oz1 = o.Center.Z + depth; }
+                else { oz0 = o.Center.Z - half; oz1 = o.Center.Z + half; ox0 = o.Center.X - depth; ox1 = o.Center.X + depth; }
                 if (x0 < ox1 && ox0 < x1 && z0 < oz1 && oz0 < z1) return false;
             }
             // shared open edges between rooms (no door): keep them clear too

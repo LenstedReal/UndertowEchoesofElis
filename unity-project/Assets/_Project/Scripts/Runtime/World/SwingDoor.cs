@@ -14,7 +14,7 @@ namespace Undertow
         const float OpenAngle = 100f;
         const float OpenTime = 0.55f;
         const float CloseTime = 2.2f;
-        const float Reach = 1.35f;        // metres from the doorway centre that open it
+        const float Reach = 1.7f;         // metres from the doorway centre that open it (1.35 left a door shut when a crate stood near)
         const float StayOpen = 4.5f;      // seconds after the player left before it starts to close
 
         Transform _hinge;
