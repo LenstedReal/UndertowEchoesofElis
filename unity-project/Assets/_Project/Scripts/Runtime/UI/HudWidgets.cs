@@ -433,6 +433,8 @@ namespace Undertow
             {
                 var t = _live[i];
                 float age = now - t.Born;
+                // a toast whose object was already torn down (UI rebuilt) is dropped instead of throwing every frame
+                if (t.Rt == null || t.Group == null) { _live.RemoveAt(i); continue; }
                 if (age > t.Life)
                 {
                     Object.Destroy(t.Rt.gameObject);
