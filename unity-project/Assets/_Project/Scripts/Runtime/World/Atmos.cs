@@ -43,6 +43,7 @@ namespace Undertow
         Bloom _bloom;
         ScreenSpaceAmbientOcclusion _ssao;
         ContactShadows _contact;
+        MicroShadowing _micro;
         Vignette _sVignette;
         FilmGrain _sGrain;
         LensDistortion _sLens;
@@ -142,6 +143,15 @@ namespace Undertow
             _contact.enable.Override(true);
             _contact.length.Override(0.12f);
 
+            // 2.0.0 graphics pass: cool shadows and warm highlights (a lantern-lit, sea-cold palette), and micro
+            // shadowing, which darkens the cracks of the normal maps (planks, stone, rust) for almost nothing
+            var smh = _gp.Add<ShadowsMidtonesHighlights>(false);
+            smh.shadows.Override(new Vector4(0.95f, 1.0f, 1.07f, -0.03f));
+            smh.highlights.Override(new Vector4(1.05f, 1.0f, 0.94f, 0.02f));
+            _micro = _gp.Add<MicroShadowing>(false);
+            _micro.enable.Override(true);
+            _micro.opacity.Override(0.75f);
+
             Global = gameObject.AddComponent<Volume>();
             Global.isGlobal = true;
             Global.priority = 10f;
@@ -197,7 +207,10 @@ namespace Undertow
             _blur.active = s.MotionBlur;
             _bloom.active = s.Bloom;
             _ssao.active = s.AmbientOcclusion;
-            _contact.active = s.Shadows >= 2 && s.Quality >= 3;
+            _contact.active = s.Shadows >= 2 && s.Quality >= 2;   // from Medium up (was High): objects sit on the floor
+            _micro.active = s.Quality >= 1;
+            int bloomLevel = s.Quality >= 4 ? (int)ScalableSettingLevelParameter.Level.High : (s.Quality >= 2 ? (int)ScalableSettingLevelParameter.Level.Medium : (int)ScalableSettingLevelParameter.Level.Low);
+            _bloom.quality.Override(bloomLevel);
             // fog: 0 = plain distance fog (no volumetric light, the cheapest), 1..3 = volumetric at low / medium / high
             _fog.enableVolumetricFog.Override(s.Fog >= 1);
             int fogLevel = s.Fog >= 3 ? (int)ScalableSettingLevelParameter.Level.High : (s.Fog == 2 ? (int)ScalableSettingLevelParameter.Level.Medium : (int)ScalableSettingLevelParameter.Level.Low);

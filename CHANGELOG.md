@@ -31,6 +31,8 @@ Baştan yenilenmiş oyun: yeni hikâye, yeni açılış ve menü, yeniden kurula
   çıkılamıyordu); bahçedeki kuru çitler artık parlayan turkuaz kutu değil; uzaktaki kalyon düz bir resim kartı
   (havada duran tahta ve boyalı bayrak gibi görünüyordu) yerine derinliği olan gövdeyle; 2. perdedeki kart kaldırıldı.
 - Sınır koruması kapalı odaları da dışarı sayar: açılmamış bir odaya kayan oyuncu son güvenli noktasına döner.
+- Görüntü: gölgelerde soğuk, ışıklarda sıcak hafif renk dengesi; normal haritaların çatlaklarını koyulaştıran mikro gölge
+  (Düşük ve üstü); temas gölgeleri artık Orta kalitede de açık; parıltı (bloom) kalitesi kademeye göre.
 - Eğilerek geçilen yerler: 1. perde alt güverte koridoru, 2. perde Karanlık Geçit ve 4. perde gelgit tünelinde yola
   devrilmiş bir kiriş var; altından ancak eğilerek (Ctrl) geçilir, ayaktayken kısa bir ipucu çıkar.
 - Perde geçişlerinde bir önceki perdenin bütün modelleri, dokuları ve malzemeleri bellekten atılır; zayıf
