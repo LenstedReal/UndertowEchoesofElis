@@ -19,7 +19,7 @@
 - Müzik ve efektler oyun için üretildi (sentez ve fiziksel modelleme); profesyonel ses tasarımından geçmedi.
 - Türkçe dışındaki 8 dil yapay zekâ taslağıdır; yayından önce anadili konuşan biri okumalı.
 - Steam başarımları ve Steam Cloud, Steamworks.NET paketi eklenene kadar yalnızca yerelde çalışır (`docs/steam/README.md`).
-- Kayıt klasörü ve ürün kimliği 1.0'dan kaldı (`Undertow: Echoes of Vanessa`); bu bilerek değiştirilmedi.
+- Ürün adı 2.0 ile `Undertow: Echoes of Elis` oldu; kayıtlar artık bu adın klasöründe (Windows: `%USERPROFILE%\AppData\LocalLow\LenstedReal\` altında).
 - Koddaki bazı iç adlar (ör. `VoiceKind.Adrian` = Elis, `speaker.vanessa` = Tamsin, `a1_nessa` odası) 1.0'dan kalmadır;
   oyuncuya görünmezler, kayıt ve ses dosyası adları bozulmasın diye değiştirilmedi.
 

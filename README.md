@@ -35,4 +35,4 @@ Oyunun tamamı [`unity-project/`](unity-project/) klasöründe: Unity **6000.3.2
 
 ## Geçmiş
 
-Oyun 1.0.0'a kadar *Undertow: Echoes of Vanessa* adıyla geliştirildi; 2.0.0'da hikâye ve dünya baştan yazıldı. Kayıt klasörü ve ürün kimliği aynı kaldı. İlk tarayıcı prototipinin kodu git geçmişinde duruyor (`19ff2e2` ve öncesi).
+Oyun 1.0.0'a kadar *Undertow: Echoes of Vanessa* adıyla geliştirildi; 2.0.0'da hikâye, dünya, ad ve marka baştan yenilendi: ürün adı artık Undertow: Echoes of Elis. İlk tarayıcı prototipinin kodu git geçmişinde duruyor (`19ff2e2` ve öncesi).

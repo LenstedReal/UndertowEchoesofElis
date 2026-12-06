@@ -132,7 +132,7 @@ Endings: internal ids are old 1.x names; `ending_answer` = Homecoming, `ending_s
 
 ## 4. Steam Cloud (Auto-Cloud, no code)
 
-Where the game writes (Unity `Application.persistentDataPath`, company `LenstedReal`, product `Undertow: Echoes of Vanessa`
+Where the game writes (Unity `Application.persistentDataPath`, company `LenstedReal`, product `Undertow: Echoes of Elis`
 — the product name is kept from 1.x so old saves are found):
 
 | OS | persistentDataPath |
@@ -143,7 +143,7 @@ Where the game writes (Unity `Application.persistentDataPath`, company `LenstedR
 | macOS (if ever built) | `~/Library/Application Support/LenstedReal/<product folder>/` |
 
 `<product folder>` is the product name with the characters Windows forbids replaced by Unity (the `:`), most likely
-`Undertow_ Echoes of Vanessa`. **Check it once on a real install** (open `%USERPROFILE%\AppData\LocalLow\LenstedReal\`
+`Undertow_ Echoes of Elis`. **Check it once on a real install** (open `%USERPROFILE%\AppData\LocalLow\LenstedReal\`
 after starting the game) and type exactly that name below; or use the "safe" variant that does not need it.
 
 Files (all under that folder):
@@ -162,9 +162,9 @@ Steamworks → App Admin → Cloud → *Steam Cloud Settings*: Byte quota **10 M
 
 | Root | Subdirectory | Pattern | OS | Recursive |
 |---|---|---|---|---|
-| WinAppDataLocalLow | `LenstedReal/Undertow_ Echoes of Vanessa/Saves` | `*.json` | Windows | no |
-| WinAppDataLocalLow | `LenstedReal/Undertow_ Echoes of Vanessa/Saves` | `*.json.bak` | Windows | no |
-| WinAppDataLocalLow | `LenstedReal/Undertow_ Echoes of Vanessa` | `bindings.json` | Windows | no (optional) |
+| WinAppDataLocalLow | `LenstedReal/Undertow_ Echoes of Elis/Saves` | `*.json` | Windows | no |
+| WinAppDataLocalLow | `LenstedReal/Undertow_ Echoes of Elis/Saves` | `*.json.bak` | Windows | no |
+| WinAppDataLocalLow | `LenstedReal/Undertow_ Echoes of Elis` | `bindings.json` | Windows | no (optional) |
 
 Safe variant (does not depend on the exact product folder name): Root `WinAppDataLocalLow`, Subdirectory `LenstedReal`,
 Recursive **yes**, patterns `slot*.json`, `slot*.json.bak`, `chapter*.json`, `chapter*.json.bak`, `profile.json`,
