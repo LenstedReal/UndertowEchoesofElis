@@ -135,3 +135,6 @@ mus_chase
 sfx_creature_lunge
 sfx_creature_near
 sfx_seaweed_slap
+sfx_statue_dread
+sfx_pen_tick
+sfx_statue_laugh

@@ -74,9 +74,16 @@ namespace Undertow.Editor
             }
             else if (assetPath.StartsWith(UiRoot))
             {
+                // full-resolution, uncompressed screen art (key art, logo, menu up to 4K); the ensign is cloth in the
+                // world, so it gets mips and anisotropy to stay crisp and steady at a distance
+                bool world = Path.GetFileNameWithoutExtension(assetPath).StartsWith("ensign_");
                 importer.textureType = TextureImporterType.Default;
                 importer.sRGBTexture = true;
-                importer.mipmapEnabled = false;
+                importer.mipmapEnabled = world;
+                importer.maxTextureSize = 4096;
+                importer.filterMode = world ? FilterMode.Trilinear : FilterMode.Bilinear;
+                importer.anisoLevel = world ? 8 : 1;
+                importer.npotScale = TextureImporterNPOTScale.None;
                 importer.textureCompression = TextureImporterCompression.Uncompressed;
                 importer.wrapMode = TextureWrapMode.Clamp;
                 importer.alphaIsTransparency = true;

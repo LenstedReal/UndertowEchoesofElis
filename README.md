@@ -6,18 +6,16 @@ Birinci şahıs psikolojik korku oyunu · Windows / Steam · Unity 6 HDRP · 10 
 
 ## Oyun
 
-Oyunun tamamı [`unity-project/`](unity-project/) klasöründe: Unity **6000.3.27f1**, HDRP 17.3.0, sürüm **1.0.0**. Açma, build alma ve güncel durum: [`unity-project/README.md`](unity-project/README.md).
+Oyunun tamamı [`unity-project/`](unity-project/) klasöründe: Unity **6000.3.27f1**, HDRP 17.3.0, sürüm **2.0.0**. Açma, build alma ve güncel durum: [`unity-project/README.md`](unity-project/README.md).
 
 ## Belgeler
 | Dosya | İçerik |
 |---|---|
 | [`docs/01_STORY_BIBLE.md`](docs/01_STORY_BIBLE.md) | Hikâyenin tamamı, karakterler, kronoloji, 4 Act, 3 son, ipucu haritası, ninni (**spoiler**) |
-| [`docs/02_GAME_DESIGN_AND_TODO.md`](docs/02_GAME_DESIGN_AND_TODO.md) | Sistemler, ses motoru, altyazı, yayıncı tasarımı, Faz 0–4 yapılacaklar, riskler |
-| [`docs/03_PROTOTYPE_AUDIT_TR.md`](docs/03_PROTOTYPE_AUDIT_TR.md) | Web prototipinin denetimi: Unity'ye taşınanlar, çelişkiler ve kararlar |
-| [`unity-project/CHANGES.md`](unity-project/CHANGES.md) | Sürüm değişiklikleri |
+| [`CHANGELOG.md`](CHANGELOG.md) | 2.0.0 sürüm notları |
+| [`unity-project/CHANGES.md`](unity-project/CHANGES.md) | Önceki sürümlerin değişiklikleri |
+| [`docs/steam/`](docs/steam/) | Steam görselleri, mağaza metni, başarımlar ve Steam Cloud kurulumu |
 | [`unity-project/KNOWN_ISSUES.md`](unity-project/KNOWN_ISSUES.md) | Bilinen durumlar ve sınırlar |
-| [`attachments/UNDERTOW_MASTER_PROMPT_TR.md`](attachments/UNDERTOW_MASTER_PROMPT_TR.md) | Üretim talimatı ve kalite çıtası |
-| [`attachments/MASTER_PLAN_TR.md`](attachments/MASTER_PLAN_TR.md) | İlk ana plan |
 
 ## Durum
 - [x] Story Bible, oyun tasarımı, prototip denetimi

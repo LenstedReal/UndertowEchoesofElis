@@ -65,13 +65,13 @@ namespace Undertow
                         t.lineSpacing = 1.2f;
                         UIKit.Anchor((RectTransform)t.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 10f), new Vector2(1440f, 260f));
                         if (i == 2) Game.Audio?.Play2D("sfx_hull_creak_2", Bus.Effects, 0.28f);
-                        yield return run.Show(group, 1.4f, 3.4f, 1.1f);
+                        yield return run.Show(group, 1.4f, 3.4f, 1.1f, null, t);
                         Object.Destroy(card.gameObject);
                         if (!run.Skipped) yield return run.Wait(0.35f);
                     }
                 }
                 // 2.0: Act IV opens on the temple: the statue lets its spear fall with a roar, only then the title
-                if (actId == 4 && full && !run.Skipped) yield return SpearDrop(run);
+                if (actId == 4 && !run.Skipped) yield return SpearDrop(run);
                 if (!run.Skipped) yield return TitleCard(run, def, actId, full);
             }
             finally
@@ -145,7 +145,7 @@ namespace Undertow
                 {
                     group.alpha = Mathf.Clamp01(e / 1.2f) * Mathf.Clamp01((total - e) / 0.6f);
                     float shake = 0f;
-                    if (e > 1.6f && !rumble) { rumble = true; Game.Audio?.Play2D("sfx_hull_groan_big", Bus.Effects, 0.9f, 0.7f); }
+                    if (e > 1.6f && !rumble) { rumble = true; Game.Audio?.Play2D("sfx_hull_groan_big", Bus.Effects, 0.9f, 0.7f); Game.Audio?.Play2D("sfx_statue_dread", Bus.Effects, 0.85f); }
                     if (e > 1.6f && e < 4.4f) shake = 0.012f + 0.02f * Mathf.Clamp01((e - 1.6f) / 2f);
                     if (e > 3.0f && spear != null)
                     {
@@ -160,6 +160,8 @@ namespace Undertow
                             hit = true;
                             Game.Audio?.Play2D("sfx_debris_fall", Bus.Effects, 1f, 0.75f);
                             Game.Audio?.Play2D("sfx_crate_thud", Bus.Effects, 1f, 0.55f);
+                            Game.Audio?.Play2D("sfx_chase_sting", Bus.Effects, 0.8f, 0.8f);
+                            Game.Audio?.Play2D("sfx_statue_laugh", Bus.Effects, 0.9f);   // a woman's low laugh in the stone
                         }
                     }
                     if (hit && e < 5.4f) shake = 0.06f * Mathf.Clamp01((5.4f - e) / 1.0f);
@@ -204,7 +206,7 @@ namespace Undertow
             UIKit.Anchor((RectTransform)line.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 1f), new Vector2(0f, -64f), new Vector2(1500f, 100f));
             Game.Audio?.Play2D(CueFor(n), Bus.Effects, full ? 0.55f : 0.45f);
             float hold = full ? 4.6f : 3.8f;
-            yield return run.Show(group, 1.5f, hold, 1.3f, ruleRt);
+            yield return run.Show(group, 1.5f, hold, 1.3f, ruleRt, line, 1.2f);
             Object.Destroy(card.gameObject);
         }
 
@@ -257,18 +259,40 @@ namespace Undertow
             }
 
             /// <summary>Fades a group in, holds it, fades it out. A rule, if given, draws itself outwards from the middle.</summary>
-            public IEnumerator Show(CanvasGroup group, float fadeIn, float hold, float fadeOut, RectTransform rule = null)
+            /// <summary>
+            /// Fades a card in, holds, fades out. <paramref name="type"/> (optional) writes itself out letter by letter,
+            /// starting <paramref name="typeDelay"/> s in, at a calm reading pace; a soft pen-scratch every few letters.
+            /// </summary>
+            public IEnumerator Show(CanvasGroup group, float fadeIn, float hold, float fadeOut, RectTransform rule = null, Text type = null, float typeDelay = 0.15f)
             {
                 float total = fadeIn + hold + fadeOut;
+                string full = type != null ? type.text : null;
+                int shown = -1;
+                float perChar = full != null ? Mathf.Clamp((fadeIn + hold * 0.55f) / Mathf.Max(1, full.Length), 0.018f, 0.055f) : 0f;
+                if (type != null) { type.supportRichText = true; type.text = "<color=#00000000>" + full + "</color>"; }
                 for (float e = 0f; e < total; e += Mathf.Min(Time.unscaledDeltaTime, 0.1f))
                 {
                     float a = e < fadeIn ? e / fadeIn : (e > total - fadeOut ? (total - e) / fadeOut : 1f);
                     if (group != null) group.alpha = Mathf.Clamp01(a);
+                    if (full != null)
+                    {
+                        int n = Mathf.Clamp(Mathf.FloorToInt((e - typeDelay) / perChar), 0, full.Length);
+                        if (n != shown)
+                        {
+                            // keep a surrogate pair (emoji, rare CJK) whole
+                            if (n > 0 && n < full.Length && char.IsHighSurrogate(full[n - 1])) n++;
+                            // the unwritten rest is laid out but invisible, so centred lines don't slide as they grow
+                            type.text = n >= full.Length ? full : full.Substring(0, n) + "<color=#00000000>" + full.Substring(n) + "</color>";
+                            if (n > shown && n % 6 == 0 && n < full.Length) Game.Audio?.Play2D("sfx_pen_tick", Bus.Ui, 0.35f, Random.Range(1.3f, 1.6f));
+                            shown = n;
+                        }
+                    }
                     if (rule != null) rule.sizeDelta = new Vector2(Mathf.SmoothStep(0f, 560f, Mathf.Clamp01((e - 0.5f) / 2.2f)), 2f);
                     if (Step()) yield break;
                     yield return null;
                 }
                 if (group != null) group.alpha = 0f;
+                if (type != null) type.text = full;
             }
         }
     }
