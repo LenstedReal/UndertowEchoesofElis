@@ -20,7 +20,7 @@ The Chinese, Japanese and Korean versions of the in-world lettering images (`Ass
 
 ## Unity packages
 
-Unity Engine and the packages listed in `Packages/manifest.json` (High Definition Render Pipeline, Input System, uGUI, Test Framework and their dependencies) are installed by the Unity Package Manager under their own Unity licences. **glTFast** (`com.unity.cloud.gltfast` 6.18.0, Apache License 2.0) loads the GLB models. None of these are stored in this repository. **Steamworks.NET** (MIT) is optional and not included; see `docs/steam/README.md`.
+Unity Engine and the packages listed in `Packages/manifest.json` (High Definition Render Pipeline, Input System, uGUI, Test Framework and their dependencies) are installed by the Unity Package Manager under their own Unity licences. **glTFast** (`com.unity.cloud.gltfast` 6.14.1, Apache License 2.0) loads the GLB models. None of these are stored in this repository. **Steamworks.NET** (MIT) is optional and not included; see `docs/steam/README.md`.
 
 The studio card shown in the opening (`Assets/_Project/Resources/Undertow/UI/boot_studio.png`) carries a "Made with Unity" line. Unity and the Unity logo are trademarks of Unity Technologies. Unity's own splash screen is switched off by the project setup script.
 

@@ -7,7 +7,7 @@ Birinci şahıs, hikâye odaklı psikolojik korku oyunu. Prolog, dört perde (Me
 | Unity Editor | **6000.3.27f1** |
 | Render pipeline | HDRP **17.3.0** |
 | Input | Input System (yalnızca yeni sistem) |
-| Modeller | glTFast 6.18 (`Resources/Undertow/Models/*.glb`, 112 model) |
+| Modeller | glTFast 6.14.1 (`Resources/Undertow/Models/*.glb`, 112 model) |
 | Hedef | Windows x86-64, DirectX 11 / DirectX 12 |
 | Sürüm | `bundleVersion` 2.0.0 |
 

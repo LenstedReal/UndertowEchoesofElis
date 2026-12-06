@@ -48,6 +48,7 @@ Baştan yenilenmiş oyun: yeni hikâye, yeni açılış ve menü, yeniden kurula
 - Kız, dalgıç ve Varlık görüntü kabartmalarında kenarlar elle izlenen hatlarla temizlendi (bacaklar, botlar, kollar, etek ucu); arka plan parçaları kalmadı.
 - Çerçeveli soy ağacı modeli (soy_agaci) yeni soy ağacı resmini taşıyor.
 - Eski kayıtlar için özel işlem yok: eski bir kayıt herkesinki gibi okunur, okunamıyorsa diğer bozuk kayıtlar gibi kenara alınır.
+- Derleme düzeltmesi: glTFast 6.18.0, Unity 6000.3 ile derlenmiyordu (ImageConversionImageLoader, CS1503); 6.14.1 sürümüne sabitlendi.
 - docs/steam: 74 başarım simgesi (37 açık, 37 kilitli) ve tamamı kodla üretilmiş 47 saniyelik tanıtım videosu (telsiz, kalyon, kask kamerası, sisin tuttuğu çocukların kronolojisi 1724–1997, soy ağacı, çizim, nabız, atlayış, başlık; hiçbir sahnede yakınlaştırma yok)
   (oyun içi çekim değildir).
 - Yeni ayarlar: gamma, kamera yağmur damlaları, flaşları azalt.
