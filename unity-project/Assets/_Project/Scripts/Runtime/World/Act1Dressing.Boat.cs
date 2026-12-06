@@ -46,6 +46,13 @@ namespace Undertow
                     r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
                     r.receiveShadows = true;
                 }
+                // moored: the sails are down (the model has none raised), the main is furled on the boom forward of
+                // the cockpit, so nothing stands in the player's face at the start
+                var furl = new PropMesh();
+                furl["sail_light"].Cylinder(new Vector3(0f, deck - Sea + 0.14f, -0.8f), Quaternion.Euler(90f, 0f, 0f), 2.2f, 0.13f, 0.07f, 10, true);
+                furl["rope"].Cylinder(new Vector3(0f, deck - Sea + 0.14f, -0.2f), Quaternion.Euler(90f, 0f, 0f), 0.03f, 0.14f, 0.14f, 10, false);
+                furl["rope"].Cylinder(new Vector3(0f, deck - Sea + 0.14f, 0.6f), Quaternion.Euler(90f, 0f, 0f), 0.03f, 0.12f, 0.12f, 10, false);
+                furl.Spawn("vera_furled_main", pivot, Vector3.zero, Quaternion.identity);
             }
             else
             {

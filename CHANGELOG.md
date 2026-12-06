@@ -17,9 +17,12 @@ Baştan yenilenmiş oyun: yeni hikâye, yeni açılış ve menü, yeniden kurula
 - Prolog "Sinyal" (2026): maskeli dalgıcın yeşil kask kamerası, sisteki kalyon, sarı yağmurluklu kız. Yalnızca
   Yeni Oyun'da bir kez oynar, atlanabilir.
 - 1. perde Vera teknesinde başlar: müzik kutusu, annenin telsizi, iskelede sıkışıp kalan sağ çizme
-  (sonrasında ayak sesi bir çizme bir çıplak ayak).
+  (sonrasında ayak sesi bir çizme bir çıplak ayak). Vera bağlıyken yelkenleri iniktir: ana yelken bumbada
+  sarılı durur; açık yelken oyuncunun başladığı yerde gözünün önünü kapatmaz.
 
 **Mekânlar**
+- Sınır koruması: oyuncu bir duvarın içine, gövdenin dışına ya da denizin üstüne kayarsa bir an içinde en son
+  durduğu güvenli noktaya geri konur (her yürünebilir yer bir odadır; odaların dışı yasak bölgedir).
 - 1. perde, Merciful Requiem: yeni hikâyeye göre döşendi; kıçta resmî ölçülerde, rüzgârda dalgalanan Türk bayrağı.
 - 2. perde, gemi mezarlığı: babanın kampı, Tamsin'in teknesi, Keeper'ın odası, fener ve çan bulmacası.
 - 3. perde, Saltmere: liman, sokaklar, şapelde Daniel, Ashcombe malikânesi (simli İngiliz bayraklı tablo),

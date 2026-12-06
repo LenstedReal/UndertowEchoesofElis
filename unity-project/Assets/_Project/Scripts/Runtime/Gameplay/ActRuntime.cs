@@ -149,6 +149,7 @@ namespace Undertow
             if (room != Room) OnRoomChanged(room);
 
             bool control = !Player.InputLocked && Game.UI.ScreenCount == 0 && !Game.UI.Cinematic && !Finishing && !Game.Flow.Busy;
+            BoundsGuard(feet, dt, control);
             if (control && Game.Input.Lantern.WasPressedThisFrame())
             {
                 // no flame inside a hiding place: it would shine through every crack

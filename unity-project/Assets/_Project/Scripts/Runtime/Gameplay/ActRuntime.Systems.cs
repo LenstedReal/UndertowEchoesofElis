@@ -170,6 +170,41 @@ namespace Undertow
             if (_presence >= Balance.PresenceDisplace) Rescue("dark");
         }
 
+        // ------------------------------------------------------------------ bounds guard
+        // Every place the player may stand is a room. Feet outside all of them for a moment (squeezed through a gap
+        // into a wall, out past the hull onto the sea, onto a roof) put her back where she last stood inside one.
+        Vector3 _lastInside;
+        float _lastInsideYaw, _outsideFor;
+        bool _haveInside;
+
+        void BoundsGuard(Vector3 feet, float dt, bool control)
+        {
+            if (!control || _rescuing || Player.Hidden || HideSpot.Current != null) { _outsideFor = 0f; return; }
+            if (InsideAnyRoom(feet))
+            {
+                if (Player.Grounded) { _lastInside = feet; _lastInsideYaw = Player.Yaw; _haveInside = true; }
+                _outsideFor = 0f;
+                return;
+            }
+            _outsideFor += dt;
+            if (_outsideFor < 0.8f) return;
+            _outsideFor = 0f;
+            var back = _haveInside ? _lastInside : _lastLight;
+            Game.Warn($"out of bounds at {feet}: back to {back}");
+            Player.Teleport(back + Vector3.up * 0.05f, _haveInside ? _lastInsideYaw : _lastLightYaw);
+        }
+
+        bool InsideAnyRoom(Vector3 p)
+        {
+            foreach (var r in World.Act.Rooms)
+            {
+                if (!r.Rect.Contains(p.x, p.z)) continue;
+                float dy = p.y - r.FloorAt(p.x, p.z);
+                if (dy > -1.2f && dy < 3.5f) return true;
+            }
+            return false;
+        }
+
         /// <summary>Taken by the dark (or fallen): fade, wake at the last light, a little poorer.</summary>
         public void Rescue(string reason)
         {
