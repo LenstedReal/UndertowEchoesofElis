@@ -23,7 +23,7 @@ Oyunun tamamı [`unity-project/`](unity-project/) klasöründe: Unity **6000.3.2
 | [`docs/01_STORY_BIBLE.md`](docs/01_STORY_BIBLE.md) | Hikâyenin tamamı, karakterler, kronoloji, perdeler, sonlar (**spoiler**) |
 | [`CHANGELOG.md`](CHANGELOG.md) | 2.0.0 sürüm notları |
 | [`unity-project/CHANGES.md`](unity-project/CHANGES.md) | Önceki sürümlerin (0.3–1.0) değişiklikleri |
-| [`docs/steam/`](docs/steam/) | Steam görselleri, mağaza metni (TR/EN), başarımlar, Steam Cloud kurulumu |
+| [`docs/steam/`](docs/steam/) | Steam görselleri, mağaza metni (TR/EN), 74 başarım simgesi, kodla üretilmiş tanıtım videosu, Steam Cloud kurulumu |
 | [`unity-project/KNOWN_ISSUES.md`](unity-project/KNOWN_ISSUES.md) | Bilinen durumlar ve sınırlar |
 
 ## Durum

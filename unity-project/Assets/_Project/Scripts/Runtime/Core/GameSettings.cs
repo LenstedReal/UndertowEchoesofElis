@@ -25,6 +25,7 @@ namespace Undertow
         public bool LanguageChosen;
         public bool Calibrated;
         public bool WarningSeen;
+        public bool LetterSeen;      // the developer's note in the opening has been shown once
 
         // gameplay & accessibility
         public bool Subtitles = true;
@@ -195,7 +196,7 @@ namespace Undertow
         Dictionary<string, object> Write() => new Dictionary<string, object>
         {
             ["version"] = CurrentVersion,
-            ["language"] = Language, ["languageChosen"] = LanguageChosen, ["calibrated"] = Calibrated, ["warningSeen"] = WarningSeen,
+            ["language"] = Language, ["languageChosen"] = LanguageChosen, ["calibrated"] = Calibrated, ["warningSeen"] = WarningSeen, ["letterSeen"] = LetterSeen,
             ["subtitles"] = Subtitles, ["subtitleSize"] = SubtitleSize, ["subtitleBackground"] = (double)SubtitleBackground,
             ["speakerNames"] = SpeakerNames, ["soundCaptions"] = SoundCaptions, ["directionArrows"] = DirectionArrows,
             ["objectiveHints"] = ObjectiveHints, ["crosshair"] = Crosshair, ["hud"] = HudVisible, ["showVersion"] = ShowVersion,
@@ -217,6 +218,7 @@ namespace Undertow
             LanguageChosen = MiniJson.Bool(d, "languageChosen", LanguageChosen);
             Calibrated = MiniJson.Bool(d, "calibrated", Calibrated);
             WarningSeen = MiniJson.Bool(d, "warningSeen", WarningSeen);
+            LetterSeen = MiniJson.Bool(d, "letterSeen", LetterSeen);
             Subtitles = MiniJson.Bool(d, "subtitles", Subtitles);
             SubtitleSize = MathX.Clamp(MiniJson.Int(d, "subtitleSize", SubtitleSize), 0, 3);
             SubtitleBackground = MathX.Clamp01(MiniJson.Float(d, "subtitleBackground", SubtitleBackground));

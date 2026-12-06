@@ -138,3 +138,7 @@ sfx_seaweed_slap
 sfx_statue_dread
 sfx_pen_tick
 sfx_statue_laugh
+sfx_type_1
+sfx_type_2
+sfx_type_3
+sfx_boot_rumble

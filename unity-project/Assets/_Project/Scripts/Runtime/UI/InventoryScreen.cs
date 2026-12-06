@@ -344,7 +344,6 @@ namespace Undertow
         // ------------------------------------------------------------------ input
         public override void Tick()
         {
-            if (_entries.Count == 0) return;
             float dt = Time.unscaledDeltaTime;
             var k = Keyboard.current;
             var g = Gamepad.current;
@@ -361,6 +360,8 @@ namespace Undertow
                     return;
                 }
             }
+            // an empty bag has nothing to move through, but the keys above must still close it
+            if (_entries.Count == 0) return;
             // move in the grid
             int dx = 0, dy = 0;
             if (k != null)

@@ -3,20 +3,28 @@
 ## Doğrulama
 - 2.0.0 Unity ile derlenmedi ve oynanmadı (geliştirme ortamında Unity ve ekran kartı yok). İlk açılışta derleme hatası çıkabilir;
   hata metnini ya da F3 panelinin fotoğrafını gönder.
-- C# kodu sözdizimi denetiminden geçti (101 dosya, 0 hata); API çağrıları gerçek tanımlarına karşı elle kontrol edildi.
-- 10 dilin her biri 1004 anahtarın tamamını içeriyor; yer tutucular ve not uzunlukları denetlendi. EditMode testleri Unity
+- C# kodu sözdizimi denetiminden geçti (102 dosya, 0 hata); API çağrıları gerçek tanımlarına karşı elle kontrol edildi.
+- 10 dilin her biri 1022 anahtarın tamamını içeriyor; yer tutucular ve not uzunlukları denetlendi. EditMode testleri Unity
   Test Runner'da çalıştırılmadı.
 
 ## Görülmesi gerekenler
 - Karakterlerin duruşu ve ölçeği, kodla kurulan mekânların ışığı ve görüntüsü, kalyonda dalgalanan Türk bayrağı.
 - Korkutma ve kovalamaca zamanlamaları, saklanma yerlerinin yerleşimi (uymayan yer çalışırken atlanır ve günlüğe yazılır).
 - Yeni 2K dokuların normal haritalarının yönü (yüzey pürüzü ters görünürse bildir).
+- Yeni açılış: daktilo yazısının hızı ve tuş sesi, sayfaların sığması (özellikle uzun dillerde), stüdyo kartında
+  "sunar" yazısının yeri, başlığın altındaki "The ocean never forgets." satırı, beş saniyelik sessizlik.
+- Yeniden üretilen dokuz karakterin botları, paçaları ve etekleri (hareket ederken iskelete uyumu).
 
 ## İçerik
 - Boğulmuş kız, dalgıç ve Yaratık görselden üretilmiş derin kabartma modellerdir; oyunda her zaman oyuncuya döner.
 - Seslendirme sentetik (Piper, İngilizce); her dilde İngilizce ses ve kendi dilinde altyazı. Gerçek kayıtlar
   `Resources/Undertow/Audio` altına aynı adlarla (`vo_<anahtar>_<dil>.ogg`) konursa onlar çalar.
 - Müzik ve efektler oyun için üretildi (sentez ve fiziksel modelleme); profesyonel ses tasarımından geçmedi.
+  Açılışın daktilo tuşları ve uğultusu da böyle üretildi.
+- Unity'nin kendi açılış ekranı kapalıdır; stüdyo kartının görselinde (`UI/boot_studio.png`) "Made with Unity"
+  satırı geliştiricinin tercihiyle durur.
+- `docs/steam/` altındaki tanıtım videosu kodla üretildi; oyun içi çekim değildir. Gerçek ekran görüntüsü ve
+  oynanış videosu için oyunun bir Windows bilgisayarda çalıştırılması gerekir.
 - Türkçe dışındaki 8 dil yapay zekâ taslağıdır; yayından önce anadili konuşan biri okumalı.
 - Steam başarımları ve Steam Cloud, Steamworks.NET paketi eklenene kadar yalnızca yerelde çalışır (`docs/steam/README.md`).
 - Ürün adı 2.0 ile `Undertow: Echoes of Elis` oldu; kayıtlar artık bu adın klasöründe (Windows: `%USERPROFILE%\AppData\LocalLow\LenstedReal\` altında).

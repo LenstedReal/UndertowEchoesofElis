@@ -58,7 +58,52 @@ namespace Undertow
                 Game.UI.SetFade(0f);
                 yield break;
             }
-            yield return BootSequence.Run();
+            // Guarded like a chapter build: whatever the opening throws, the player still reaches the menu
+            // (unguarded, an exception left the fade at black with nothing on screen).
+            yield return Guarded(BootSequence.Run(), BootFailed);
+        }
+
+        static readonly string[] BootLeftovers = { "Notice", "Letter", "StudioSplash", "Abyss", "TitleReveal" };
+
+        /// <summary>The opening threw: log it, take down what it left on screen and open the main menu.</summary>
+        static void BootFailed(System.Exception e)
+        {
+            Debug.LogException(e);
+            // BootSequence.Done has a private setter, and the menu scene (MenuBackdrop.Create) only opens the main
+            // menu by itself once it is true: without this, coming back from a chapter would show an empty menu scene.
+            try
+            {
+                var done = typeof(BootSequence).GetProperty("Done", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+                var set = done != null ? done.GetSetMethod(true) : null;
+                if (set != null) set.Invoke(null, new object[] { true });
+            }
+            catch (System.Exception e3)
+            {
+                Debug.LogException(e3);
+            }
+            try
+            {
+                var ui = Game.UI;
+                foreach (string n in BootLeftovers)
+                {
+                    var t = ui.OverlayLayer != null ? ui.OverlayLayer.Find(n) : null;
+                    if (t != null) Destroy(t.gameObject);
+                }
+                var curtain = ui.ScreenLayer != null ? ui.ScreenLayer.Find("BootCurtain") : null;
+                if (curtain != null) Destroy(curtain.gameObject);
+            }
+            catch (System.Exception e2)
+            {
+                Debug.LogException(e2);
+            }
+            Time.timeScale = 1f;
+            // each step on its own: a menu that fails to open must still not leave the fade at black
+            try { Game.UI.Replace(new MainMenu()); }
+            catch (System.Exception e4) { Debug.LogException(e4); }
+            try { if (Game.Audio != null && !Game.Audio.MusicPlaying) Game.Audio.PlayMusic("mus_menu", 3f, 0.8f); }
+            catch (System.Exception e5) { Debug.LogException(e5); }
+            try { Game.UI.SetFade(0f); }
+            catch (System.Exception e6) { Debug.LogException(e6); }
         }
 
         /// <summary>
@@ -198,6 +243,7 @@ namespace Undertow
         // ------------------------------------------------------------------ public flow
         public void NewGame(int slot)
         {
+            if (_busy) return;   // a scene change is already running: a second press must not rewrite a slot or the active slot
             var s = new GameState();
             s.BeginAct(1);
             Game.Saves.ActiveSlot = slot;
@@ -211,6 +257,7 @@ namespace Undertow
 
         public void LoadSlot(int slot)
         {
+            if (_busy) return;   // a scene change is already running: a second press must not rewrite a slot or the active slot
             if (!Game.Saves.Load(slot, out var s))
             {
                 Game.UI.Toasts.Show(Game.Loc["ui.load"], Game.Loc["ui.load_failed"]);
@@ -229,6 +276,7 @@ namespace Undertow
 
         public void StartChapter(int act, int slot)
         {
+            if (_busy) return;   // a scene change is already running: a second press must not rewrite a slot or the active slot
             var s = Game.Saves.ChapterSnapshot(act) ?? ContentDb.ChapterStartState(act);
             s.BeginAct(act);
             s.Checkpoint = "start";
@@ -289,7 +337,22 @@ namespace Undertow
         void Go(string scene, GameState state, int slot, int introAct, bool fullIntro)
         {
             if (_busy) return;
-            StartCoroutine(GoCo(scene, state, slot, introAct, fullIntro));
+            StartCoroutine(Guarded(GoCo(scene, state, slot, introAct, fullIntro), e => GoFailed(e, scene)));
+        }
+
+        /// <summary>
+        /// Something in a scene change threw outside the guarded build (the act's Begin, an intro's clean-up, a UI call):
+        /// without this the fade stayed black and _busy stayed set, so no button could start another scene.
+        /// </summary>
+        void GoFailed(System.Exception e, string scene)
+        {
+            _busy = false;
+            try { ChapterIntro.Abort(); Prologue.Abort(); }
+            catch (System.Exception e2) { Debug.LogException(e2); }
+            try { BuildFailed(e, scene); }
+            catch (System.Exception e3) { Debug.LogException(e); Debug.LogException(e3); }
+            try { Game.UI.SetFade(0f); }
+            catch (System.Exception e4) { Debug.LogException(e4); }
         }
 
         IEnumerator GoCo(string scene, GameState state, int slot, int introAct, bool fullIntro)

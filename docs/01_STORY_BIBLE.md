@@ -27,7 +27,7 @@ Tür: hikâye odaklı psikolojik korku, birinci şahıs, çocuk boyu kamera. Hed
 
 | Aşama | Bölüm | Süre |
 |---|---|---|
-| Giriş | Açılış + Prolog "Sinyal" (2026, adı verilmeyen dalgıç) + Vera teknesi (1997) | 25 dk |
+| Giriş | Açılış (uyarılar, stüdyo, geliştirici notu, başlık) + Prolog "Sinyal" (2026, adı verilmeyen dalgıç) + Vera teknesi (1997) | 25 dk |
 | Gelişme 1 | 1. Perde: Kalyon | 45 dk |
 | Gelişme 2 | 2. Perde: Gemi Mezarlığı | 45 dk |
 | Ön ayak | 3. Perde ilk yarı: Saltmere | 30 dk |

@@ -6,8 +6,14 @@ Baştan yenilenmiş oyun: yeni hikâye, yeni açılış ve menü, yeniden kurula
 
 **Hikâye ve açılış**
 - Yeni ad ve hikâye: **UNDERTOW: Echoes of Elis** / *Elis'in Yankıları* (docs/01_STORY_BIBLE.md).
-- Açılış: stüdyo ekranı → derinlik sineması → logo → yeni ana menü. "Made with Unity" kapalı. Bayrak yok;
-  bayraklar dil listesinde ve oyun dünyasında.
+- Açılış, ilk çalıştırmada: dil ve parlaklık → daktiloyla yazılan içerik uyarısı → ışığa duyarlılık notu ve
+  kulaklık önerisi → "LenstedReal Studio sunar" → geliştiricinin kısa notu (ilk oyunu; hikâyeden hiçbir şey
+  anlatmaz) → beş saniye sessizlik → uzakta gövde gıcırtısı ve derin uğultu → derinlik sineması → başlık ve
+  "The ocean never forgets." satırı → ana menü. Sonraki açılışlarda: kısa ışık ve kulaklık hatırlatması, stüdyo,
+  derinlik, başlık, menü. Daktilo sayfasında bir tuş yazıyı tamamlar, ikincisi sayfayı çevirir.
+- Unity'nin kendi açılış ekranı kapalı (proje kurulum betiği kapatır); stüdyo kartının görselindeki
+  "Made with Unity" satırı ise geliştiricinin tercihiyle duruyor. Bayrak yok; bayraklar dil listesinde ve oyun
+  dünyasında.
 - Prolog "Sinyal" (2026): maskeli dalgıcın yeşil kask kamerası, sisteki kalyon, sarı yağmurluklu kız. Yalnızca
   Yeni Oyun'da bir kez oynar, atlanabilir.
 - 1. perde Vera teknesinde başlar: müzik kutusu, annenin telsizi, iskelede sıkışıp kalan sağ çizme
@@ -25,19 +31,28 @@ Baştan yenilenmiş oyun: yeni hikâye, yeni açılış ve menü, yeniden kurula
 - 112 model oyunda: bütün karakterler (Elis, Vera, Daniel, Callum, Merrow, Hester, Ashcombe, Tamsin,
   boğulmuş kız, dalgıç, yaratık), mobilya, eşyalar, yapılar, gemiler, bayraklar, yaratık figürü.
 - İki kötü varlık: kovalayan Keeper (Hester) ve ani korkutmaları yapan Yaratık.
+- Dokuz MakeHuman karakteri yeniden üretildi: ayak biçimli kabuklar yerine tabanı ve topuğu olan gerçek bot ve
+  ayakkabılar, düz kol ağzı, paça ve yaka kenarları, bacakları saran ceket etekleri, belli pantolonlar.
+- Soy ağacı görseli (familytree_a.jpg) yeniden çizildi: gövde artık "Elis Whitlock, 1997" adının üstünden geçmiyor.
 
 **Sistemler**
 - Keeper: iz süren, sesi duyan, ışığı gören avcı; perde başına iki kovalamaca, çarpan kapılar.
 - Saklanma: fıçı, dolap, ranza altı ve daha fazlası; aralıktan bakış, nefes tutma, Keeper'ın saklanma yerini araması.
 - Yaratık korkutmaları: her perdede 5-6 tane, en az 4 dakika arayla, kovalamaca ve saklanma sırasında yok.
+- Yüz parlaması korkutmasında kırpılmış yüz resmi artık yok (scare_face.png kaldırıldı): bakış bir an Keeper'a
+  döner, ekranın kenarı kırmızıya çalar (Flaşları azalt açıkken daha yumuşak).
 - 3D envanter (Tab): toplanan eşyalar gerçek modeliyle çevrilerek incelenir.
 - El telsizi (R): annenin yaşlanan sesi, 10 çağrı. Beyin simgeli akıl göstergesi.
 - Kameraya düşen yağmur damlaları, çatıya çarpan gerçek yağmur, aydınlatılmış atmosfer.
 - Steam: 37 başarım (paket kurulunca Steam'e yansır), Steam Cloud ayarı belgede; güvenli kayıt (yedekli yazma).
+- docs/steam: 74 başarım simgesi (37 açık, 37 kilitli) ve tamamı kodla üretilmiş 47 saniyelik tanıtım videosu (telsiz, kalyon, kask kamerası, sisin tuttuğu çocukların kronolojisi 1724–1997, soy ağacı, çizim, nabız, atlayış, başlık; yakınlaştırma yok)
+  (oyun içi çekim değildir).
 - Yeni ayarlar: gamma, kamera yağmur damlaları, flaşları azalt.
 
 **Dil ve ses**
-- 10 dilde tam metin; İngilizce seslendirme, her dilde kendi altyazısı.
+- 10 dilde tam metin; İngilizce seslendirme, her dilde kendi altyazısı. Açılış metinleri de 10 dilde.
+- Açılış için yeni sesler: üç daktilo tuş vuruşu ve alçak su altı uğultusu (oyun için sentezlendi, dışarıdan
+  kayıt yok).
 - Jenerik: MakeHuman (CC0), glTFast, flag-icons (MIT), Piper ses atıfları.
 
 ## 1.0.0

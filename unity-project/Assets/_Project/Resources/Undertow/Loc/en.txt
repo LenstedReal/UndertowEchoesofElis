@@ -3,11 +3,28 @@
 # Story canon: docs/01_STORY_BIBLE.md. Notes stay under 80 words. Elis never says more than eight words.
 
 # ---------------------------------------------------------------- boot
-boot.presents = LenstedReal presents
+boot.presents = PRESENTS
+boot.warn.title = WARNING
+boot.warn.1 = This is a psychological horror game.
+boot.warn.2 = It has dark, cramped places, sudden loud sounds and disturbing images.\nIts story deals with a missing child, drowning, death and grief.
+boot.warn.3 = It may not be for everyone.
+boot.photo.title = PHOTOSENSITIVITY
+boot.photo.1 = The game uses flashing lights and sudden changes in brightness.\nIf you have photosensitive epilepsy or are sensitive to light, take care.
+boot.photo.2 = If you feel dizzy, sick or unwell while playing, stop.\nFlashes, camera shake and screen effects can be turned down in the settings.
+boot.photo.short = This game uses flashing lights and sudden loud sounds.\nIf you feel unwell while playing, stop.
+boot.headphones = Headphones are recommended. Check your volume first.
+boot.letter.title = A NOTE FROM THE DEVELOPER
+boot.letter.1 = Hello. I'm LenstedReal.
+boot.letter.2 = This is my first game.\nI had wanted to make it for a long time. Here it is.
+boot.letter.3 = Undertow: Echoes of Elis is about a little girl who went missing years ago.\nHer name is Elis.
+boot.letter.4 = She left a few belongings, a few drawings, and questions nobody could answer.
+boot.letter.5 = I won't tell you here what happened to her.\nThat is yours to find out.
+boot.letter.6 = Take your time. Read the notes. Listen.\nAnd don't believe everything you see.
+boot.letter.7 = Thank you for giving your time to my first game.\nThe answers are down there, under the water.\nWhen you are ready, we begin.
+boot.letter.sign = LenstedReal
+boot.tagline = The ocean never forgets.
 boot.opening.1 = The sea keeps what it is given.
 boot.opening.2 = Some nights, it sings it back.
-boot.warning.title = Before you play
-boot.warning.body = Undertow is a slow psychological horror game about grief and guilt. It deals with a missing child, drowning and the death of a parent.\n\nIt contains sudden loud sounds, flickering light, camera shake and visual distortion. All of these can be turned down in the settings at any time.\n\nPlay with headphones, in the dark. Listen carefully.
 boot.press_any = Press any key to continue
 boot.bright.title = Brightness
 boot.bright.body = Adjust until the left mark is only just visible. The other two should be clear.

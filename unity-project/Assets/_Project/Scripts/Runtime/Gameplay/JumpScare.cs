@@ -87,6 +87,21 @@ namespace Undertow
         bool _running;
         LanternRig _dark;          // lantern held dark (applied right before rendering, after everything else)
         bool _dim;
+        // everything a running scare has put in the world: removed when the act changes, whatever it was parented to
+        readonly List<GameObject> _live = new List<GameObject>();
+
+        static void Track(GameObject go)
+        {
+            if (_inst == null || go == null) return;
+            _inst._live.RemoveAll(x => x == null);
+            _inst._live.Add(go);
+        }
+
+        void ClearLive()
+        {
+            foreach (var g in _live) if (g != null) Destroy(g);
+            _live.Clear();
+        }
 
         /// <summary>True while a Creature scare is playing.</summary>
         public static bool Running => _inst != null && _inst._running;
@@ -124,11 +139,12 @@ namespace Undertow
             if (act != _act)
             {
                 StopAllCoroutines();
+                ClearLive();        // a Creature or hand left by the scare the act change cut short
                 _running = false; _dim = false; _dark = null;
                 _act = act;
                 _valid.Clear();
                 _actStart = Time.time;
-                _last = -9999f;
+                // _last is kept: the gap between two Creature scares also holds across a death, a reload and an act change
                 _roomId = null;
                 if (act == null || act.Act == null) return;
                 if (Table.TryGetValue(act.Act.Id, out var list))
@@ -247,6 +263,7 @@ namespace Undertow
             foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = 2;
             foreach (var c in go.GetComponentsInChildren<Collider>(true)) Destroy(c);
             foreach (var r in go.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            Track(go);
             return go;
         }
 
@@ -331,6 +348,9 @@ namespace Undertow
                 if (seen > 0.12f) break;
                 // walked off: it is not there any more
                 if (to.magnitude > 9f) { Destroy(go); yield break; }
+                // the Keeper is coming, the player hid or something else took over: the Creature never shares the scene
+                if (seen <= 0f && (p == null || p.Hidden || HideSpot.Current != null || KeeperAI.Hunting || KeeperAI.ScriptedChase
+                                   || act.Finishing || Game.UI.Cinematic)) { Destroy(go); yield break; }
                 yield return null;
             }
             if (go == null) yield break;
@@ -421,6 +441,7 @@ namespace Undertow
         static GameObject BuildHand(Transform parent, Vector3 at, Vector3 n)
         {
             var root = new GameObject("Creature_hand");
+            Track(root);
             if (parent != null) root.transform.SetParent(parent, true);
             root.layer = 2;
             root.transform.position = at;
@@ -443,6 +464,13 @@ namespace Undertow
                     new Vector3(0.008f, 0.09f + (i % 3) * 0.03f, 0.008f), (i - 2) * 6f, PrimitiveType.Capsule);
             return root;
         }
+
+        // GameObject.CreatePrimitive needs these component types to survive engine-code stripping in an IL2CPP player
+        // (Unity documents that it can fail at runtime otherwise), so they are referenced here on purpose.
+        static readonly System.Type[] PrimitiveTypesKept =
+        {
+            typeof(MeshFilter), typeof(MeshRenderer), typeof(BoxCollider), typeof(SphereCollider), typeof(CapsuleCollider), typeof(MeshCollider)
+        };
 
         static void Part(Transform parent, Material m, Vector3 local, Vector3 scale, float roll, PrimitiveType type)
         {

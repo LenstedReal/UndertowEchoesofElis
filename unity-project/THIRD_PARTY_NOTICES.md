@@ -22,6 +22,8 @@ The Chinese, Japanese and Korean versions of the in-world lettering images (`Ass
 
 Unity Engine and the packages listed in `Packages/manifest.json` (High Definition Render Pipeline, Input System, uGUI, Test Framework and their dependencies) are installed by the Unity Package Manager under their own Unity licences. **glTFast** (`com.unity.cloud.gltfast` 6.18.0, Apache License 2.0) loads the GLB models. None of these are stored in this repository. **Steamworks.NET** (MIT) is optional and not included; see `docs/steam/README.md`.
 
+The studio card shown in the opening (`Assets/_Project/Resources/Undertow/UI/boot_studio.png`) carries a "Made with Unity" line. Unity and the Unity logo are trademarks of Unity Technologies. Unity's own splash screen is switched off by the project setup script.
+
 ## 3D models
 
 The 112 models in `Assets/_Project/Resources/Undertow/Models/` were made for this game.
@@ -37,6 +39,8 @@ National flags are public symbols, not licensed artwork. The language-menu icons
 ## Audio, textures, text
 
 The music, the lullaby "Hush, Little Tide", the sound effects, the textures, the drawings and all written text were made for this game (synthesis, physical modelling and procedural generation). No third-party audio or images are included in `Resources/Undertow`, apart from the synthetic voices below.
+
+The typewriter key strikes and the low rumble of the opening (`sfx_type_1`, `sfx_type_2`, `sfx_type_3`, `sfx_boot_rumble`) were synthesised for this game with numpy/scipy; no third-party recordings are used.
 
 ## Synthetic voices
 

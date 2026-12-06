@@ -13,8 +13,8 @@ Birinci şahıs, hikâye odaklı psikolojik korku oyunu. Prolog, dört perde (Me
 
 ## Durum — dürüst özet
 
-- 2.0.0 bu ortamda **Unity ile derlenmedi ve oynanmadı** (Unity ve ekran kartı yok). C# kodu sözdizimi denetiminden geçti (101 dosya, 0 hata); her API çağrısı gerçek tanımına karşı elle kontrol edildi. İlk açılışta derleme hatası çıkabilir: hata metnini ya da F3 panelinin fotoğrafını gönder.
-- 10 dilin her biri 1004 anahtarın tamamını içeriyor; yer tutucular ve not uzunlukları Python kopyasıyla denetlendi. EditMode testleri Unity'de çalıştırılmadı.
+- 2.0.0 bu ortamda **Unity ile derlenmedi ve oynanmadı** (Unity ve ekran kartı yok). C# kodu sözdizimi denetiminden geçti (102 dosya, 0 hata); her API çağrısı gerçek tanımına karşı elle kontrol edildi. İlk açılışta derleme hatası çıkabilir: hata metnini ya da F3 panelinin fotoğrafını gönder.
+- 10 dilin her biri 1022 anahtarın tamamını içeriyor; yer tutucular ve not uzunlukları Python kopyasıyla denetlendi. EditMode testleri Unity'de çalıştırılmadı.
 - Seslendirme açık kaynaklı konuşma sentezi (Piper) ile; her dilde İngilizce ses, kendi dilinde altyazı.
 - Türkçe dışındaki 8 dil yapay zekâ taslağıdır; yayından önce anadili konuşan biri okumalı.
 - Steam: başarımlar ve bulut kayıt kodu hazır, Steamworks.NET paketi eklenince devreye girer (`docs/steam/README.md`).
@@ -67,6 +67,7 @@ Tuşlar Ayarlar → Kontroller'den değiştirilebilir. **F3** kare hızını, ek
 
 ## Oyunda neler var
 
+- **Açılış:** ilk çalıştırmada dil ve parlaklıktan sonra daktiloyla yazılan içerik uyarısı, ışığa duyarlılık notu ve kulaklık önerisi, "LenstedReal Studio sunar", geliştiricinin kısa notu, sessizlik, derinlik sineması, başlık ("The ocean never forgets.") ve ana menü. Sonraki açılışlarda kısa bir hatırlatma kartıyla başlar. Unity'nin kendi açılış ekranı kapalıdır; stüdyo kartının görselindeki "Made with Unity" satırı geliştiricinin tercihidir.
 - **Dünya:** sahneler boş kabuktur; prolog, Vera teknesi ve dört perdenin 3B dünyası oyun açılırken koddan kurulur (geometri, dekor, modeller, eşyalar, ışık, yağmur). Kalyonun kıçında rüzgârda dalgalanan Türk bayrağı, Saltmere malikânesinde simli İngiliz bayraklı tablo.
 - **Karakterler:** Elis, Vera (genç/yaşlı), Daniel (genç/yaşlı), Callum (dalgıç/maskeli), Kaptan Merrow, Hester (Keeper), Lord Ashcombe, Tamsin Pell, boğulmuş kız, dalgıç, Yaratık.
 - **Korku:** Keeper iz sürer, sesi duyar, ışığı görür; perde başına iki kovalamaca, çarpan kapılar. Saklanma (fıçı, dolap, ranza altı…), aralıktan bakış, nefes tutma, saklanma yerini arayan Keeper. Yaratık her perdede 5-6 kez: yüze atlama, arkada bir an, koridor sonunda, camda yosunlu el. Ağlama ve kanlı el izleri, Callum'un kask kamerası, ayna anları.

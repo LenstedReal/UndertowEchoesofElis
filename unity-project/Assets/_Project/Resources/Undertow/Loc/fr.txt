@@ -1,11 +1,28 @@
 # Undertow: Echoes of Elis — Français (brouillon IA, relecture par un locuteur natif à faire)
 # Format : clé = valeur   ·   \n est un saut de ligne   ·   les lignes commençant par # sont des commentaires. Source : en.txt
 
-boot.presents = LenstedReal présente
+boot.presents = PRÉSENTE
+boot.warn.title = AVERTISSEMENT
+boot.warn.1 = Ceci est un jeu d'horreur psychologique.
+boot.warn.2 = Il contient des lieux sombres et étroits, des sons forts et soudains, et des images dérangeantes.\nSon histoire parle d'une enfant disparue, de noyade, de mort et de deuil.
+boot.warn.3 = Il peut ne pas convenir à tout le monde.
+boot.photo.title = PHOTOSENSIBILITÉ
+boot.photo.1 = Le jeu utilise des lumières clignotantes et de brusques changements de luminosité.\nSi vous souffrez d'épilepsie photosensible ou êtes sensible à la lumière, faites attention.
+boot.photo.2 = Si vous ressentez des vertiges, des nausées ou un malaise en jouant, arrêtez.\nLes flashs, les secousses de caméra et les effets d'écran peuvent être réduits dans les options.
+boot.photo.short = Ce jeu utilise des lumières clignotantes et des sons forts et soudains.\nSi vous vous sentez mal en jouant, arrêtez.
+boot.headphones = Le casque est recommandé. Vérifiez d'abord votre volume.
+boot.letter.title = UN MOT DU DÉVELOPPEUR
+boot.letter.1 = Bonjour. Je suis LenstedReal.
+boot.letter.2 = C'est mon premier jeu.\nJe voulais le faire depuis longtemps. Le voici.
+boot.letter.3 = Undertow: Echoes of Elis raconte l'histoire d'une petite fille disparue il y a des années.\nElle s'appelle Elis.
+boot.letter.4 = Elle a laissé quelques affaires, quelques dessins, et des questions auxquelles personne n'a su répondre.
+boot.letter.5 = Je ne vous dirai pas ici ce qui lui est arrivé.\nC'est à vous de le découvrir.
+boot.letter.6 = Prenez votre temps. Lisez les notes. Écoutez.\nEt ne croyez pas tout ce que vous voyez.
+boot.letter.7 = Merci d'accorder du temps à mon premier jeu.\nLes réponses sont en bas, sous l'eau.\nQuand vous voudrez, nous commencerons.
+boot.letter.sign = LenstedReal
+boot.tagline = The ocean never forgets.
 boot.opening.1 = La mer garde ce qu'on lui donne.
 boot.opening.2 = Certaines nuits, elle le chante encore.
-boot.warning.title = Avant de jouer
-boot.warning.body = Undertow est un jeu d'horreur psychologique lent, qui parle de deuil et de culpabilité. Il aborde la disparition d'un enfant, la noyade et la mort d'un parent.\n\nIl contient des bruits soudains et forts, des lumières qui vacillent, des secousses de caméra et des distorsions de l'image. Tout cela peut être atténué à tout moment dans les options.\n\nJouez avec un casque, dans le noir. Écoutez bien.
 boot.press_any = Appuyez sur une touche pour continuer
 boot.bright.title = Luminosité
 boot.bright.body = Réglez jusqu'à ce que la marque de gauche soit à peine visible. Les deux autres doivent être nettes.

@@ -48,7 +48,9 @@ namespace Undertow
             go.transform.SetParent(flagModel.transform, true);
             var fly = Quaternion.Euler(0f, flyYaw, 0f) * Vector3.forward;
             go.transform.position = new Vector3(pole.x, top, pole.z) + fly * 0.04f;
-            go.transform.rotation = Quaternion.FromToRotation(Vector3.right, fly);
+            // +X (the cloth's length) onto the fly direction as a pure yaw: right -> (sin yaw, 0, cos yaw).
+            // FromToRotation gave the same turn except at yaw 270, where its axis is arbitrary and the flag could roll over.
+            go.transform.rotation = Quaternion.Euler(0f, flyYaw - 90f, 0f);
             go.transform.localScale = new Vector3(1f / Mathf.Max(0.001f, flagModel.transform.lossyScale.x),
                                                   1f / Mathf.Max(0.001f, flagModel.transform.lossyScale.y),
                                                   1f / Mathf.Max(0.001f, flagModel.transform.lossyScale.z));

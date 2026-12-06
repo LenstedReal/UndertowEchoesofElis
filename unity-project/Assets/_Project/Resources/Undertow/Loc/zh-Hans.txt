@@ -1,11 +1,28 @@
 # Undertow: Echoes of Elis — 简体中文（AI 初稿，尚需母语审校）
 # 格式：键 = 值   ·   \n 表示换行   ·   以 # 开头的行为注释。源文本：en.txt
 
-boot.presents = LenstedReal 出品
+boot.presents = 出品
+boot.warn.title = 警告
+boot.warn.1 = 这是一款心理恐怖游戏。
+boot.warn.2 = 游戏中有黑暗狭窄的场所、突然的巨响和令人不安的画面。\n故事涉及失踪的孩子、溺水、死亡与哀伤。
+boot.warn.3 = 它可能并不适合所有人。
+boot.photo.title = 光敏性提示
+boot.photo.1 = 游戏中有闪烁的灯光和突然的亮度变化。\n如果你患有光敏性癫痫或对光线敏感，请多加小心。
+boot.photo.2 = 游玩时如感到头晕、恶心或任何不适，请立即停止。\n闪光、镜头晃动和画面特效都可以在设置中调低。
+boot.photo.short = 本游戏含有闪烁的灯光和突然的巨响。\n游玩时如感到不适，请停止。
+boot.headphones = 建议佩戴耳机游玩。请先确认音量。
+boot.letter.title = 开发者的话
+boot.letter.1 = 你好，我是 LenstedReal。
+boot.letter.2 = 这是我的第一款游戏。\n我想做它已经很久了。现在，它在这里。
+boot.letter.3 = 《Undertow: Echoes of Elis》讲的是一个多年前失踪的小女孩。\n她叫埃莉丝。
+boot.letter.4 = 她留下了几件东西、几张画，还有谁也答不上来的问题。
+boot.letter.5 = 她究竟遭遇了什么，我不会在这里说。\n这要由你自己去找。
+boot.letter.6 = 慢慢来。读一读那些字条，仔细听。\n也别轻易相信你看到的一切。
+boot.letter.7 = 谢谢你愿意把时间交给我的第一款游戏。\n答案就在下面，在水下。\n准备好了，我们就开始。
+boot.letter.sign = LenstedReal
+boot.tagline = The ocean never forgets.
 boot.opening.1 = 大海会留住交给它的一切。
 boot.opening.2 = 有些夜晚，它会把这一切唱回来。
-boot.warning.title = 开始之前
-boot.warning.body = 《Undertow》是一款节奏缓慢的心理恐怖游戏，讲述悲伤与愧疚。游戏涉及儿童失踪、溺水以及亲人离世等内容。\n\n游戏中包含突然的巨响、闪烁的灯光、镜头晃动和画面扭曲。这些效果都可以随时在设置中调低。\n\n请戴上耳机，在黑暗中游玩。仔细聆听。
 boot.press_any = 按任意键继续
 boot.bright.title = 亮度
 boot.bright.body = 调整到左侧的标记勉强可见为止。另外两个标记应清晰可见。

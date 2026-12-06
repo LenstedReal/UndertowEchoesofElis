@@ -1,11 +1,28 @@
 # Undertow: Echoes of Elis — 日本語（AI による下訳。ネイティブによる校正が必要）
 # 書式：キー = 値   ·   \n は改行   ·   # で始まる行はコメント。原文：en.txt
 
-boot.presents = LenstedReal 提供
+boot.presents = 提供
+boot.warn.title = 警告
+boot.warn.1 = これはサイコロジカルホラーゲームです。
+boot.warn.2 = 暗く狭い場所、突然の大きな音、不快な映像が含まれます。\n物語は、行方不明の子ども、溺死、死、そして悲しみを扱います。
+boot.warn.3 = すべての方に適しているとは限りません。
+boot.photo.title = 光過敏性についての注意
+boot.photo.1 = このゲームには、点滅する光や急な明るさの変化があります。\n光過敏性てんかんの方、光に敏感な方はご注意ください。
+boot.photo.2 = プレイ中にめまい、吐き気、不調を感じたら、すぐに中断してください。\nフラッシュ、画面の揺れ、画面効果は設定で弱められます。
+boot.photo.short = このゲームには、点滅する光や突然の大きな音があります。\nプレイ中に不調を感じたら、中断してください。
+boot.headphones = ヘッドホンでのプレイをおすすめします。先に音量をご確認ください。
+boot.letter.title = 開発者より
+boot.letter.1 = こんにちは。LenstedRealです。
+boot.letter.2 = これは私の初めてのゲームです。\nずっと作りたいと思っていました。やっと、お届けできます。
+boot.letter.3 = 『Undertow: Echoes of Elis』は、何年も前に姿を消した小さな女の子の物語です。\n名前はエリス。
+boot.letter.4 = 残されたのは、わずかな持ち物と、何枚かの絵と、誰にも答えられなかった問いだけでした。
+boot.letter.5 = 彼女に何が起きたのか、ここでは語りません。\nそれは、あなた自身で見つけてください。
+boot.letter.6 = 急がないでください。メモを読み、耳を澄ませてください。\nそして、見えるものすべてを信じないでください。
+boot.letter.7 = 私の初めてのゲームに時間を割いてくださり、ありがとうございます。\n答えは下に、水の底にあります。\n準備ができたら、始めましょう。
+boot.letter.sign = LenstedReal
+boot.tagline = The ocean never forgets.
 boot.opening.1 = 海は、与えられたものを離さない。
 boot.opening.2 = 夜によっては、それを歌にして返す。
-boot.warning.title = プレイする前に
-boot.warning.body = 『Undertow』は、悲しみと罪悪感を描く、静かに迫る心理ホラーゲームです。子どもの失踪、溺死、親の死といった題材を扱います。\n\n突然の大きな音、明滅する光、カメラの揺れ、画面の歪みが含まれます。これらはいつでも設定で弱めることができます。\n\nヘッドホンをつけて、暗い部屋で。耳を澄ませてください。
 boot.press_any = いずれかのキーを押してください
 boot.bright.title = 明るさ
 boot.bright.body = 左の印がかろうじて見える程度に調整してください。残りの二つははっきり見えるはずです。

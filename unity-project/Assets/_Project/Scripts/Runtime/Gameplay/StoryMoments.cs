@@ -52,26 +52,42 @@ namespace Undertow
         public static void KeeperScare()
         {
             if (_inst == null || _inst._scaredThisAct || Game.UI == null) return;
+            // never wrench the view out of a hiding place, a cutscene, a menu or a loading card: it waits for the next chase
+            var act = Game.Act;
+            var pl = act != null ? act.Player : null;
+            if (pl == null || pl.Hidden || HideSpot.Current != null || Game.UI.Cinematic || Game.UI.Loading || Game.UI.ScreenCount > 0) return;
             _inst._scaredThisAct = true;
             _inst.StartCoroutine(_inst.FaceFlash());
         }
 
+        /// <summary>
+        /// The first time each act the Keeper starts a chase, the view is wrenched round to her (the real figure in the
+        /// world, not a picture): a short snap-turn, her shriek under a low sting, a hard shake and a dark red pulse at
+        /// the edges. Softer with "reduce flashes".
+        /// </summary>
         IEnumerator FaceFlash()
         {
-            var tex = BootCinema.Load("scare_face");
-            if (tex == null) yield break;
+            var rt = Game.Act; var p = rt != null ? rt.Player : null;
+            var at = KeeperAI.Position;
+            if (p == null || at == null) yield break;
+            bool gentle = Game.Settings != null && Game.Settings.ReduceFlashes;
+            Game.Audio.Play2D("sfx_sting_low", Bus.Effects, 1f, 1.2f);
+            // the Keeper's own breath, pitched up: the Creature's sounds belong to the Creature's scares (JumpScare) only
+            Game.Audio.Play2D("sfx_undertow_breath", Bus.Effects, 0.6f, 1.35f);
+            p.LookAt(at.Value + Vector3.up * 1.7f, 0.22f, false);
+            p.Shake(gentle ? 0.3f : 0.9f, 0.6f);
+            if (Game.Input != null && Game.Settings != null && Game.Settings.Rumble) Game.Input.Rumble(0.8f, 0.6f, 0.35f);
             var layer = UIKit.Stretch(UIKit.Rect(Game.UI.OverlayLayer, "Scare"));
             layer.SetAsLastSibling();
-            var img = BootCinema.Cover(layer, "Face", tex);
-            var g = layer.gameObject.AddComponent<CanvasGroup>();
-            g.blocksRaycasts = false;
-            Game.Audio.Play2D("sfx_sting_low", Bus.Effects, 1f, 1.25f);
-            Game.Audio.Play2D("sfx_whisper_2", Bus.Effects, 0.9f, 0.8f);
-            float strength = Game.Settings != null ? Mathf.Lerp(0.55f, 1f, Game.Settings.SanityEffects) : 1f;
-            for (float e = 0f; e < 0.42f; e += Time.unscaledDeltaTime)
+            var img = layer.gameObject.AddComponent<UnityEngine.UI.RawImage>();
+            img.raycastTarget = false;
+            var vig = BootCinema.Load("vignette_red");
+            img.texture = vig;
+            float peak = gentle ? 0.35f : 0.8f;
+            for (float e = 0f; e < 0.9f; e += Time.unscaledDeltaTime)
             {
-                g.alpha = (e < 0.06f ? e / 0.06f : 1f - (e - 0.06f) / 0.36f) * strength;
-                img.rectTransform.localScale = Vector3.one * (1f + e * 0.25f);
+                float a = e < 0.08f ? e / 0.08f : 1f - (e - 0.08f) / 0.82f;
+                img.color = vig != null ? new Color(1f, 1f, 1f, a * peak) : new Color(0.35f, 0f, 0f, a * peak * 0.5f);
                 yield return null;
             }
             Destroy(layer.gameObject);

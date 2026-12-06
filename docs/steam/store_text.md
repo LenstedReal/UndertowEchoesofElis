@@ -2,6 +2,7 @@
 
 Spoiler rule for every text below: no word about who the masked diver is, Tamsin's betrayal, or what the fog is
 doing to Elis. Character names stay English in every language. Turkish title: **Elis'in Yankıları**.
+Tagline, as on the game's title card (the same in every language): **The ocean never forgets.**
 
 ---
 

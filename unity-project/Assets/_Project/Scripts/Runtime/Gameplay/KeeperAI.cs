@@ -725,6 +725,17 @@ namespace Undertow
         }
 
         // ------------------------------------------------------------------ caught / collapse
+        /// <summary>
+        /// False once the act or the player a death sequence started with is gone (return to menu, act change, a load):
+        /// the sequence then stops without touching them. The player it locked went with its act, so nothing stays locked.
+        /// </summary>
+        bool StillThere(ActRuntime act, PlayerRig p)
+        {
+            if (act != null && Game.Act == act && p != null && act.Session != null) return true;
+            _dying = false;
+            return false;
+        }
+
         IEnumerator CaughtCo(ActRuntime act, bool dragged)
         {
             _dying = true;
@@ -743,6 +754,7 @@ namespace Undertow
                 Game.Audio.Play2D("sfx_undertow_pull", Bus.Effects, 1f, 1.1f);
                 p.Shake(1.2f, 0.8f);
                 yield return new WaitForSeconds(0.25f);
+                if (!StillThere(act, p)) yield break;
                 spot.Release(act);
                 if (Game.Settings.SoundCaptions) Game.UI.Subtitles.Caption(Game.Loc["caption.dragged_out"], 2.5f);
                 yield return p.LookAt(me + Vector3.up * 1.95f, 0.22f, false);
@@ -758,6 +770,7 @@ namespace Undertow
                     Game.Audio.Play2D("sfx_sea_enter", Bus.Effects, 0.9f, 0.85f);
                     p.Shake(0.8f, 1.2f);
                     yield return p.LookAt(p.EyePos + Vector3.up * 3f + p.Forward * 0.5f, 0.5f, false);
+                    if (!StillThere(act, p)) yield break;
                     p.Sink(0.7f, 0.9f);
                     yield return new WaitForSeconds(0.5f);
                 }
@@ -767,6 +780,7 @@ namespace Undertow
                     Game.Audio.Play2D("sfx_undertow_pull", Bus.Effects, 1f, 0.9f);
                     p.Shake(1.4f, 0.7f);
                     yield return p.LookAt(me + Vector3.up * 1.6f, 0.18f, false);
+                    if (!StillThere(act, p)) yield break;
                     if (_body != null) _body.transform.position = p.Feet + p.Forward * 0.65f;
                     p.Sink(0.35f, 0.35f);
                     yield return new WaitForSeconds(0.35f);
@@ -776,16 +790,20 @@ namespace Undertow
                     // face to face: she turns you to her
                     p.Shake(1.1f, 0.9f);
                     yield return p.LookAt(me + Vector3.up * 1.95f, 0.35f, false);
+                    if (!StillThere(act, p)) yield break;
                     if (_body != null) _body.transform.position = p.Feet + (p.Forward * 0.75f);   // she is right there
                     yield return new WaitForSeconds(0.45f);
                 }
             }
+            if (!StillThere(act, p)) yield break;
             Game.Audio.Play2D("sfx_undertow_breath", Bus.Effects, 1f, 0.6f);
             yield return Game.UI.Fade(1f, 0.25f);
             Despawn();
             HideSpot.ForceClear();
+            if (!StillThere(act, p)) yield break;
             Game.Achievements?.NoteCaught();   // counted into the slot before the reload reads it back
             yield return new WaitForSeconds(0.9f);
+            if (!StillThere(act, p)) yield break;
             act.Session.Sanity.Set(Mathf.Max(act.Session.Sanity.Value, 50f));
             p.Sink(0f, 0f);
             p.Unlock();
@@ -825,9 +843,11 @@ namespace Undertow
             p.Shake(0.5f, 2.2f);
             p.Sink(0.55f, 1.8f);   // to her knees
             yield return p.LookAt(p.Feet + p.Forward * 0.6f, 1.6f, false);   // she looks down, folding up
+            if (!StillThere(act, p)) yield break;
             Game.Audio.PlayAt("sfx_whisper_" + Random.Range(1, 4), p.EyePos - p.Forward * 0.3f, Bus.Effects, 0.9f, 0.85f, 0.3f, 4f);
             yield return Game.UI.Fade(1f, 1.4f);   // the hands close her eyes
             yield return new WaitForSeconds(1.2f);
+            if (!StillThere(act, p)) yield break;
             act.Session.Sanity.Set(55f);
             p.Sink(0f, 0f);
             p.Unlock();
