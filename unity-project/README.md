@@ -1,38 +1,25 @@
-# Undertow: Echoes of Vanessa — Unity 6 HDRP (v1.0.0)
+# UNDERTOW: Echoes of Elis — Unity 6 HDRP (v2.0.0)
 
-Birinci şahıs, hikâye odaklı psikolojik korku oyunu. Dört bölüm (Lanetli Kalyon, Gemi Mezarlığı, Terk Edilmiş Liman, Batık Tapınak), üç son, on dil.
+Birinci şahıs, hikâye odaklı psikolojik korku oyunu. Prolog, dört perde (Merciful Requiem, Gemi Mezarlığı, Saltmere, Batık Tapınak), üç son, on dil.
 
 | | |
 |---|---|
 | Unity Editor | **6000.3.27f1** |
-| Render pipeline | HDRP **17.3.0** (core, shadergraph, vfx 17.3.0) |
-| Input | Input System 1.11.2 (yalnızca yeni sistem) |
-| Hedef | Windows x86-64, DirectX 11 (önce) / DirectX 12 |
-| Sürüm | `bundleVersion` 1.0.0 |
+| Render pipeline | HDRP **17.3.0** |
+| Input | Input System (yalnızca yeni sistem) |
+| Modeller | glTFast 6.18 (`Resources/Undertow/Models/*.glb`, 112 model) |
+| Hedef | Windows x86-64, DirectX 11 / DirectX 12 |
+| Sürüm | `bundleVersion` 2.0.0 |
 
 ## Durum — dürüst özet
 
-**1.0.0 (4 Aralık 2026) için not:** yağmur, konuşan karakterler (10 dilde 710 kayıt), gerçek insan figürleri, gemi içi iskelet, yeni parlaklık ekranı, Yeni Oyun girişi ve 10 dilde yazım denetimi bu sürümde. Derleme kapısı oyun ve editörde **0 hata, 0 uyarı**, 53/53 mantık testi, başsız benzetim yeniden koştu. Unity'nin kendisiyle build ve gerçek bilgisayarda oynanış burada yapılamadı. Ayrıntı: `CHANGES.md` → 1.0.0.
-
-**0.4.0 ve 0.5.0 (1 Aralık 2026) için not:** 201 kontrollü başsız benzetim sonucu **0.3.3 koduna** aittir; benzetim 0.5.0 koduyla yeniden koşulmadı. 0.5.0'da derleme kapısı Unity'nin gerçek kaynak koduna karşı yeniden kuruldu: oyun ve editör yapılandırması **0 hata, 0 uyarı**; 53 mantık testi geçti. Ayrıntı: `CHANGES.md` → 0.5.0 → "Bu sürümde ne çalıştırıldı". 1.0.0 için kalan işler: `KNOWN_ISSUES.md`.
-
-**Yapıldı ve burada doğrulandı**
-
-- Bütün oyun kodu yeniden yazıldı: `Undertow.Logic` (Unity'den bağımsız saf C#), `Undertow.Runtime`, `Undertow.Editor`, `Undertow.Tests.EditMode`.
-- Derleme kapısı: kod, Unity 6000.3.27f1 / HDRP 17.3.0 / Input System 1.11.2 / uGUI kaynaklarından üretilmiş API taslaklarına karşı derlendi. **Oyun (player) ve editör yapılandırmasında 0 hata, 0 uyarı.**
-- Mantık testleri: **53/53 geçti.** Bunlar .NET 8 üzerinde, kendi küçük test koşucumla çalıştı; Unity'nin Test Runner'ında değil. Aynı testler Unity'de `Window > General > Test Runner > EditMode` altında da var.
-- **Başsız benzetim (0.3.3):** oyunun kendi kodu, Unity'nin yerine geçen ekransız bir benzetimde çalıştırıldı — açılış, bütün menüler, dört bölümün kurulması, Yeni Oyun'dan jeneriğe üç tam oynanış (üç son), 4:3 / 5:4 / 16:10 / 21:9 ve 10 dilde taşma denetimi, klavye-fare kontrolleri, kayıt ve Devam Et. **201 kontrolün hepsi geçti.** Bu, kodun takılmadan baştan sona çalıştığını gösterir; görüntüyü, sesi ve kare hızını göstermez.
-- Hikâye yürüyüşü: dört bölümün bütün dalları (Echo/Mimic yolu, cevap/sessizlik, iki ninni seçimi) mantık katmanında baştan sona oynatıldı.
-- Yerelleştirme: 10 dilin her biri 753 anahtarın tamamını içeriyor; yer tutucular, not uzunlukları ve kritik ipuçları test ediliyor.
-
-**Yapılmadı / burada yapılamaz**
-
-- Proje **Unity Editor'de açılmadı.** Bu ortamda Unity ve GPU yok. 0.3.0–0.3.2 build'leri Unity Build Automation ile alınıp bulut bilgisayarda açıldı (pembe ekran 0.3.1'de, takılan parlaklık ekranı 0.3.2'de düzeldi). **0.3.3, 0.4.0, 0.5.0, 0.6.0 ve 1.0.0 henüz gerçek bir makinede açılmadı.** Hata çıkarsa F3 panelinin fotoğrafını ya da hata metnini gönder.
-- Performans, görüntü kalitesi ve ses karışımı gerçek donanımda ölçülmedi. 0.3.3 ışık birimini düzeltti; sahneler öncekinden belirgin biçimde karanlık (Ayarlar → Görüntü → Parlaklık).
-- Seslendirme: 71 replik 10 dilde açık kaynaklı konuşma sentezi ile (gerçek oyuncu kaydı değil). Müzik, yağmur ve efektler oyun için üretildi (telifsiz, özgün).
+- 2.0.0 bu ortamda **Unity ile derlenmedi ve oynanmadı** (Unity ve ekran kartı yok). C# kodu sözdizimi denetiminden geçti (101 dosya, 0 hata); her API çağrısı gerçek tanımına karşı elle kontrol edildi. İlk açılışta derleme hatası çıkabilir: hata metnini ya da F3 panelinin fotoğrafını gönder.
+- 10 dilin her biri 1004 anahtarın tamamını içeriyor; yer tutucular ve not uzunlukları Python kopyasıyla denetlendi. EditMode testleri Unity'de çalıştırılmadı.
+- Seslendirme açık kaynaklı konuşma sentezi (Piper) ile; her dilde İngilizce ses, kendi dilinde altyazı.
 - Türkçe dışındaki 8 dil yapay zekâ taslağıdır; yayından önce anadili konuşan biri okumalı.
+- Steam: başarımlar ve bulut kayıt kodu hazır, Steamworks.NET paketi eklenince devreye girer (`docs/steam/README.md`).
 
-Ayrıntılı liste: [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md). Bu sürümde neyin değiştiği: [`CHANGES.md`](CHANGES.md).
+Ayrıntı: [`../CHANGELOG.md`](../CHANGELOG.md), [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md).
 
 ## Sanal makinede test hakkında (önemli)
 
@@ -61,12 +48,15 @@ HDRP, compute shader destekleyen **gerçek bir DirectX 11/12 ekran kartı** iste
 |---|---|---|
 | Yürü | W A S D ya da ok tuşları | Sol çubuk |
 | Bak | Fare | Sağ çubuk |
-| Kullan / al | E ya da sol tık | A |
+| Kullan / al / saklan | E ya da sol tık | A |
 | Fener | F | Y |
 | Dinle (basılı tut) | Q ya da sağ tık | LT |
+| Nefes tut (saklanırken) | Boşluk | RT |
 | Koş | Sol Shift | Sol çubuğa bas |
 | Eğil | C ya da Sol Ctrl | B |
-| Günlük | Tab ya da J | Select |
+| Envanter (3D inceleme) | Tab ya da I | Select |
+| Günlük | J | D-pad sağ |
+| Telsiz | R | D-pad sol |
 | Duraklat | Esc | Start |
 | Fotoğraf modu | P | D-pad aşağı |
 | Arayüzü gizle | H | D-pad yukarı |
@@ -74,17 +64,17 @@ HDRP, compute shader destekleyen **gerçek bir DirectX 11/12 ekran kartı** iste
 
 Tuşlar Ayarlar → Kontroller'den değiştirilebilir. **F3** kare hızını, ekran kartını, çözünürlüğü, bulunulan odayı ve son hatayı gösterir; sorun bildirirken bu panelin fotoğrafı yeterlidir.
 
-0.3.2'deki dokunmatik test tuşları 0.3.3'te kaldırıldı (git geçmişinde: `495d24a`).
 
 ## Oyunda neler var
 
-- **Dünya:** Sahneler boş kabuktur; dört bölümün 3B dünyası oyun açılırken koddan kurulur (`WorldBuilder` → geometri, dekor, eşyalar, engeller, ışık). Kalyonun gövdesi, direkleri, top güvertesi, kamaraları; enkaz labirenti, kıyı, çadır, çan teknesi; 1724 limanı, saat kulesi, Vali'nin konağı, aynalı salon; batık tapınak, balina galerisi, sunak.
-- **Sistemler:** fener ve yağ, gizli akıl sağlığı (bulanıklık, fısıltı, kalp atışı, görmediğinde yer değiştiren eşyalar), dinleme ile yön bulma, Echo/Mimic sesleri, takılınca çocuğun sesiyle gelen ipuçları, kontrol noktalı kayıt (3 yuva), bölüm seçimi.
-- **Bulmacalar:** beş çan (La-Mi-Do-Mi-La), kasa/halka, fener sayısı–nota, üç kadran (11:40 · 03:17 · 06:05), dört ayna ışın yolu, sunak ve son seçim.
-- **Sonlar:** Cevap, Yüzey, Akıntı; ana menüde gizli dördüncü ninni.
-- **Ayarlar:** dil (anında değişir), altyazı boyutu/arka planı, konuşmacı adları, ses açıklamaları, yön okları, FOV (70–120°), kafa sallanması, ekran sarsıntısı, hareket bulanıklığı, akıl sağlığı efekt şiddeti, koş/eğil/dinle aç-kapa, mono ses, ses sınırlayıcı, tuş atama (klavye + kumanda), parlaklık ayar ekranı, ekran modu, çözünürlük, V-Sync, FPS sınırı, kalite, kenar yumuşatma, film greni, renk sapması, alan derinliği, sürüm numarası, **yayıncı modu** (dosya yolundaki kullanıcı adını gizler, ses tepelerini sınırlar).
-- **Fotoğraf modu:** zaman durur; FOV, yatış, pozlama, odak, 4 filtre; klavye ve kumanda; fotoğraflar `Resimler/Undertow` klasörüne.
-- **Ekstralar:** 28 başarım, çizim galerisi, görülen sonlar, müzik kutusu.
+- **Dünya:** sahneler boş kabuktur; prolog, Vera teknesi ve dört perdenin 3B dünyası oyun açılırken koddan kurulur (geometri, dekor, modeller, eşyalar, ışık, yağmur). Kalyonun kıçında rüzgârda dalgalanan Türk bayrağı, Saltmere malikânesinde simli İngiliz bayraklı tablo.
+- **Karakterler:** Elis, Vera (genç/yaşlı), Daniel (genç/yaşlı), Callum (dalgıç/maskeli), Kaptan Merrow, Hester (Keeper), Lord Ashcombe, Tamsin Pell, boğulmuş kız, dalgıç, Yaratık.
+- **Korku:** Keeper iz sürer, sesi duyar, ışığı görür; perde başına iki kovalamaca, çarpan kapılar. Saklanma (fıçı, dolap, ranza altı…), aralıktan bakış, nefes tutma, saklanma yerini arayan Keeper. Yaratık her perdede 5-6 kez: yüze atlama, arkada bir an, koridor sonunda, camda yosunlu el. Ağlama ve kanlı el izleri, Callum'un kask kamerası, ayna anları.
+- **Sistemler:** fener ve yağ, beyin simgeli akıl göstergesi, annenin yaşlanan sesiyle 10 telsiz çağrısı, 3D envanter, dinleme ile yön bulma, kameraya düşen yağmur damlaları, kontrol noktalı kayıt (3 yuva, yedekli güvenli yazma), bölüm seçimi.
+- **Bulmacalar:** beş çan, kanca ve iki kasa, fener–nota ve çan teknesi, saat kulesinin üç kadranı (11:40 · 03:17 · 06:05), dört ayna ve prizma, sunak ve son seçim.
+- **Sonlar:** Eve Dönüş, Kız Kardeş, Keeper.
+- **Ayarlar:** dil, altyazı, parlaklık ve gamma, FOV, kafa sallanması, ekran sarsıntısı, flaşları azalt, kamera yağmur damlaları, ses grupları, tuş atama (klavye + kumanda), ekran ve kalite ayarları, yayıncı modu.
+- **Ekstralar:** 37 başarım (Steam'e yansır), çizim galerisi, görülen sonlar, bölüm seçimi, jenerik.
 
 ## Diller
 
@@ -101,19 +91,17 @@ Tuşlar Ayarlar → Kontroller'den değiştirilebilir. **F3** kare hızını, ek
 
 ```
 Assets/_Project/
-  Scripts/Logic/     saf C#: içerik (4 bölüm), bulmacalar, akıl sağlığı, fener, sonlar, kayıt, yerelleştirme tablosu
+  Scripts/Logic/     saf C#: içerik (prolog + 4 perde), bulmacalar, akıl sağlığı, fener, sonlar, kayıt, yerelleştirme tablosu
   Scripts/Runtime/   Unity: dünya kurucu, oyuncu, ses, arayüz, sahne akışı
   Scripts/Editor/    kurulum, doğrulama, build, içe aktarma ayarları
   Tests/EditMode/    mantık + yerelleştirme testleri
-  Resources/Undertow/  Audio (OGG), Textures (JPG), Fonts (OFL), Loc (10 dil), UI
+  Resources/Undertow/  Audio (OGG), Models (GLB), Textures (JPG), Fonts (OFL), Loc (10 dil), UI, Writing
   Scenes/            6 boş sahne kabuğu (dünya koddan kurulur)
 ```
 
 `Resources/Undertow` içindeki dosyalar Git LFS'e girmez (iç içe `.gitattributes`); taze bir klondan oyun LFS indirmeden derlenir.
 
-## Eski teslim belgeleri
-
 
 ## Lisanslar
 
-Yazı tipleri SIL Open Font License 1.1 ile: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). Müzik, ses efektleri, dokular ve metinler bu oyun için üretildi.
+Yazı tipleri SIL Open Font License 1.1 ile: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). Karakter gövdeleri MakeHuman (CC0), model yükleyici glTFast, bayrak simgeleri flag-icons (MIT), sentetik sesler Piper (MIT, LibriTTS CC BY 4.0). Müzik, ses efektleri, dokular ve metinler bu oyun için üretildi.

@@ -1,36 +1,38 @@
-# Undertow: Echoes of Vanessa
+# UNDERTOW: Echoes of Elis
 
-*Fifteen years ago, Adrian's little sister vanished into the sea. Now her lullaby is calling from the deep — and something down there has learned to speak with her voice.*
+*1997. Sekiz yaşındaki Elis Whitlock, annesinin teknesi Vera'dan sise karışıp kayboldu. Annesi kırk yıl boyunca telsizin başında onu çağırdı, babası onu aramaya çıkıp hiç dönmedi. 2026'da maskeli bir dalgıç aynı sise iniyor ve kask kamerasında sarı yağmurluklu bir kız başını çeviriyor.*
 
 Birinci şahıs psikolojik korku oyunu · Windows / Steam · Unity 6 HDRP · 10 dil · LenstedReal
 
 ## Oyun
 
-Oyunun tamamı [`unity-project/`](unity-project/) klasöründe: Unity **6000.3.27f1**, HDRP 17.3.0, sürüm **2.0.0**. Açma, build alma ve güncel durum: [`unity-project/README.md`](unity-project/README.md).
+Oyunun tamamı [`unity-project/`](unity-project/) klasöründe: Unity **6000.3.27f1**, HDRP 17.3.0, sürüm **2.0.0**. Açma, build alma ve kontroller: [`unity-project/README.md`](unity-project/README.md).
+
+- **Prolog "Sinyal" (2026):** maskeli dalgıcın yeşil kask kamerası, sisteki kalyon.
+- **I. Merciful Requiem:** Vera teknesinden lanetli kalyona; Kaptan Silas Merrow'un gemisi, beş çan.
+- **II. Gemi mezarlığı:** yılların enkazı, babanın kampı, Tamsin Pell'in teknesi.
+- **III. Saltmere:** boğulmuş liman kasabası, şapelde baba, Lord Ashcombe'un malikânesi, saat kulesi.
+- **IV. Batık tapınak:** heykelin mızrağı, Callum'un kamerası, Keeper olmaya başlayan Elis.
+- **Üç son:** Eve Dönüş, Kız Kardeş, Keeper.
+
+İki kötü varlık var: Elis'i kovalayan **Keeper** (Hester Merrow) ve karanlıktan aniden atlayan **Yaratık**.
 
 ## Belgeler
 | Dosya | İçerik |
 |---|---|
-| [`docs/01_STORY_BIBLE.md`](docs/01_STORY_BIBLE.md) | Hikâyenin tamamı, karakterler, kronoloji, 4 Act, 3 son, ipucu haritası, ninni (**spoiler**) |
+| [`docs/01_STORY_BIBLE.md`](docs/01_STORY_BIBLE.md) | Hikâyenin tamamı, karakterler, kronoloji, perdeler, sonlar (**spoiler**) |
 | [`CHANGELOG.md`](CHANGELOG.md) | 2.0.0 sürüm notları |
-| [`unity-project/CHANGES.md`](unity-project/CHANGES.md) | Önceki sürümlerin değişiklikleri |
-| [`docs/steam/`](docs/steam/) | Steam görselleri, mağaza metni, başarımlar ve Steam Cloud kurulumu |
+| [`unity-project/CHANGES.md`](unity-project/CHANGES.md) | Önceki sürümlerin (0.3–1.0) değişiklikleri |
+| [`docs/steam/`](docs/steam/) | Steam görselleri, mağaza metni (TR/EN), başarımlar, Steam Cloud kurulumu |
 | [`unity-project/KNOWN_ISSUES.md`](unity-project/KNOWN_ISSUES.md) | Bilinen durumlar ve sınırlar |
 
 ## Durum
-- [x] Story Bible, oyun tasarımı, prototip denetimi
-- [x] Unity 6 HDRP projesi: dört bölüm, üç son, 10 dil, ayarlar, fotoğraf modu (0.3.0)
-- [x] Unity Build Automation ile ilk Windows build'i (0.3.0): açıldı, sesler çalıştı, ekran pembe kaldı → 0.3.1'de düzeltildi
-- [x] 0.3.1: görüntü doğru; 0.3.2: tıklanabilir menüler ve geçici dokunmatik test tuşları
-- [x] 0.3.3: klavye + fareye dönüş (dokunmatik tuşlar kaldırıldı), başsız benzetimle baştan sona hata taraması, eski bilgisayarlar için otomatik kalite ve F3 tanı paneli
-- [x] 0.4.0: eski bilgisayarlar için grafik ayarları ve çizim ölçeği, donmayan aşamalı yükleme, dünyadaki yazıların düzeltilmesi (10 dilde), genişletilmiş emeği geçenler
-- [x] 0.5.0: menüden önce açılış sahnesi, oyunun kendi fare imleci
-- [x] 0.6.0: 2048'lik dokular, yelkenler, fener ışığı, liman fırtınası, Adrian'ın altyazılı tepkileri (10 dil), az bellek koruması ve çökme sonrası güvenli açılış
-- [x] 1.0.0: yağmur ve ıslak zeminler, konuşan karakterler (10 dilde 710 kayıt), insan figürleri, gemi içi iskelet, yırtık yelkenler, parlaklık ekranı, Yeni Oyun girişi, 10 dilde yazım denetimi, başsız benzetim
-- [ ] 1.0.0'ın gerçek ekran kartlı bir Windows bilgisayarda oynanış testi
+- [x] 0.3–1.0: Unity 6 HDRP projesi, dört bölüm, üç son, 10 dil, ayarlar, fotoğraf modu, yağmur, konuşan karakterler
+- [x] 2.0.0: yeni hikâye (Echoes of Elis), yeni açılış ve menü, baştan kurulan dört perde, prolog, 112 model, Keeper kovalamacaları, saklanma, Yaratık korkutmaları, 3D envanter, telsiz, Steam başarımları, 10 dilde tam metin
+- [ ] 2.0.0'ın Unity'de derlenmesi ve gerçek ekran kartlı bir Windows bilgisayarda oynanış testi
 - [ ] Gerçek oyuncu kaydı (seslendirme), 8 dilin anadili kontrolü
-- [ ] Steam sayfası + demo, Next Fest
+- [ ] Steamworks.NET paketinin eklenmesi, Steam sayfası + demo, Next Fest
 
 ## Geçmiş
 
-İlk tarayıcı prototipi (React + three.js) 20 Kasım 2026'da repodan kaldırıldı; dört bölümün yerleşimi ve bulmacaları Unity'ye taşınmıştı. Kodu git geçmişinde duruyor (`19ff2e2` ve öncesi).
+Oyun 1.0.0'a kadar *Undertow: Echoes of Vanessa* adıyla geliştirildi; 2.0.0'da hikâye ve dünya baştan yazıldı. Kayıt klasörü ve ürün kimliği aynı kaldı. İlk tarayıcı prototipinin kodu git geçmişinde duruyor (`19ff2e2` ve öncesi).

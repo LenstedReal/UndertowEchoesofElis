@@ -1,3 +1,15 @@
+# Bilinen durumlar ve sınırlar — v2.0.0 (6 Aralık 2026)
+
+- 2.0.0 Unity ile derlenmedi ve oynanmadı (bu ortamda Unity ve ekran kartı yok). İlk açılışta derleme hatası çıkabilir.
+- Karakterlerin duruşu ve ölçeği, kodla kurulan mekânların görüntüsü, dalgalanan bayrak, korkutma zamanlamaları ve
+  ses karışımı gerçek bilgisayarda görülmeli.
+- Boğulmuş kız, dalgıç ve Yaratık görselden üretilmiş derin kabartma modellerdir; oyunda her zaman oyuncuya döner.
+- Steam başarımları ve Steam Cloud, Steamworks.NET paketi eklenene kadar yalnızca yerelde çalışır.
+- Seslendirme sentetik (İngilizce); 8 dilin metni yapay zekâ taslağıdır.
+- EditMode testleri Unity Test Runner'da çalıştırılmadı.
+
+Aşağısı 1.0.0'ın kaydıdır.
+
 # Bilinen durumlar ve sınırlar — v1.0.0 (4 Aralık 2026)
 
 Bu liste, yapılmamış ya da burada doğrulanamamış her şeyi açıkça yazar.
