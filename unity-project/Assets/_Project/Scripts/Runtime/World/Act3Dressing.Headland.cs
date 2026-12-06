@@ -56,7 +56,8 @@ namespace Undertow
             Flame(w, "hall_chandelier", chPos + Vector3.up * 0.2f, 700f, 14f, false, 0.08f);
             // the grand stair along the south wall, up to a landing where His Lordship still stands
             for (int i = 0; i < 10; i++)
-                w.Kit.Box("a3_mhall", "stone", new Vector3(32.4f + i * 0.4f, f + 0.16f + i * 0.32f, 49.2f), new Vector3(0.4f, 0.32f + i * 0.64f, 2.2f) - new Vector3(0, i * 0.32f, 0), Quaternion.identity, true);
+                // each step a block from the floor to its tread: 0.32 m rises (the old blocks rose 0.48 m a step, too high to climb)
+                w.Kit.Box("a3_mhall", "stone", new Vector3(32.4f + i * 0.4f, f + 0.16f * (i + 1), 49.2f), new Vector3(0.4f, 0.32f * (i + 1), 2.2f), Quaternion.identity, true);
             w.Kit.Box("a3_mhall", "stone", new Vector3(37.9f, f + 1.6f, 49.2f), new Vector3(3.0f, 3.2f, 2.2f), true);
             w.Kit.Box("a3_mhall", "wood_dark", new Vector3(34.4f, f + 2.4f, 50.33f), new Vector3(4.4f, 0.08f, 0.08f), Quaternion.Euler(0, 0, 38));
             for (int i = 0; i < 8; i++)
@@ -185,7 +186,7 @@ namespace Undertow
             float f = MF;
             // dead box hedges in squares, a dry fountain, a swing on a dead tree
             foreach (var (c, sx, sz) in new[] { (new Vector3(45.6f, f, 70.0f), 2.4f, 4.0f), (new Vector3(53.0f, f, 74.4f), 4.6f, 1.4f) })
-                w.Kit.Box("a3_garden", "algae", c + Vector3.up * 0.45f, new Vector3(sx, 0.9f, sz), Quaternion.identity, true);
+                w.Kit.Box("a3_garden", "hedge", c + Vector3.up * 0.45f, new Vector3(sx, 0.9f, sz), Quaternion.identity, true);
             var fountain = new PropMesh();
             fountain["stone"].Lathe(Vector3.zero, Quaternion.identity, new[] { new Vector2(1.2f, 0f), new Vector2(1.25f, 0.45f), new Vector2(1.05f, 0.5f), new Vector2(1.0f, 0.1f) }, 20);
             fountain["stone"].Cylinder(Vector3.zero, Quaternion.identity, 1.4f, 0.15f, 0.12f, 10);

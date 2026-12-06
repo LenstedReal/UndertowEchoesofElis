@@ -199,6 +199,7 @@ namespace Undertow
             foreach (var r in World.Act.Rooms)
             {
                 if (!r.Rect.Contains(p.x, p.z)) continue;
+                if (!Session.RoomOpen(r)) continue;   // a room still shut (the sea stairs, the hatch stair) is no place to be
                 float dy = p.y - r.FloorAt(p.x, p.z);
                 if (dy > -1.2f && dy < 3.5f) return true;
             }

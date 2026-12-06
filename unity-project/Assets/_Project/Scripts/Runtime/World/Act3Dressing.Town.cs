@@ -33,7 +33,9 @@ namespace Undertow
                 w.Kit.B("harbour", "rope", 0.3f).Rope(new Vector3(x, 0.45f, 0.8f), new Vector3(x + (x < 12 ? -1.2f : 1.2f), WL - 0.1f, -2.2f), 0.2f, 0.035f, 8);
             }
             // the galleon that brought her here, at anchor in the fog: the Merciful Requiem
-            var gal = ModelLib.Place("kalyon", w.Root, new Vector3(-30f, -2.2f, -44f), Yaw(62f), new Vector3(0f, 0f, 40f), false);
+            // (2.0.0 play-test: the 'kalyon' model is a flat picture card; from the town and the chapel windows it read as a
+            // floating board with a painted flag. Here the galleon is always the built hull, which has depth from every side.)
+            GameObject gal = null;
             if (gal == null)
             {
                 var hull = new PropMesh();

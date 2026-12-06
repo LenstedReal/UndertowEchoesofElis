@@ -215,7 +215,7 @@ namespace Undertow
             W(2, "a2_e", "kasa", 0.85f, 0.85f, 0.85f),
             W(2, "a2_hulk", "flama_zipkin", 0.9f, 1.6f, 0.2f, false),
             W(2, "a2_cove", "sandalye", 0.45f, 0.95f, 0.45f),          // someone kept a fire and a chair for him
-            O(2, "kalyon", 30f, 0, 0.35f, 26f, -1.2f, 80f),            // the Merciful Requiem, far off in the fog
+            // (the flat 'kalyon' picture card is no longer placed: it read as a floating board with a painted flag)
             O(2, "kurtarma_gemisi", 35f, 1, 0.55f, 24f, -2.2f, -15f),  // the rescue ship of 2026: it found the fog
             O(2, "batik_govde", 22f, 0, 0.7f, 14f, -1.5f, 10f),
             O(2, "vera_tekne", 13f, 1, 0.12f, 14f, -0.9f, 30f),       // the family's boat, 1997, Dad came in it

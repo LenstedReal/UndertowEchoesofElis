@@ -96,7 +96,8 @@ namespace Undertow
             new MatDef { Name = "velvet", Tex = "cloth", Color = new Color(0.26f, 0.05f, 0.06f), Smooth = 0.18f },
             new MatDef { Name = "candle", Color = new Color(0.9f, 0.86f, 0.74f), Smooth = 0.42f },
             new MatDef { Name = "bone", Color = new Color(0.78f, 0.74f, 0.66f), Smooth = 0.3f },
-            new MatDef { Name = "algae", Color = new Color(0.08f, 0.2f, 0.16f), Smooth = 0.5f, Emission = new Color(0.2f, 1f, 0.85f), EmissionNits = 0.6f },
+            new MatDef { Name = "algae", Color = new Color(0.08f, 0.2f, 0.16f), Smooth = 0.5f, Emission = new Color(0.2f, 1f, 0.85f), EmissionNits = 0.15f },   // a faint glow; 0.6 read as a teal block on weak screens
+            new MatDef { Name = "hedge", Tex = "cloth", Color = new Color(0.17f, 0.16f, 0.1f), Smooth = 0.05f },   // dead box hedge: brown-green, no glow
             new MatDef { Name = "flame", Color = new Color(1f, 0.6f, 0.2f), Emission = new Color(1f, 0.55f, 0.16f), EmissionNits = 40f, Smooth = 0f },
             new MatDef { Name = "ember", Color = new Color(0.2f, 0.06f, 0.02f), Emission = new Color(1f, 0.32f, 0.08f), EmissionNits = 6f, Smooth = 0.1f },
             new MatDef { Name = "glow_warm", Color = new Color(1f, 0.85f, 0.6f), Emission = new Color(1f, 0.72f, 0.42f), EmissionNits = 12f, Smooth = 0.2f },

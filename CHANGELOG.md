@@ -27,6 +27,10 @@ Baştan yenilenmiş oyun: yeni hikâye, yeni açılış ve menü, yeniden kurula
   katı (kapı ağızları, hikâye eşyaları ve dar geçitler serbest kalır; Keeper eskisi gibi hareket eder).
 - Kapıların önü serbest: katı hale gelen eşyalar kapı ağzının 2,4 m önüne konmaz, kapı 1,7 m'den açılır
   (1. perdede cerrahın kamarasının kapısı açılmıyordu).
+- 3. perde: malikânedeki büyük merdiven çıkılabiliyor (basamaklar 0,48 m yükseliyordu, Lord'un beklediği sahanlığa
+  çıkılamıyordu); bahçedeki kuru çitler artık parlayan turkuaz kutu değil; uzaktaki kalyon düz bir resim kartı
+  (havada duran tahta ve boyalı bayrak gibi görünüyordu) yerine derinliği olan gövdeyle; 2. perdedeki kart kaldırıldı.
+- Sınır koruması kapalı odaları da dışarı sayar: açılmamış bir odaya kayan oyuncu son güvenli noktasına döner.
 - Eğilerek geçilen yerler: 1. perde alt güverte koridoru, 2. perde Karanlık Geçit ve 4. perde gelgit tünelinde yola
   devrilmiş bir kiriş var; altından ancak eğilerek (Ctrl) geçilir, ayaktayken kısa bir ipucu çıkar.
 - Perde geçişlerinde bir önceki perdenin bütün modelleri, dokuları ve malzemeleri bellekten atılır; zayıf
