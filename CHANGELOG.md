@@ -33,6 +33,8 @@ Baştan yenilenmiş oyun: yeni hikâye, yeni açılış ve menü, yeniden kurula
 - Sınır koruması kapalı odaları da dışarı sayar: açılmamış bir odaya kayan oyuncu son güvenli noktasına döner.
 - Görüntü: gölgelerde soğuk, ışıklarda sıcak hafif renk dengesi; normal haritaların çatlaklarını koyulaştıran mikro gölge
   (Düşük ve üstü); temas gölgeleri artık Orta kalitede de açık; parıltı (bloom) kalitesi kademeye göre.
+- Kullanılmayan modeller oyuna girdi: 1997'deki genç Vera (1. perde, kıç güvertesinde bakınca kaybolan bir görüntü),
+  genç Daniel (2. perde, kendi kampının küpeştesinde) ve ambar merdiveni (3. perde, depoda duvara dayalı, katı).
 - Eğilerek geçilen yerler: 1. perde alt güverte koridoru, 2. perde Karanlık Geçit ve 4. perde gelgit tünelinde yola
   devrilmiş bir kiriş var (yerden 1,15 m); altından ancak eğilerek (Ctrl) geçilir, ayaktayken kısa bir ipucu çıkar.
 - Perde geçişlerinde bir önceki perdenin bütün modelleri, dokuları ve malzemeleri bellekten atılır; zayıf

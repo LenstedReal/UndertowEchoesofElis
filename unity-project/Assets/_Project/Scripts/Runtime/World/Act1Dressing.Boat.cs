@@ -280,6 +280,10 @@ namespace Undertow
         {
             // Captain Merrow came back to his ship to wait for Hester, and lay down in his box bed to wait.
             CharacterStage.Spawn("karakter_merrow", w.Root, new Vector3(4.62f, 0.5f, 102.15f), 0f, StagePose.Lie, StageMode.Still);
+            // Mum as she was that night, at the far rail of the stern deck, facing the girl coming over the side:
+            // the thing that wears her voice. Gone the moment she is looked at, before any word.
+            if (!state.Has("a1_log_stern"))
+                CharacterStage.Spawn("karakter_vera_genc", w.Root, new Vector3(14.6f, 0f, 1.6f), -120f, StagePose.Stand, StageMode.Ghost);
 
             // Tamsin, for a moment, inside the cabin across the corridor once the bells have opened its door
             System.Action<ActRuntime> tamsin = rt =>

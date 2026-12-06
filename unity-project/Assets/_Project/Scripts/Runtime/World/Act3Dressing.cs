@@ -111,6 +111,9 @@ namespace Undertow
             Chapel(w, state);
             Well(w, state);
             SeaStairs(w, state);
+            // a long ladder leaning on the west wall of the warehouse, up to the shuttered loft (solid: it is in the room)
+            var ladderAt = new Vector3(-10.4f, 0f, 39.3f);
+            if (DressUtil.Clear(w, ladderAt, 1.5f)) ModelLib.Place("merdiven", w.Root, ladderAt, Yaw(-90f), new Vector3(0f, 3.0f, 0f), true);
             Characters(w, state);
             Footprints(w);
             Sounds(w);

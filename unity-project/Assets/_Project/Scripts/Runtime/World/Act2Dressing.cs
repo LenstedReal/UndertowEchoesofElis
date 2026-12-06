@@ -386,6 +386,8 @@ namespace Undertow
             var rng = _rng;
             float y = r.Floor;
             var rc = r.Rect;
+            // Dad as he was in 1997, at the rail of his own camp looking out for her: gone the moment he is looked at
+            CharacterStage.Spawn("karakter_daniel_genc", w.Root, new Vector3(rc.X + 1.2f, y, rc.MaxZ - 1.4f), -90f, StagePose.Stand, StageMode.Ghost);
             // the hulk itself: black sides down into the sea under the deck
             var hull = w.Kit.B("a2_camp", "hull_dark", 2.4f);
             float x0 = rc.X - 0.15f, x1 = rc.MaxX + 0.15f + 5f, z0 = rc.Z - 0.15f, z1 = rc.MaxZ + 0.15f;   // the hull runs on under the tent
