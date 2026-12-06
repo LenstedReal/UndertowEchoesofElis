@@ -118,8 +118,10 @@ namespace Undertow
             var style = dressing.Style(w);
             GeometryBuilder.Build(w.Kit, w.Level, style);
             dressing.Dress(w, state);
+            SolidPass.Apply(w);    // baked furniture that stands in the way gets a collider; low beams to crouch under
             ItemFactory.SpawnAll(w, state);
             BlockerFactory.SpawnAll(w, state);
+            RoomSeal.SealAll(w);   // rooms that open on a flag cannot be entered from any side before
             dressing.Light(w, state);
             Rain.Attach(w);      // the storm of Acts I-III (drips only in Act IV)
             if (finishMeshes) w.Kit.Finish();

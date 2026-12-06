@@ -245,6 +245,7 @@ msg.oil_added = Aceite +{0}
 msg.oil_full = Tu farol ya está lleno.
 msg.crates_reset = Las cajas se deslizan de vuelta a donde estaban.
 msg.mercy_oil = En la oscuridad, tu mano encuentra un poco de aceite.
+msg.crouch_under = Agáchate para pasar por debajo.
 msg.rescued_dark = Algo te arrastró de vuelta hacia la luz.
 msg.rescued_fell = Vuelves en ti, empapada, en un lugar por el que ya pasaste.
 msg.bells_solved_1 = Las campanas y la caja coinciden. Al otro lado del pasillo, una puerta se abre.

@@ -245,6 +245,7 @@ msg.oil_added = Lampenöl +{0}
 msg.oil_full = Deine Laterne ist schon voll.
 msg.crates_reset = Die Kisten gleiten an ihren Ausgangsort zurück.
 msg.mercy_oil = Im Dunkeln findet deine Hand ein wenig Öl.
+msg.crouch_under = Duck dich, um darunter durchzukommen.
 msg.rescued_dark = Etwas hat dich zurück zum Licht gezerrt.
 msg.rescued_fell = Du kommst zu dir, durchnässt, an einem Ort, an dem du schon warst.
 msg.bells_solved_1 = Die Glocken und die Spieluhr stimmen überein. Gegenüber im Gang springt eine Tür auf.

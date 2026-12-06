@@ -258,6 +258,7 @@ msg.oil_added = Lamp oil +{0}
 msg.oil_full = Your lantern is already full.
 msg.crates_reset = The crates slide back to where they started.
 msg.mercy_oil = In the dark, your hand finds a little oil.
+msg.crouch_under = Crouch to get under.
 msg.rescued_dark = Something dragged you back towards the light.
 msg.rescued_fell = You come to, soaked, somewhere you have been before.
 msg.bells_solved_1 = The bells and the box agree. Across the corridor, a door unlocks.

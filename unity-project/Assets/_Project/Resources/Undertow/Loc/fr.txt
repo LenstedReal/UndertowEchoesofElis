@@ -245,6 +245,7 @@ msg.oil_added = Huile +{0}
 msg.oil_full = Votre lanterne est déjà pleine.
 msg.crates_reset = Les caisses glissent jusqu'à leur place de départ.
 msg.mercy_oil = Dans le noir, votre main trouve un peu d'huile.
+msg.crouch_under = Baissez-vous pour passer dessous.
 msg.rescued_dark = Quelque chose vous a ramené vers la lumière.
 msg.rescued_fell = Vous reprenez vos esprits, trempée, quelque part où vous êtes déjà passée.
 msg.bells_solved_1 = Les cloches et la boîte s'accordent. De l'autre côté du couloir, une porte se déverrouille.

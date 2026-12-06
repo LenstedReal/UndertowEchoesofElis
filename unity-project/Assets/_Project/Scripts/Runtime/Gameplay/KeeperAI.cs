@@ -296,6 +296,8 @@ namespace Undertow
             _cc.center = new Vector3(0, 1.05f, 0);
             _cc.stepOffset = 0.4f;
             _cc.slopeLimit = 50f;
+            // the furniture made solid in 2.0.0 and the low beams are the player's obstacles, not hers
+            foreach (var c in SolidPass.Colliders) if (c != null) Physics.IgnoreCollision(_cc, c, true);
             // doors open for her (SwingDoor); she never snags on a leaf that is still swinging
             foreach (var d in FindObjectsByType<SwingDoor>(FindObjectsSortMode.None))
                 foreach (var c in d.GetComponentsInChildren<Collider>(true)) Physics.IgnoreCollision(_cc, c, true);

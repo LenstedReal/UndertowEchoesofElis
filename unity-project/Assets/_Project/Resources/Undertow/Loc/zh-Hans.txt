@@ -245,6 +245,7 @@ msg.oil_added = 灯油 +{0}
 msg.oil_full = 你的提灯已经满了。
 msg.crates_reset = 箱子滑回了原来的位置。
 msg.mercy_oil = 黑暗中，你的手摸到了一点灯油。
+msg.crouch_under = 蹲下才能钻过去。
 msg.rescued_dark = 有什么东西把你拖回了光亮处。
 msg.rescued_fell = 你浑身湿透地醒来，这里是你来过的地方。
 msg.bells_solved_1 = 钟声与音乐盒合上了拍子。走廊对面，一扇门开了锁。

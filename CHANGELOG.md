@@ -21,6 +21,12 @@ Baştan yenilenmiş oyun: yeni hikâye, yeni açılış ve menü, yeniden kurula
   sarılı durur; açık yelken oyuncunun başladığı yerde gözünün önünü kapatmaz.
 
 **Mekânlar**
+- 1. perdede ambar kapağı açılmadan ambara inilemiyor: kapağın örtmediği merdiven boşluğuna güverteden atlanabiliyordu.
+  Bir bayrakla açılan her oda (1. perde kapak merdiveni, 3. perde deniz merdiveni) açılana kadar her yönden kapalı.
+- Eşyaların içinden geçilmiyor: yere basan, yolu kesecek büyüklükteki masa, fıçı, sandık, raf gibi eşyalar artık
+  katı (kapı ağızları, hikâye eşyaları ve dar geçitler serbest kalır; Keeper eskisi gibi hareket eder).
+- Eğilerek geçilen yerler: 1. perde alt güverte koridoru, 2. perde Karanlık Geçit ve 4. perde gelgit tünelinde yola
+  devrilmiş bir kiriş var; altından ancak eğilerek (Ctrl) geçilir, ayaktayken kısa bir ipucu çıkar.
 - Perde geçişlerinde bir önceki perdenin bütün modelleri, dokuları ve malzemeleri bellekten atılır; zayıf
   ekran kartlarında 3. perdenin dakikalarca yüklenip donması buna bağlıydı.
 - "Çok düşük" kalitede önemli ışıklar küçük bir gölge bırakır: gölgesiz eşyalar havada duruyormuş gibi görünüyordu.

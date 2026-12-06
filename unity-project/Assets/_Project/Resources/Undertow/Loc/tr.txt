@@ -258,6 +258,7 @@ msg.oil_added = Lamba yağı +{0}
 msg.oil_full = Fenerin zaten dolu.
 msg.crates_reset = Kasalar başladıkları yere geri kayıyor.
 msg.mercy_oil = Karanlıkta elin biraz yağ buluyor.
+msg.crouch_under = Geçmek için eğil.
 msg.rescued_dark = Bir şey seni ışığa doğru geri sürükledi.
 msg.rescued_fell = Sırılsıklam kendine geliyorsun. Burayı tanıyorsun.
 msg.bells_solved_1 = Çanlar ve kutu aynı şarkıyı söylüyor. Koridorun karşısında bir kapının kilidi açılıyor.

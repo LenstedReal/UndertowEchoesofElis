@@ -29,6 +29,7 @@ namespace Undertow
 
         float _yaw, _pitch;
         float _height = StandHeight, _eye = StandEye;
+        float _beamHintCd;
         bool _crouch, _sprintLatched;
         Vector3 _vel;
         float _vy;
@@ -350,6 +351,13 @@ namespace Undertow
             if ((flags & CollisionFlags.Sides) != 0 && Speed < _vel.magnitude * 0.5f) _vel = Vector3.Lerp(_vel, hv, 0.5f);
             // fell off the world somehow: back to the last safe point
             if (transform.position.y < Rt.KillY) Rt.Rescue("fell");
+            // a low beam ahead and she is standing: say once in a while that the way is under it
+            _beamHintCd -= dt;
+            if (!_crouch && _beamHintCd <= 0f && SolidPass.Beams.Count > 0 && SolidPass.NearestBeam(transform.position) < 0.9f)
+            {
+                _beamHintCd = 25f;
+                Game.UI.Hud.Message(Game.Input.Tag(Game.Input.Crouch) + "  " + Game.Loc["msg.crouch_under"], 3.5f);
+            }
             // footsteps
             if (Body.isGrounded && Speed > 0.4f)
             {

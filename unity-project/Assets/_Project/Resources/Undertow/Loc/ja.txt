@@ -245,6 +245,7 @@ msg.oil_added = ランタンの油 +{0}
 msg.oil_full = ランタンはもう満タンだ。
 msg.crates_reset = 箱が元の場所へ滑り戻った。
 msg.mercy_oil = 暗闇の中で、手が少しの油を探り当てた。
+msg.crouch_under = しゃがんでくぐろう。
 msg.rescued_dark = 何かが、きみを光の方へ引き戻した。
 msg.rescued_fell = ずぶ濡れで気がつく。見覚えのある場所だ。
 msg.bells_solved_1 = 鐘とオルゴールの音が重なった。廊下の向こうで、扉の鍵が外れた。

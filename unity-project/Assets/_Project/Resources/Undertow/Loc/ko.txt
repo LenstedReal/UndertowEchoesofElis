@@ -245,6 +245,7 @@ msg.oil_added = 랜턴 기름 +{0}
 msg.oil_full = 랜턴이 이미 가득 찼다.
 msg.crates_reset = 상자들이 처음 자리로 미끄러져 돌아간다.
 msg.mercy_oil = 어둠 속에서 손끝에 기름이 조금 잡힌다.
+msg.crouch_under = 몸을 숙여 아래로 지나가자.
 msg.rescued_dark = 무언가가 당신을 빛 쪽으로 끌어냈다.
 msg.rescued_fell = 흠뻑 젖은 채 정신이 든다. 와 본 적 있는 곳이다.
 msg.bells_solved_1 = 종소리와 오르골이 하나로 맞았다. 복도 건너편에서 문이 열린다.

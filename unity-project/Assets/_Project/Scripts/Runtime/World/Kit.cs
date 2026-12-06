@@ -17,6 +17,9 @@ namespace Undertow
         readonly Transform _colliders;
         readonly List<Renderer> _renderers = new List<Renderer>();
         public int ColliderCount { get; private set; }
+        /// <summary>Every prop baked into the kit (local bounds of its solid parts, placed): <see cref="SolidPass"/> gives the
+        /// ones that stand in the way a collider, so the player no longer walks through tables, barrels and chests.</summary>
+        public readonly List<(Bounds Local, Matrix4x4 M, string Chunk)> Baked = new List<(Bounds, Matrix4x4, string)>();
 
         public Kit(Transform root, int seed)
         {
@@ -166,11 +169,38 @@ namespace Undertow
         public GameObject Spawn(string name, Transform parent, Vector3 pos, Quaternion rot, bool shadows = true)
             => Kit.Object(name, parent, pos, rot, Parts, shadows);
 
+        /// <summary>Soft things never block: cloth, sails, rope, nets, weed, light cards, paper, writing.</summary>
+        public static bool Soft(string mat)
+        {
+            string m = mat ?? "";
+            return m.StartsWith("sail") || m.StartsWith("cloth") || m.StartsWith("rope") || m.StartsWith("net") || m.StartsWith("algae")
+                   || m.StartsWith("kelp") || m.StartsWith("glow") || m.StartsWith("ink") || m.StartsWith("paper") || m.StartsWith("chalk")
+                   || m.StartsWith("flame") || m.StartsWith("glass") || m.StartsWith("velvet") || m.StartsWith("blood") || m.StartsWith("water");
+        }
+
+        /// <summary>Local bounds of the prop's solid parts (false when it has none).</summary>
+        public bool SolidBounds(out Bounds b)
+        {
+            b = default;
+            bool any = false;
+            foreach (var p in Parts)
+            {
+                if (Soft(p.Key)) continue;
+                foreach (var v in p.Value.V)
+                {
+                    if (!any) { b = new Bounds(v, Vector3.zero); any = true; }
+                    else b.Encapsulate(v);
+                }
+            }
+            return any;
+        }
+
         /// <summary>Bakes the prop into a kit chunk (static, no own GameObject).</summary>
         public void BakeInto(Kit kit, string chunk, Vector3 pos, Quaternion rot, float scale = 1f)
         {
             var m = Matrix4x4.TRS(pos, rot, Vector3.one * scale);
             foreach (var p in Parts) kit.B(chunk, p.Key).Append(p.Value, m);
+            if (SolidBounds(out var b)) kit.Baked.Add((b, m, chunk));
         }
     }
 }
