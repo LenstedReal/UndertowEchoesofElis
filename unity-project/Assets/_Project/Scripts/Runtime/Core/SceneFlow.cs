@@ -288,6 +288,9 @@ namespace Undertow
         /// <summary>Called by an act when its end flag is reached.</summary>
         public void ActFinished(GameState s)
         {
+            // a scene change (checkpoint reload, quit to menu) is already taking this act away: it wins, and the slot must
+            // not be advanced to the next chapter behind its back
+            if (_busy || s == null) return;
             if (s.Act >= 4)
             {
                 s.Act = 5;

@@ -18,6 +18,8 @@ namespace Undertow
         float _heartT, _whisperT, _ambT, _thunderT, _creakT, _quakeT;
         float _tremor;                  // 0..1, the temple's shaking; makes the lantern gutter
         bool _rescuing;
+        /// <summary>Taken by the dark (or fallen): fading out and back to the last light. Nothing else may grab the player meanwhile.</summary>
+        public bool Rescuing => _rescuing;
         public bool InLight { get; private set; }
         public bool InSafeLight { get; private set; }
         public bool InDark { get; private set; }
@@ -171,7 +173,7 @@ namespace Undertow
         /// <summary>Taken by the dark (or fallen): fade, wake at the last light, a little poorer.</summary>
         public void Rescue(string reason)
         {
-            if (_rescuing || Finishing) return;
+            if (_rescuing || Finishing || KeeperAI.Dying) return;   // the Keeper's catch or a collapse already owns the player
             StartCoroutine(RescueCo(reason));
         }
 
@@ -179,6 +181,7 @@ namespace Undertow
         {
             _rescuing = true;
             if (Player.Hidden && HideSpot.Current != null) HideSpot.Current.Release(this);
+            else if (HideSpot.Current != null) HideSpot.ForceClear();   // half way into a hiding place: she never gets there
             Player.Lock();
             Game.Audio.PlayAt("sfx_undertow_breath", Player.EyePos - Player.Forward * 0.8f, Bus.Effects, 0.9f, 1f, 0.5f, 6f);
             if (Game.Settings.SoundCaptions) Game.UI.Subtitles.Caption(Game.Loc["caption.breath"], 2.5f);

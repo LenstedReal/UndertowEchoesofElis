@@ -75,6 +75,8 @@ namespace Undertow
         AudioClip _musicClip, _pantClip;
 
         public static bool Hunting => _inst != null && _inst._mode == Mode.Chase;
+        /// <summary>A catch or a collapse is playing: it owns the player until the reload.</summary>
+        public static bool Dying => _inst != null && _inst._dying;
         public static bool Present => _inst != null && _inst._body != null;
         public static bool ScriptedChase => _inst != null && _inst._scripted;
         public static Vector3? Position => _inst != null && _inst._body != null ? _inst._body.transform.position : (Vector3?)null;
@@ -95,7 +97,8 @@ namespace Undertow
             var act = Game.Act;
             if (act != _act) Reset(act);
             if (act == null || act.Player == null || act.World == null || _dying) { Threat01 = 0f; return; }
-            if (Game.Paused || act.Finishing || Game.UI.Cinematic || Game.Flow.Busy)
+            // a rescue from the dark is moving Elis back to the last light: she waits, she never catches a fading child
+            if (Game.Paused || act.Finishing || Game.UI.Cinematic || Game.Flow.Busy || act.Rescuing)
             {
                 if (_music != null && Game.Paused) _music.mute = true;
                 return;
@@ -114,7 +117,8 @@ namespace Undertow
                 case Mode.Dormant:
                     _cooldown -= dt;
                     Threat01 = 0f;
-                    if (_actTime > FirstDelay && _cooldown <= 0f && !InSafe(act, act.Player.Feet) && HideSpot.Current == null) TrySpawn(act);
+                    // never while the Creature is frightening her: the two never share a scene
+                    if (_actTime > FirstDelay && _cooldown <= 0f && !InSafe(act, act.Player.Feet) && HideSpot.Current == null && !JumpScare.Running) TrySpawn(act);
                     break;
                 default:
                     Hunt(act, dt);
@@ -180,7 +184,7 @@ namespace Undertow
             var k = _inst;
             var act = Game.Act;
             if (k == null || act == null || act.Player == null || k._dying || plan == null) return false;
-            if (HideSpot.Current != null || k._scripted) return false;
+            if (HideSpot.Current != null || k._scripted || JumpScare.Running || act.Rescuing) return false;
             var p = act.Player;
             Vector3 at = Vector3.zero;
             bool found = false;

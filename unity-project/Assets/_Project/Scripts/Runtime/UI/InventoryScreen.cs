@@ -187,6 +187,9 @@ namespace Undertow
             b.navigation = new Navigation { mode = Navigation.Mode.None };
             b.onClick.AddListener(() =>
             {
+                // the pad's A and Enter are handled in Tick; a Submit on a cell the EventSystem happened to select
+                // would otherwise jump to that cell or open the note twice
+                if (!UIKit.PointerClick()) return;
                 if (k == _sel && _entries[k].Readable) Read();
                 else Select(k, false);
             });
@@ -230,6 +233,7 @@ namespace Undertow
 
         void Read()
         {
+            if (Game.UI.Top != this || _entries.Count == 0) return;   // never two readers for one press
             var e = _entries[_sel];
             if (!e.Readable) return;
             UIKit.PlayConfirm();

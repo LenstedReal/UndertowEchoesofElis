@@ -517,7 +517,7 @@ namespace Undertow
             public void Caption(string text, float seconds)
             {
                 var s = Game.Settings;
-                if (s != null && !s.SoundCaptions) return;
+                if (s != null && (!s.Subtitles || !s.SoundCaptions)) return;   // as the game's own captions: both settings
                 if (_left > 0.4f) return;   // a line that is being spoken wins
                 _text.text = "<i><color=#b9c7bb>[" + text + "]</color></i>";
                 _left = seconds;

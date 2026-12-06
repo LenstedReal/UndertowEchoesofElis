@@ -61,6 +61,11 @@ namespace Undertow
             if (act != _act)
             {
                 StopAll();
+                // a call cut off by the end of the act, a reload or the menu stops with it
+                if (_voice != null && Game.Audio != null) Game.Audio.Stop(_voice, 0.3f);
+                _voice = null;
+                _busy = 0f;
+                _lastCall = null;
                 _act = act;
                 _actTime = 0f;
                 _musicIn = Random.Range(90f, 160f);

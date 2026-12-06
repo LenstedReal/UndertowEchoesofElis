@@ -109,7 +109,12 @@ namespace Undertow
                     if (Moving != null) Moving.localRotation = Quaternion.Euler(0, s.MirrorTurns(Item) * 90f, 0);
                     break;
                 case ItemKind.Hatch:
-                    if (s.State.Has(Item.Flag) && Moving != null) Moving.localRotation = Quaternion.Euler(112f, 0, 0);
+                    if (s.State.Has(Item.Flag))
+                    {
+                        if (Moving != null) Moving.localRotation = Quaternion.Euler(112f, 0, 0);
+                        // as when opened in play (Feedback): the raised lid no longer blocks anything
+                        foreach (var c in GetComponentsInChildren<Collider>()) if (!c.isTrigger) c.enabled = false;
+                    }
                     break;
                 case ItemKind.Brazier:
                     SetFire(s.State.Has(Item.Flag), true);

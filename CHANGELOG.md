@@ -45,7 +45,10 @@ Baştan yenilenmiş oyun: yeni hikâye, yeni açılış ve menü, yeniden kurula
 - El telsizi (R): annenin yaşlanan sesi, 10 çağrı. Beyin simgeli akıl göstergesi.
 - Kameraya düşen yağmur damlaları, çatıya çarpan gerçek yağmur, aydınlatılmış atmosfer.
 - Steam: 37 başarım (paket kurulunca Steam'e yansır), Steam Cloud ayarı belgede; güvenli kayıt (yedekli yazma).
-- docs/steam: 74 başarım simgesi (37 açık, 37 kilitli) ve tamamı kodla üretilmiş 47 saniyelik tanıtım videosu (telsiz, kalyon, kask kamerası, sisin tuttuğu çocukların kronolojisi 1724–1997, soy ağacı, çizim, nabız, atlayış, başlık; yakınlaştırma yok)
+- Kız, dalgıç ve Varlık görüntü kabartmalarında kenarlar elle izlenen hatlarla temizlendi (bacaklar, botlar, kollar, etek ucu); arka plan parçaları kalmadı.
+- Çerçeveli soy ağacı modeli (soy_agaci) yeni soy ağacı resmini taşıyor.
+- Eski kayıtlar için özel işlem yok: eski bir kayıt herkesinki gibi okunur, okunamıyorsa diğer bozuk kayıtlar gibi kenara alınır.
+- docs/steam: 74 başarım simgesi (37 açık, 37 kilitli) ve tamamı kodla üretilmiş 47 saniyelik tanıtım videosu (telsiz, kalyon, kask kamerası, sisin tuttuğu çocukların kronolojisi 1724–1997, soy ağacı, çizim, nabız, atlayış, başlık; hiçbir sahnede yakınlaştırma yok)
   (oyun içi çekim değildir).
 - Yeni ayarlar: gamma, kamera yağmur damlaları, flaşları azalt.
 

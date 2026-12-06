@@ -311,6 +311,15 @@ namespace Undertow
             if (_doors.Count > 0) _doorTarget = 1f;
             HideView.Fade(1f, 0.22f);
             yield return Wait(0.24f);
+            if (Current != this || p == null || Game.Act != act)
+            {
+                // a rescue, a catch or a reload took her first: she never gets in, and nothing stays locked or black
+                HideView.Fade(0f, 0.2f);
+                if (p != null) p.Unlock();
+                _doorTarget = 0f;
+                _busy = false;
+                yield break;
+            }
             p.EnterHide(EyeFeet(), FacingYaw, _eye, _yawLimit, _pitchUp, _pitchDown);
             if (_enclosed) foreach (var r in _renderers) if (r != null) r.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
             HideView.Show(Kind);

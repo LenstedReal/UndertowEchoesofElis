@@ -85,7 +85,7 @@ namespace Undertow
                 var b = t.gameObject.AddComponent<Button>();
                 b.transition = Selectable.Transition.None;
                 b.navigation = new Navigation { mode = Navigation.Mode.None };
-                b.onClick.AddListener(() => { _tab = k; UIKit.PlayMove(); Page(); });
+                b.onClick.AddListener(() => { if (!UIKit.PointerClick()) return; _tab = k; UIKit.PlayMove(); Page(); });   // Q/E and LB/RB switch for the keys and pad
                 _tabLabels.Add(t);
             }
             _page = UIKit.Rect(paper.transform, "Page");
@@ -333,8 +333,10 @@ namespace Undertow
             var k = Keyboard.current;
             var g = Gamepad.current;
             var m = Mouse.current;
+            // the hint shows the Interact binding, so a rebound Interact key closes it too
             if ((k != null && (k.eKey.wasPressedThisFrame || k.enterKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame)) ||
-                (g != null && g.buttonSouth.wasPressedThisFrame) || (m != null && m.leftButton.wasPressedThisFrame))
+                (g != null && g.buttonSouth.wasPressedThisFrame) || (m != null && m.leftButton.wasPressedThisFrame) ||
+                Game.Input.PressedRaw(Game.Input.Interact, true))
                 OnBack();
         }
 
@@ -427,6 +429,7 @@ namespace Undertow
         float _flashT;
         GameObject _panel;
         int _shot;
+        float _opened;
         static readonly string[] Filters = { "ui.photo.f_none", "ui.photo.f_mono", "ui.photo.f_sepia", "ui.photo.f_cold" };
 
         public override bool ShowCursor => false;
@@ -435,7 +438,9 @@ namespace Undertow
         public override void Build(RectTransform root)
         {
             Root = root;
+            _opened = Time.unscaledTime;
             var rt = Game.Act;
+            if (rt == null || rt.Player == null || rt.Player.Cam == null) return;   // Tick closes it again
             var p = rt.Player;
             _cam = p.Cam.transform;
             _savedPos = _cam.localPosition;
@@ -461,7 +466,9 @@ namespace Undertow
         public override void Tick()
         {
             var rt = Game.Act;
-            if (rt == null) { Game.UI.Pop(this); return; }
+            if (rt == null || _cam == null) { Game.UI.Pop(this); return; }
+            // the photo key that opened it also closes it (Esc / B as well)
+            if (Time.unscaledTime - _opened > 0.2f && Game.Input.PressedRaw(Game.Input.Photo)) { OnBack(); return; }
             float dt = Time.unscaledDeltaTime;
             var k = Keyboard.current;
             var g = Gamepad.current;
@@ -572,7 +579,7 @@ namespace Undertow
         public override void OnHide()
         {
             var rt = Game.Act;
-            if (rt == null) return;
+            if (rt == null || _cam == null) return;
             _cam.localPosition = _savedPos;
             _cam.localRotation = _savedRot;
             rt.Player.Cam.fieldOfView = _savedFov;

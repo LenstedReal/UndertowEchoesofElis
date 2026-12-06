@@ -6,7 +6,7 @@ using Undertow.Logic;
 
 namespace Undertow.Tests
 {
-    /// <summary>2.0 save system: format version, migration of older saves, atomic writes, the achievement profile.</summary>
+    /// <summary>2.0 save system: format version, older saves read like any other, atomic writes, the achievement profile.</summary>
     [TestFixture]
     public class SaveSystemTests
     {
@@ -30,7 +30,7 @@ namespace Undertow.Tests
         }
 
         [Test]
-        public void NewSavesCarryTheFormatVersionAndAreNotMigrated()
+        public void NewSavesCarryTheFormatVersion()
         {
             var s = ContentDb.ChapterStartState(2);
             s.Set("a2_bells");
@@ -42,38 +42,33 @@ namespace Undertow.Tests
             Assert.AreEqual("a2_bells", back.Checkpoint);
             Assert.IsTrue(back.Has("a2_bells"));
             Assert.AreEqual(100, back.GetInt("cp.x"));
-            Assert.IsFalse(back.Has(SaveCodec.MigratedFlag));
         }
 
         [Test]
-        public void SavesFromBefore2Point0RestartTheirChapterAndKeepTheRest()
+        public void OlderSavesLoadAsTheyAreWithNoSpecialHandling()
         {
             Assert.IsTrue(SaveCodec.TryDecode(OldSave(3, 2), out var s, out var sum));
             Assert.AreEqual(3, sum.Version);
             Assert.AreEqual(2, s.Act);
-            Assert.AreEqual("start", s.Checkpoint);
-            Assert.IsFalse(s.Ints.ContainsKey("cp.x"), "the old position may be inside a 2.0 wall");
-            Assert.IsFalse(s.Has("a2_crates"), "this chapter's own progress starts again");
-            Assert.IsFalse(s.Has("reset:a2_crates"));
-            Assert.IsFalse(s.Ints.ContainsKey("dial:a2_c1"));
-            Assert.IsFalse(s.Ints.ContainsKey("fail:a2"));
-            Assert.IsTrue(s.Has("a1_left"), "earlier chapters are kept");
+            Assert.AreEqual("a2_crates", s.Checkpoint, "the position is kept, as for any save");
+            Assert.AreEqual(1234, s.GetInt("cp.x"));
+            Assert.IsTrue(s.Has("a2_crates"));
             Assert.IsTrue(s.Has("radio:radio.a1_1"));
+            Assert.AreEqual(2, s.GetInt("dial:a2_c1"));
             Assert.AreEqual(1, s.DrawingCount);
             Assert.AreEqual(3600, s.PlaySeconds, 1e-6);
-            Assert.IsTrue(s.Has(SaveCodec.MigratedFlag));
+            Assert.IsFalse(s.Flags.Any(f => f.StartsWith("save:", StringComparison.Ordinal)), "no marker, no note");
             Assert.AreEqual(SaveCodec.FormatVersion, s.Version);
         }
 
         [Test]
-        public void SavesWithoutAVersionAreTreatedAsTheOldest()
+        public void SavesWithoutAVersionStillLoad()
         {
             var json = OldSave(3, 3).Replace("\"version\"", "\"oldversion\"");
             Assert.IsTrue(SaveCodec.TryDecode(json, out var s, out var sum));
             Assert.AreEqual(1, sum.Version);
-            Assert.AreEqual("start", s.Checkpoint);
-            Assert.IsTrue(s.Has("a2_left"), "a chapter start has what later chapters need");
-            Assert.AreEqual(EchoPath.Echo, s.Act2Path);
+            Assert.AreEqual(3, s.Act);
+            Assert.AreEqual("a3_crates", s.Checkpoint);
         }
 
         [Test]

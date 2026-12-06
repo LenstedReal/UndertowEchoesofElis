@@ -55,7 +55,7 @@ namespace Undertow
             // never wrench the view out of a hiding place, a cutscene, a menu or a loading card: it waits for the next chase
             var act = Game.Act;
             var pl = act != null ? act.Player : null;
-            if (pl == null || pl.Hidden || HideSpot.Current != null || Game.UI.Cinematic || Game.UI.Loading || Game.UI.ScreenCount > 0) return;
+            if (pl == null || pl.Hidden || HideSpot.Current != null || Game.UI.Cinematic || Game.UI.Loading || Game.UI.ScreenCount > 0 || JumpScare.Running) return;
             _inst._scaredThisAct = true;
             _inst.StartCoroutine(_inst.FaceFlash());
         }
@@ -108,6 +108,8 @@ namespace Undertow
             else yield break;
             var go = new GameObject("MerrowGhost");
             go.layer = 2;
+            // part of the act: a reload or a return to the menu takes him away with it
+            if (rt.World != null && rt.World.Root != null) go.transform.SetParent(rt.World.Root, true);
             go.transform.position = at;
             go.transform.rotation = Quaternion.LookRotation(-fwd, Vector3.up);
             // 2.0: the captain himself (karakter_merrow); the old black silhouette only when the model is missing
@@ -147,6 +149,7 @@ namespace Undertow
                 }
                 Destroy(go);
             }
+            if (rt == null || Game.Act != rt) yield break;   // the act is gone: no whisper over the next one
             Game.Audio.Play2D("sfx_whisper_1", Bus.Effects, 0.5f, 0.9f);
             rt.Session.Sanity.Apply(-4f);
         }

@@ -137,9 +137,10 @@ namespace Undertow
         {
             var src = Load(model);
             if (src == null) return null;
+            GameObject root = null;
             try
             {
-                var root = new GameObject("Model_" + model);
+                root = new GameObject("Model_" + model);
                 root.transform.SetParent(parent, false);
                 root.transform.SetPositionAndRotation(pos, rot);
                 var inst = Object.Instantiate(src, root.transform);
@@ -177,6 +178,7 @@ namespace Undertow
             catch (System.Exception ex)
             {
                 Debug.LogWarning("[Undertow] model " + model + " not placed: " + ex.Message);
+                if (root != null) Object.Destroy(root);   // no half-built model left in the world
                 return null;
             }
         }

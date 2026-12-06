@@ -158,7 +158,11 @@ namespace Undertow
             ListenTick(control, dt);
             if (control && Game.Input.Interact.WasPressedThisFrame())
             {
-                if (Player.Hidden) { if (HideSpot.Current != null) HideSpot.Current.Exit(this); }
+                if (Player.Hidden)
+                {
+                    if (HideSpot.Current != null) HideSpot.Current.Exit(this);
+                    else Player.ExitHide(Player.Feet + Vector3.up * 0.03f, Player.Yaw);   // never stuck folded up in a place that is gone
+                }
                 else if (Player.Focus != null) Use(Player.Focus);
                 else if (Player.HideFocus != null) Player.HideFocus.Enter(this);
             }

@@ -17,7 +17,7 @@ namespace Undertow
     ///   good copy is kept as "x.bak". A crash or power cut at any moment leaves a readable file;
     /// - reading tolerates damage: the main file, then a finished ".tmp", then the ".bak" are tried in that order,
     ///   and a damaged main file is moved aside to ".corrupt" so it can never push the good backup out;
-    /// - every save carries a format version (<see cref="SaveCodec.FormatVersion"/>); older saves are migrated when read.
+    /// - every save carries a format version (<see cref="SaveCodec.FormatVersion"/>); older saves are read like any other.
     /// </summary>
     public sealed class SaveService
     {

@@ -52,7 +52,7 @@ namespace Undertow
                 var b = t.gameObject.AddComponent<Button>();
                 b.transition = Selectable.Transition.None;
                 b.navigation = new Navigation { mode = Navigation.Mode.None };
-                b.onClick.AddListener(() => SetTab(k));
+                b.onClick.AddListener(() => { if (UIKit.PointerClick()) SetTab(k); });   // Q/E and LB/RB switch for the keys and pad
                 _tabLabels.Add(t);
             }
             var tabHint = UIKit.Label(root, "TabHint", Game.Input.UsingGamepad ? "[LB]  [RB]" : "[Q]  [E]", 22, FontRole.Ui, TextAnchor.MiddleRight, UIKit.Faint);
@@ -295,14 +295,33 @@ namespace Undertow
 
         void ResetTab()
         {
+            // each tab resets only the rows it shows (the shared "gameplay" section spans three tabs;
+            // key bindings have their own confirmed row and are never touched here)
             var s = Game.Settings;
+            var d = new GameSettings();
             switch (_tab)
             {
                 case 0:
+                    s.Subtitles = d.Subtitles; s.SpeakerNames = d.SpeakerNames; s.ObjectiveHints = d.ObjectiveHints; s.Crosshair = d.Crosshair;
+                    s.HudVisible = d.HudVisible; s.Fov = d.Fov; s.HeadBob = d.HeadBob; s.CameraShake = d.CameraShake;
+                    s.ShowVersion = d.ShowVersion; s.StreamerMode = d.StreamerMode;
+                    s.NotifyChanged();
+                    break;
                 case 1:
-                case 4: s.ResetSection("gameplay"); break;
+                    s.ReduceFlashes = d.ReduceFlashes; s.SubtitleSize = d.SubtitleSize; s.SubtitleBackground = d.SubtitleBackground;
+                    s.SoundCaptions = d.SoundCaptions; s.DirectionArrows = d.DirectionArrows; s.SanityEffects = d.SanityEffects;
+                    s.ToggleSprint = d.ToggleSprint; s.ToggleCrouch = d.ToggleCrouch; s.ToggleListen = d.ToggleListen; s.Mono = d.Mono;
+                    s.NotifyChanged();
+                    break;
                 case 2: s.ResetSection("graphics"); s.Apply(); break;
-                case 3: s.ResetSection("audio"); break;
+                case 3:
+                    s.Master = d.Master; s.Music = d.Music; s.Effects = d.Effects; s.Voice = d.Voice; s.Ambience = d.Ambience; s.Limiter = d.Limiter;
+                    s.NotifyChanged();
+                    break;
+                case 4:
+                    s.MouseSensitivity = d.MouseSensitivity; s.PadSensitivity = d.PadSensitivity; s.InvertY = d.InvertY; s.Rumble = d.Rumble;
+                    s.NotifyChanged();
+                    break;
             }
             UIKit.PlayConfirm();
             Fill();

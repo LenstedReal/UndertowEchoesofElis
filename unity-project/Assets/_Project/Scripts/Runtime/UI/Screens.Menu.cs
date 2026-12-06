@@ -354,7 +354,7 @@ namespace Undertow
             Button("ui.endings", () => Game.UI.Push(new EndingsListScreen()));
             if (p.FinishedOnce) Button("ui.musicbox", () =>
             {
-                // the third version: Isabel Crane's original, the right words and a major ending
+                // the third version of the lullaby: the way Mum first sang it, the right words and a major ending
                 Game.Audio.StopMusic(1.5f);
                 Game.Audio.Play2D("mb_lullaby_isabel", Bus.Music, 0.95f);
                 Game.UI.Subtitles.Caption(Game.Loc["caption.isabel"], 6f);
@@ -402,7 +402,7 @@ namespace Undertow
         public override void Tick() => _follow.Tick(_scroll, 10f);
     }
 
-    /// <summary>Vanessa's drawings found in any save slot.</summary>
+    /// <summary>Elis's drawings found in any save slot.</summary>
     public sealed class GalleryScreen : UIScreen
     {
         public override bool PausesGame => false;

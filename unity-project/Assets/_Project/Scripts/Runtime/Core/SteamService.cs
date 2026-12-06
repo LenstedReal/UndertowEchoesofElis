@@ -232,12 +232,17 @@ namespace Undertow
         {
             if (_pending.Count > 0)
             {
-                foreach (var id in _pending)
+                // taken off the queue first: one id that throws must not make every later frame retry (and warn about) the lot
+                var ids = new List<string>(_pending);
+                _pending.Clear();
+                foreach (var id in ids)
                 {
-                    if (_backend.SetAchievement(id)) _store = true;
+                    bool ok;
+                    try { ok = _backend.SetAchievement(id); }
+                    catch (Exception e) { Game.Warn("Steam: SetAchievement(\"" + id + "\") threw: " + e.Message); continue; }
+                    if (ok) _store = true;
                     else Game.Warn("Steam: SetAchievement(\"" + id + "\") failed: is this API name set up and published in Steamworks?");
                 }
-                _pending.Clear();
             }
             if (_store)
             {

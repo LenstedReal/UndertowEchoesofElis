@@ -212,6 +212,14 @@ namespace Undertow
             }
         }
 
+        /// <summary>
+        /// True when a Button's onClick comes from the mouse or a touch (released this frame), not from Submit:
+        /// for buttons that are only meant for the pointer (grid cells, tab labels) while the keys and pad have their own handling.
+        /// </summary>
+        public static bool PointerClick() =>
+            (UnityEngine.InputSystem.Mouse.current != null && UnityEngine.InputSystem.Mouse.current.leftButton.wasReleasedThisFrame) ||
+            (UnityEngine.InputSystem.Touchscreen.current != null && UnityEngine.InputSystem.Touchscreen.current.primaryTouch.press.wasReleasedThisFrame);
+
         public static void PlayMove() => Game.Audio?.Play2D("ui_move", Bus.Ui, 0.45f);
         public static void PlayConfirm() => Game.Audio?.Play2D("ui_confirm", Bus.Ui, 0.6f);
         public static void PlayBack() => Game.Audio?.Play2D("ui_back", Bus.Ui, 0.5f);
