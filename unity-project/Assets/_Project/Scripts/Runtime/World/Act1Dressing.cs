@@ -392,10 +392,10 @@ namespace Undertow
             Props.Crate(new Vector3(0.8f, 0.7f, 0.8f)).BakeInto(w.Kit, "a1_stern", new Vector3(0.9f, 0f, 14.6f), Quaternion.Euler(0, 6, 0));
             w.Kit.Collider(new Vector3(0.9f, 0.35f, 14.6f), new Vector3(0.82f, 0.7f, 0.82f), Quaternion.Euler(0, 6, 0));
             Props.Crate(new Vector3(0.6f, 0.55f, 0.6f)).BakeInto(w.Kit, "a1_stern", new Vector3(0.9f, 0.7f, 14.6f), Quaternion.Euler(0, 31, 0));
-            // a child's wet footprints from the helm towards the companion way
+            // a child's wet footprints from the helm to the oil flask by the sea chest (the first objective)
             var fpL = Props.Footprint(true); var fpR = Props.Footprint(false);
             var fb = w.Kit.B("a1_stern", "footprint", 1f);
-            Vector3 from = new Vector3(6.6f, 0f, 4.2f), to = new Vector3(7.6f, 0f, 9.6f);
+            Vector3 from = new Vector3(7.4f, 0f, 3.4f), to = new Vector3(3.5f, 0f, 5.7f);
             int steps = 12;
             for (int i = 0; i < steps; i++)
             {

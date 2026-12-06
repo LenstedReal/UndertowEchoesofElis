@@ -264,6 +264,8 @@ namespace Undertow.Logic
                     }
                     r.OilAdded = added;
                     SetFlag(r, item.Flag);
+                    // Act I asks for oil on the stern deck: any flask the player finds first counts for it
+                    if (item.Flag != null && item.Flag.StartsWith("a1_oil") && !State.Has("a1_oil_stern")) SetFlag(r, "a1_oil_stern");
                     State.Set("used:" + item.Id);
                     if (!Lantern.Lit) Lantern.TryLight();
                     r.Outcome = Outcome.Oil;
