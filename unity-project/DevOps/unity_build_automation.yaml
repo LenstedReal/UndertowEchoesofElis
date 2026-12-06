@@ -14,4 +14,4 @@ steps:
     executeMethod: Undertow.Editor.UndertowBatchValidator.ValidateAll
   - name: Build Windows 64-bit Release Candidate
     executeMethod: Undertow.Editor.UndertowBatchValidator.BuildWindows64Release
-    artifactOutput: Builds/Windows64/Release/UndertowEchoesOfVanessa.exe
+    artifactOutput: Builds/Windows64/Release/UndertowEchoesOfElis.exe

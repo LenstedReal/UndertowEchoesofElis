@@ -37,7 +37,7 @@ HDRP, compute shader destekleyen **gerçek bir DirectX 11/12 ekran kartı** iste
 
 ## Windows build
 
-- Editörden: **Undertow > Build Windows 64-bit Release Player** → `Builds/Windows64/Release/UndertowEchoesOfVanessa.exe`
+- Editörden: **Undertow > Build Windows 64-bit Release Player** → `Builds/Windows64/Release/UndertowEchoesOfElis.exe`
 - Geliştirme sürümü: **Undertow > Build Windows 64-bit Development Player**
 - **Unity Build Automation:** panelde ek ayar gerekmez. Her build'den önce `UndertowBuildPreprocess` çalışır: malzemeleri `Resources/Undertow/Materials` altına üretir ve `UI/Default` shader'ını build'e ekler. Bu adım olmadan build açılır ama her şey pembe görünür (0.3.0'da olan buydu). Çıkan exe'nin adı build hedefinin adıdır (ör. `Undertow Windows 64.exe`); ZIP'teki `*_BurstDebugInformation_DoNotShip` ve `*_BackUpThisFolder_ButDontShipItWithYourGame` klasörleri oyuna gerekmez, Steam'e yüklenmez.
 - `DevOps/unity_build_automation.yaml` yalnızca adımların açıklamasıdır; Build Automation bu dosyayı okumaz. Komut satırı giriş noktaları: `UndertowAssetImportQuality.ConfigureAllProjectAssets`, `UndertowHDRPSceneBuilder.BuildAllScenes`, `UndertowBatchValidator.ValidateAll`, `UndertowBatchValidator.BuildWindows64Release`.

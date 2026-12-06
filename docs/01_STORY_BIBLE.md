@@ -54,4 +54,4 @@ Açıkken ara ara eski bir dans müziği sızar. Annenin sesi Elis'in aklını t
 2. **Kardeş**: Elis kalır, Callum gider. Yıllar sonra Elis'in sesi sisteki başka bir çocuğa yol gösterir.
 3. **Bekçi**: Elis yalnız kaçar; sis onu alır ve bir sonraki Keeper olur.
 
-Eski 1.0 hikâyesi (Adrian/Vanessa) `docs/arsiv/01_STORY_BIBLE_v1.md` içinde saklıdır.
+Eski 1.0 hikâyesi (Echoes of Vanessa) git geçmişinde duruyor.

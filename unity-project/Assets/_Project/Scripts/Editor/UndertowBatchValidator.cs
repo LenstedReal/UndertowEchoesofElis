@@ -144,7 +144,7 @@ namespace Undertow.Editor
             var opts = new BuildPlayerOptions
             {
                 scenes = RequiredScenePaths,
-                locationPathName = dir + "/UndertowEchoesOfVanessa.exe",
+                locationPathName = dir + "/UndertowEchoesOfElis.exe",
                 target = BuildTarget.StandaloneWindows64,
                 options = development ? (BuildOptions.Development | BuildOptions.AllowDebugging) : BuildOptions.CompressWithLz4HC,
             };

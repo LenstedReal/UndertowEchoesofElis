@@ -1,17 +1,14 @@
-# Asset Provenance & Licensing Ledger — Undertow: Echoes of Vanessa
+# Asset provenance and licences — UNDERTOW: Echoes of Elis 2.0.0
 
-> **Historical record.** The meshes, PBR maps and materials described here were removed from the working tree on 20 November 2026 because v0.3.0 no longer uses them. They remain in git history (commit `08d09c2` and earlier).
+| Folder (`Assets/_Project/Resources/Undertow/`) | What | Origin | Licence |
+|---|---|---|---|
+| `Models/` (112 GLB) | characters, props, buildings, ships, flags | made for this game; human bodies from MakeHuman base assets | own work; MakeHuman assets CC0 |
+| `Textures/` | 2K world materials, drawings, paintings, charts | generated for this game | own work |
+| `Writing/` | in-world lettering in 10 languages | drawn from the game's own text with the bundled fonts (CJK: Noto, OFL) | own work |
+| `UI/` | key art, logo, menu, language flags, ensign | made for this game; language flags from flag-icons | own work; flag-icons MIT |
+| `Audio/` | music, effects, ambience | synthesized for this game | own work |
+| `Audio/vo_*_en.ogg` | voice lines | Piper TTS, LibriTTS-trained model | Piper MIT; LibriTTS CC BY 4.0 (credited) |
+| `Fonts/` | five typefaces | see `THIRD_PARTY_NOTICES.md` | SIL OFL 1.1 |
+| `Loc/` | text in 10 languages | written for this game | own work |
 
-The OBJ meshes and PBR maps in this archive are locally generated procedural assets for the Undertow project. No third-party marketplace packs or intentionally imported copyrighted image samples are included in these generated files. The project owner must retain source files and assign commercial distribution rights explicitly before release; this ledger does not grant MIT, CC0 or another open-source license.
-
-## 1. Procedural 3D meshes
-
-`Assets/_Project/Art/Meshes/` contains ten original procedural OBJ meshes: antique brass lantern, ship bell, surgeon's hook, Vanessa music box, galleon hull/deck, mast/sails, starboard ring, clock dial, temple column/mirror and pale leviathan whale. The meshes have authored geometry and UV coordinates, but remain prototype-to-mid-complexity assets. Production release still requires artist review, bespoke hero detailing, material breakup, damage/fasteners/ropes, topology review and appropriate collision LODs.
-
-## 2. Procedural PBR texture sets
-
-`Assets/_Project/Textures/` contains six 4096×4096 PBR sets (Albedo, tangent-space Normal and HDRP MaskMap): wet aged deck wood, antique brass, torn black sail, sunken temple stone, storm ocean and underwater water. MaskMap channel packing is R=Metallic, G=Ambient Occlusion, B=Detail, A=Smoothness. Import settings request HQ compression, mipmaps and streaming mipmaps. Inspect all maps in the Unity HDRP material inspector before commercial release; source resolution does not guarantee photorealistic appearance or runtime performance.
-
-## 3. Audio and animation
-
-The project includes procedural bell-tone synthesis, procedural ambience/audio fallback, first-person lantern sway, sail movement, floating debris, storm flashes, underwater particles and leviathan swimming motion. It does not include recorded performances for Vanessa, Mimic or Ruth, final music, a completed licensed environmental sound package, FMOD banks, facial animation or humanoid NPC animation. Record or license release audio and document each license before Steam publication.
+Full notices: [`../THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md). Everything above is also credited in the game's credits screen.

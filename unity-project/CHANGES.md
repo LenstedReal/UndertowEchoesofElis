@@ -1,4 +1,6 @@
-# Değişiklikler
+# Değişiklikler (0.3–1.0, Echoes of Vanessa dönemi)
+
+> Bu dosya 2.0 öncesinin kaydıdır. 2.0.0 sürüm notları: [`../CHANGELOG.md`](../CHANGELOG.md).
 
 ## 1.0.0 — 4 Aralık 2026
 
