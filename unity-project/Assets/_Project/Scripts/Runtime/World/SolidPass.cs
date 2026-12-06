@@ -115,7 +115,17 @@ namespace Undertow
                 if (x0 < br.MaxX && br.X < x1 && z0 < br.MaxZ && br.Z < z1) return false;
             }
             foreach (var it in act.Items)
-                if (it.Pos.X > x0 - 0.45f && it.Pos.X < x1 + 0.45f && it.Pos.Z > z0 - 0.45f && it.Pos.Z < z1 + 0.45f) return false;
+            {
+                // pushable crates need their whole run free, not just where they start
+                float m = it.Kind == ItemKind.Crate ? 1.6f : 0.45f;
+                if (it.Pos.X > x0 - m && it.Pos.X < x1 + m && it.Pos.Z > z0 - m && it.Pos.Z < z1 + m) return false;
+                if (it.Slots != null)
+                    foreach (var sl in it.Slots)
+                        if (sl.X > x0 - 1.6f && sl.X < x1 + 1.6f && sl.Z > z0 - 1.6f && sl.Z < z1 + 1.6f) return false;
+            }
+            // a room with a crate puzzle keeps all its floor free: crates are pushed anywhere in it
+            foreach (var it in act.Items)
+                if (it.Kind == ItemKind.Crate && it.Room == room.Id) return false;
             foreach (var g in act.Goals)
                 if (g.Pos.X > x0 - 0.45f && g.Pos.X < x1 + 0.45f && g.Pos.Z > z0 - 0.45f && g.Pos.Z < z1 + 0.45f) return false;
             if (act.Spawn.X > x0 - 0.8f && act.Spawn.X < x1 + 0.8f && act.Spawn.Z > z0 - 0.8f && act.Spawn.Z < z1 + 0.8f) return false;
