@@ -245,4 +245,23 @@ namespace Undertow
             transform.localRotation = _base * Quaternion.Euler(Mathf.Sin(t) * Amp, 0f, Mathf.Sin(t * 0.77f + 1.3f) * Amp * 0.7f);
         }
     }
+
+    /// <summary>
+    /// A distant picture model (the 'kalyon' card) always turned to the player about Y, so it never shows its thin
+    /// edge: from the shore and the windows it reads as a ship at anchor in the fog, never as a board.
+    /// </summary>
+    public sealed class FaceViewer : MonoBehaviour
+    {
+        public float YawOffset;
+        void LateUpdate()
+        {
+            var act = Game.Act;
+            var cam = act != null && act.Player != null && act.Player.Cam != null ? act.Player.Cam.transform : (Camera.main != null ? Camera.main.transform : null);
+            if (cam == null) return;
+            var d = cam.position - transform.position;
+            d.y = 0f;
+            if (d.sqrMagnitude < 1f) return;
+            transform.rotation = Quaternion.LookRotation(d.normalized) * Quaternion.Euler(0f, YawOffset, 0f);
+        }
+    }
 }

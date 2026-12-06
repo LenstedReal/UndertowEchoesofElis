@@ -28,8 +28,8 @@ Baştan yenilenmiş oyun: yeni hikâye, yeni açılış ve menü, yeniden kurula
 - Kapıların önü serbest: katı hale gelen eşyalar kapı ağzının 2,4 m önüne konmaz, kapı 1,7 m'den açılır
   (1. perdede cerrahın kamarasının kapısı açılmıyordu).
 - 3. perde: malikânedeki büyük merdiven çıkılabiliyor (basamaklar 0,48 m yükseliyordu, Lord'un beklediği sahanlığa
-  çıkılamıyordu); bahçedeki kuru çitler artık parlayan turkuaz kutu değil; uzaktaki kalyon düz bir resim kartı
-  (havada duran tahta ve boyalı bayrak gibi görünüyordu) yerine derinliği olan gövdeyle; 2. perdedeki kart kaldırıldı.
+  çıkılamıyordu); bahçedeki kuru çitler artık parlayan turkuaz kutu değil. Uzaktaki kalyon (resim kartı) 2. ve 3.
+  perdede sisin içinde, tabanı suyun altında ve yüzü hep oyuncuya dönük: yandan bakınca havada duran tahta gibi görünmüyor.
 - Sınır koruması kapalı odaları da dışarı sayar: açılmamış bir odaya kayan oyuncu son güvenli noktasına döner.
 - Görüntü: gölgelerde soğuk, ışıklarda sıcak hafif renk dengesi; normal haritaların çatlaklarını koyulaştıran mikro gölge
   (Düşük ve üstü); temas gölgeleri artık Orta kalitede de açık; parıltı (bloom) kalitesi kademeye göre.
