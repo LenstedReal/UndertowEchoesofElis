@@ -29,11 +29,15 @@ namespace Undertow
             var u = (b - a) / len;
             var n = new Vector3(wp.Normal.X, 0, wp.Normal.Z);
             float baseY = Mathf.Min(wp.Bot0, wp.Bot1);
-            float s = -rng.Range(0.5f, 3f);
-            while (s < len)
+            // The hulls stay within the wall's own length: a hull running past the end of its edge stood across the
+            // opening next to it (a passage, an arch, the mouth of a corridor) as a one-sided wall with no collider,
+            // so the player walked "into" a ship and saw back out through it.
+            float s = 0f;
+            while (len - s >= 1f)
             {
                 float shipLen = rng.Range(look.MinLen, look.MaxLen);
-                float s0 = s, s1 = s + shipLen;
+                float s0 = s, s1 = Mathf.Min(s + shipLen, len);
+                if (len - s1 < 1.5f) s1 = len;                       // no sliver left over at the end
                 Ship(w, chunk, a, u, n, s0, s1, baseY, rng, look);
                 s = s1 + rng.Range(0.2f, 0.7f);
             }

@@ -21,6 +21,8 @@ Baştan yenilenmiş oyun: yeni hikâye, yeni açılış ve menü, yeniden kurula
   sarılı durur; açık yelken oyuncunun başladığı yerde gözünün önünü kapatmaz.
 
 **Mekânlar**
+- 2. perde geçitleri (Karanlık Geçit, Son Geçit ve diğerleri): batık gövdeler artık kendi kenarının dışına taşmıyor.
+  Önceden bir gövde geçidin ağzını kapatıyor, oyuncu içinden geçip arkasını görüyordu ("yol var ama yok").
 - Sınır koruması: oyuncu bir duvarın içine, gövdenin dışına ya da denizin üstüne kayarsa bir an içinde en son
   durduğu güvenli noktaya geri konur (her yürünebilir yer bir odadır; odaların dışı yasak bölgedir).
 - 1. perde, Merciful Requiem: yeni hikâyeye göre döşendi; kıçta resmî ölçülerde, rüzgârda dalgalanan Türk bayrağı.
