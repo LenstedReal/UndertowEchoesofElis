@@ -385,6 +385,14 @@ namespace Undertow
             var op = SceneManager.LoadSceneAsync(scene, LoadSceneMode.Single);
             while (op != null && !op.isDone) yield return null;
             yield return null;
+            // the chapter we left is gone: free its models and their textures before the next one is read, so only one
+            // chapter's worth is ever in memory (on a small graphics card the rest spilled into system memory and the
+            // third chapter took minutes to open)
+            ModelLib.UnloadAll();
+            var unload = Resources.UnloadUnusedAssets();
+            while (unload != null && !unload.isDone) yield return null;
+            System.GC.Collect();
+            yield return null;
             if (act == null)
             {
                 if (!TryBuild(scene))

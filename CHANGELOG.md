@@ -21,6 +21,9 @@ Baştan yenilenmiş oyun: yeni hikâye, yeni açılış ve menü, yeniden kurula
   sarılı durur; açık yelken oyuncunun başladığı yerde gözünün önünü kapatmaz.
 
 **Mekânlar**
+- Perde geçişlerinde bir önceki perdenin bütün modelleri, dokuları ve malzemeleri bellekten atılır; zayıf
+  ekran kartlarında 3. perdenin dakikalarca yüklenip donması buna bağlıydı.
+- "Çok düşük" kalitede önemli ışıklar küçük bir gölge bırakır: gölgesiz eşyalar havada duruyormuş gibi görünüyordu.
 - 2. perde geçitleri (Karanlık Geçit, Son Geçit ve diğerleri): batık gövdeler artık kendi kenarının dışına taşmıyor.
   Önceden bir gövde geçidin ağzını kapatıyor, oyuncu içinden geçip arkasını görüyordu ("yol var ama yok").
 - Sınır koruması: oyuncu bir duvarın içine, gövdenin dışına ya da denizin üstüne kayarsa bir an içinde en son

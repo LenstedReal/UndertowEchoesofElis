@@ -26,6 +26,21 @@ namespace Undertow
     public static class GlbLoader
     {
         static Transform _templates;
+        /// <summary>Every mesh, material and texture the loader made: freed together by <see cref="UnloadAll"/>.</summary>
+        static readonly List<UnityEngine.Object> s_owned = new List<UnityEngine.Object>();
+
+        /// <summary>
+        /// Frees every model template and everything it owns. Called between chapters, after the old scene is gone and
+        /// before the next is built: a chapter then holds only its own models, so a small graphics card (or 4 GB of
+        /// memory) is not still carrying the three chapters before it.
+        /// </summary>
+        public static void UnloadAll()
+        {
+            if (_templates != null)
+                for (int i = _templates.childCount - 1; i >= 0; i--) UnityEngine.Object.Destroy(_templates.GetChild(i).gameObject);
+            foreach (var o in s_owned) if (o != null) UnityEngine.Object.Destroy(o);
+            s_owned.Clear();
+        }
 
         /// <summary>A hidden, never-rendered parent: templates live under it and are copied with Instantiate.</summary>
         static Transform Templates
@@ -344,6 +359,7 @@ namespace Undertow
             if (subs.Count == 0) return;
 
             var mesh = new Mesh { name = MiniJson.Str(gm, "name", host.name) };
+            s_owned.Add(mesh);
             if (pos.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
             mesh.SetVertices(pos);
             mesh.SetNormals(nrm);
@@ -406,6 +422,7 @@ namespace Undertow
             bool doubleSided = MiniJson.Bool(gm, "doubleSided", false);
             string template = alpha == "BLEND" ? "glass" : (alpha == "MASK" ? "model_cutout" : (doubleSided ? "model_twosided" : "model_opaque"));
             var m = new Material(MatLib.Get(template)) { name = MiniJson.Str(gm, "name", "material" + index) };
+            s_owned.Add(m);
 
             var pbr = MiniJson.Obj(Get(gm, "pbrMetallicRoughness"));
             var f = Floats(pbr, "baseColorFactor");
@@ -457,6 +474,7 @@ namespace Undertow
             var bytes = new byte[len];
             Buffer.BlockCopy(d.Bin, off, bytes, 0, len);
             var tex = new Texture2D(2, 2, TextureFormat.RGBA32, true, linear) { name = "glb_" + src };
+            s_owned.Add(tex);
             if (!ImageConversion.LoadImage(tex, bytes, false))
             {
                 UnityEngine.Object.Destroy(tex);

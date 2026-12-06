@@ -34,7 +34,10 @@
 ## Eski bilgisayarlar (2013 dolayı)
 
 - Windows 10 21H1 (derleme 19043) ya da daha yenisi ve **DirectX 11 destekli, compute shader çalıştırabilen** bir ekran kartı şart. Windows 7 / 8.1'de açılmaz.
-- İşlemciye gömülü eski grafiklerde (Intel HD 4000 / 4600 gibi) açılsa bile çok düşük kare hızı beklenir. O dönemin orta-üst ayrı kartlarında (GTX 660 / 760, R9 270 sınıfı) Düşük kalitede denenebilir. **Hiçbiri ölçülmedi.**
+- İşlemciye gömülü eski grafiklerde (Intel HD 4000 / 4600 gibi) açılsa bile çok düşük kare hızı beklenir. O dönemin orta-üst ayrı kartlarında (GTX 660 / 760, R9 270 sınıfı) Düşük kalitede denenebilir.
+  **Ölçülen:** Intel HD Graphics (Ivy Bridge, 128 MB VRAM) ile oyun açılıyor, menü ve 1. perde oynanıyor; 2.0.0'ın ilk
+  build'inde 3. perde dakikalarca yüklenip dondu. Sebep, önceki perdelerin modellerinin bellekte kalmasıydı; artık her
+  perde geçişinde eski modeller boşaltılıyor (yeniden ölçülmedi). Steam'de önerilen asgari: ayrı ekran kartı, 2 GB VRAM, 8 GB RAM.
 - Oyun zayıf kartlarda ilk açılışta kendiliğinden Çok düşük ya da Düşük kademeyle başlar. Takılıyorsa: Ayarlar → Görüntü'de Çizim ölçeği'ni Otomatik yap ya da düşür, Sis'i Sade, Gölgeler'i Kapalı yap; yetmezse çözünürlüğü düşür.
 - Açılmazsa ya da siyah ekran gelirse: ekran kartı sürücüsünü güncelle. Sebep `Player.log` dosyasına yazılır (`%USERPROFILE%\AppData\LocalLow\LenstedReal\` altındaki oyun klasöründe); o dosyayı ya da F3 panelinin fotoğrafını gönder.
 

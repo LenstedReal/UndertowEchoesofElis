@@ -123,6 +123,13 @@ namespace Undertow
             return g;
         }
 
+        /// <summary>Between chapters: drops every loaded model (see <see cref="GlbLoader.UnloadAll"/>).</summary>
+        public static void UnloadAll()
+        {
+            Cache.Clear();
+            GlbLoader.UnloadAll();
+        }
+
         // ------------------------------------------------------------------ public placement API
         /// <summary>
         /// A static model fitted into a box of <paramref name="fitSize"/> metres (uniform scale; an axis given as 0 is

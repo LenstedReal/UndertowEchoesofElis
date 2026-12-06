@@ -104,7 +104,8 @@ namespace Undertow
         static readonly int[][] Presets =
         {
             //        shadows fog ao tex scale dof aa
-            new[] {   0,      0,  0, 0,  0,    0,  1 },   // very low: automatic render scale, FXAA
+            new[] {   1,      0,  0, 0,  0,    0,  1 },   // very low: automatic render scale, FXAA; the key lights keep a small
+                                                          // shadow, without any shadow every object looked as if it floated
             new[] {   1,      0,  0, 1,  0,    0,  1 },   // low: automatic render scale
             new[] {   2,      1,  1, 1,  6,    1,  2 },   // medium
             new[] {   2,      2,  1, 1,  6,    1,  2 },   // high
