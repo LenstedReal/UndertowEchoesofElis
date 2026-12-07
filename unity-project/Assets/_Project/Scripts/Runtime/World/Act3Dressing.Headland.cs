@@ -244,7 +244,19 @@ namespace Undertow
         void Headland(World w)
         {
             // the rock the chapel stands on, falling away to the sea
-            w.Kit.Box("headland", "stone", new Vector3(73f, CF * 0.5f - 3f, 64f), new Vector3(36f, CF + 6f, 30f), Quaternion.identity, false, 63, 4f);
+            // (2.0.0 play-test: one block 36 m wide used to stand here with its top at the chapel floor. Over the cliff path,
+            // which climbs from 0.3 m, it stood up as a wall you walked through, and in the chapel its top lay in the
+            // plank floor, the two flickering. Now the rock always stays just under what is walked on: one block under
+            // the chapel and the well, a lower one under the cliff path, none over the sea stairs.)
+            float chapelRockTop = CF - 0.08f;
+            w.Kit.Box("headland", "stone", new Vector3(83f, (chapelRockTop - 6f) * 0.5f, 70.5f), new Vector3(18f, chapelRockTop + 6f, 17f), Quaternion.identity, false, 63, 4f);
+            var wellR = w.Act.Room("a3_well");
+            w.Kit.Box("headland", "stone", new Vector3(wellR.Rect.X + wellR.Rect.W * 0.5f, (chapelRockTop - 6f) * 0.5f, wellR.Rect.Z + wellR.Rect.D * 0.5f),
+                new Vector3(wellR.Rect.W, chapelRockTop + 6f, wellR.Rect.D), Quaternion.identity, false, 63, 4f);
+            var cliff = w.Act.Room("a3_cliff");
+            float pathRockTop = cliff.MinFloor - 0.08f;
+            w.Kit.Box("headland", "stone", new Vector3(cliff.Rect.X + cliff.Rect.W * 0.5f, (pathRockTop - 6f) * 0.5f, cliff.Rect.Z + cliff.Rect.D * 0.5f),
+                new Vector3(cliff.Rect.W + 2f, pathRockTop + 6f, cliff.Rect.D + 4f), Quaternion.identity, false, 63, 4f);
             // the chapel's stone walls and steep roof, a bell-cote at the west end
             var c = w.Act.Room("a3_chapel");
             float top = CF + c.CeilH + 0.25f;
