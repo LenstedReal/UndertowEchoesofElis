@@ -24,8 +24,17 @@ def table(path):
         entries[key] = val
     return entries
 
-for doc in [project/'Packages/manifest.json', *assets.rglob('*.asmdef')]:
-    json.loads(doc.read_text())
+json.loads((project/'Packages/manifest.json').read_text(encoding='utf-8-sig'))
+assemblies = list((project/'Assets').rglob('*.asmdef'))
+for doc in assemblies:
+    definition = json.loads(doc.read_text(encoding='utf-8-sig'))
+    refs = list(definition.get('references', []))
+    # Unity injects the test runner when the legacy TestAssemblies option is set.
+    if 'TestAssemblies' in definition.get('optionalUnityReferences', []):
+        refs.append('UnityEngine.TestRunner')
+    duplicates = [name for name, count in collections.Counter(refs).items() if count > 1]
+    check(not duplicates, f'{doc.name} duplicate references: {duplicates}')
+print(len(assemblies), 'assembly reference lists checked')
 scenes = (project/'ProjectSettings/EditorBuildSettings.asset').read_text()
 pairs = re.findall(r'enabled: 1\s+path: (.*)\s+guid: (\w+)',scenes)
 check(len(pairs)==6,'Expected six enabled scenes')
