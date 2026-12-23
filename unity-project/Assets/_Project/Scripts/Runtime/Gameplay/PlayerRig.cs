@@ -34,7 +34,22 @@ namespace Undertow
         Vector3 _vel;
         float _vy;
         float _stepAcc, _bobT, _bobAmp;
-        bool _bareFoot;
+        bool _rightFoot;
+        float _impact, _impactVelocity;
+        // Gait phase and audio share the same distance accumulator. A change in
+        // speed can shorten a step, but cannot create two contacts in one frame.
+        float StepLength => (_crouch ? .45f : Sprinting ? .86f : .63f) * (Wading ? .88f : 1f);
+
+        void ResetMotion()
+        {
+            _vel = Vector3.zero;
+            _vy = Speed = _stepAcc = _bobAmp = _bobT = 0f;
+            _impact = _impactVelocity = _jumpCooldown = _jumpBuffer = _groundGrace = 0f;
+            _inJump = _rightFoot = Sprinting = _sprintLatched = false;
+        }
+        int _lastStep;
+        float _jumpBuffer, _jumpCooldown, _groundGrace;
+        bool _inJump;
         float _shakeAmp, _shakeUntil, _shakeSeed;
         float _fovKick, _fovListen;
         float _roll;
@@ -141,8 +156,7 @@ namespace Undertow
             Body.enabled = true;
             _yaw = yaw;
             _pitch = pitch;
-            _vel = Vector3.zero;
-            _vy = 0f;
+            ResetMotion();
             ApplyLook();
         }
 
@@ -169,11 +183,7 @@ namespace Undertow
             _hideYawLimit = yawLimit;
             _hidePitchUp = pitchUp;
             _hidePitchDown = pitchDown;
-            _vel = Vector3.zero;
-            _vy = 0f;
-            Speed = 0f;
-            Sprinting = false;
-            _sprintLatched = false;
+            ResetMotion();
             Focus = null;
             HideFocus = null;
             ApplyLook();
@@ -187,8 +197,7 @@ namespace Undertow
             Body.enabled = true;
             _yaw = yaw;
             _pitch = 0f;
-            _vel = Vector3.zero;
-            _vy = 0f;
+            ResetMotion();
             _height = CrouchHeight;
             Body.height = _height;
             Body.center = new Vector3(0, _height * 0.5f, 0);
@@ -246,7 +255,7 @@ namespace Undertow
         // ------------------------------------------------------------------ update
         void Update()
         {
-            if (Rt == null || Game.Paused) return;
+            if (Rt == null || !Rt.Started || Game.Paused) return;
             float dt = Time.deltaTime;
             bool control = !InputLocked && Game.UI.ScreenCount == 0 && !Game.UI.Cinematic && !Game.Flow.Busy;
             if (control) LookInput(dt);
@@ -341,11 +350,49 @@ namespace Undertow
             var fwd = Quaternion.Euler(0, _yaw, 0) * Vector3.forward;
             var right = Quaternion.Euler(0, _yaw, 0) * Vector3.right;
             var target = (fwd * mv.y + right * mv.x) * speed;
-            float accel = target.sqrMagnitude > _vel.sqrMagnitude ? 10f : 14f;
-            _vel = Vector3.MoveTowards(_vel, target, accel * dt);
-            if (Body.isGrounded) _vy = -2f;
-            else _vy = Mathf.Max(_vy - 19.6f * dt, -30f);
-            var flags = Body.Move((_vel + Vector3.up * _vy) * dt);
+            float accel = target.sqrMagnitude > _vel.sqrMagnitude ? 12f : 17f;
+            if (Vector3.Dot(_vel,target) < 0f) accel = 22f;
+            if (Wading) accel *= .8f;
+            // Space / RT is shared with holding breath, which runs only inside a hiding place.
+            bool grounded = Body.isGrounded;
+            _jumpCooldown -= dt;
+            _groundGrace = grounded && !_inJump ? .085f : _groundGrace - dt;
+            _jumpBuffer = control && Game.Input.HoldBreath.WasPressedThisFrame() ? .11f : _jumpBuffer - dt;
+            bool jump = control && !_crouch && !Wading && !Rt.Listening && _jumpBuffer > 0f &&
+                _groundGrace > 0f && _jumpCooldown <= 0f && !_inJump &&
+                !Physics.SphereCast(transform.position + Vector3.up * (_height - Body.radius),
+                    Body.radius * .95f, Vector3.up, out _, .2f, LosMask, QueryTriggerInteraction.Ignore);
+            if(jump)
+            {
+                _vy = 3.05f;
+                _impactVelocity = .38f;
+                _jumpCooldown = .65f;
+                _jumpBuffer = _groundGrace = 0f;
+                _inJump = true;
+                _stepAcc = 0f;
+            }
+            // Trapezoid integration preserves jump height when the frame rate drops.
+            bool falling = !grounded || _inJump;
+            float before = _vy;
+            _vy = falling ? Mathf.Max(before - (_inJump ? 11.8f : 19.6f) * dt, -30f) : -2f;
+            float verticalSpeed = falling ? (before + _vy) * .5f : _vy;
+            _vel = Vector3.MoveTowards(_vel, target, accel * dt * (grounded ? 1f : .24f));
+            var flags = Body.Move((_vel + Vector3.up * verticalSpeed) * dt);
+            if ((flags & CollisionFlags.Above) != 0 && _vy > 0f) _vy = 0f;
+            if ((flags & CollisionFlags.Below) != 0 && _vy <= 0f)
+            {
+                if (_inJump || (!grounded && _vy < -4.1f))
+                {
+                    float impactDepth = Rt.WaterDepthAt(transform.position);
+                    _impactVelocity = -Mathf.Clamp(-_vy * .42f, .7f, 2.6f);
+                    Footstep(impactDepth, true);
+                    KeeperAI.Noise(transform.position, impactDepth > .08f ? 11f : 7f);
+                    Shake(Mathf.Clamp(-_vy*.012f,.025f,.10f),.15f);
+                    _stepAcc=0f;
+                }
+                _inJump=false;
+                _vy=-2f;
+            }
             var hv = Body.velocity; hv.y = 0f;
             Speed = hv.magnitude;
             if ((flags & CollisionFlags.Sides) != 0 && Speed < _vel.magnitude * 0.5f) _vel = Vector3.Lerp(_vel, hv, 0.5f);
@@ -361,12 +408,12 @@ namespace Undertow
             // footsteps
             if (Body.isGrounded && Speed > 0.4f)
             {
-                float stride = _crouch ? 0.45f : (Sprinting ? 0.78f : 0.56f);   // a child's stride
+                float stride = StepLength;
                 _stepAcc += Speed * dt;
                 if (_stepAcc >= stride)
                 {
-                    _stepAcc = 0f;
-                    Footstep(depth);
+                    _stepAcc %= stride;
+                    Footstep(Rt.WaterDepthAt(transform.position));
                 }
             }
             else _stepAcc = Mathf.Min(_stepAcc, 0.3f);
@@ -381,9 +428,9 @@ namespace Undertow
             return !Physics.SphereCast(bottom, Body.radius * 0.95f, Vector3.up, out _, dist, LosMask, QueryTriggerInteraction.Ignore);
         }
 
-        void Footstep(float depth)
+        public static string FloorSound(ActRuntime rt, Vector3 feet, float depth)
         {
-            var room = Rt.World.RoomAt(transform.position);
+            var room = rt.World.RoomAt(feet);
             string surf = "wood";
             if (depth > 0.08f) surf = "water";
             else if (room != null)
@@ -399,16 +446,36 @@ namespace Undertow
                     default: surf = "wood"; break;
                 }
             }
+            if(depth <= .08f && (room?.Id=="a3_garden" || room?.Kind==RoomKind.Cove)) return "sand";
+            return surf;
+        }
+
+        void Footstep(float depth, bool landing=false)
+        {
+            string surf = FloorSound(Rt,transform.position,depth);
             int n = Random.Range(1, 5);
+            if(n==_lastStep) n=n%4+1;
+            _lastStep=n;
             float vol = _crouch ? 0.35f : (Sprinting ? 0.95f : 0.65f);
             // 2.0: Elis lost her right boot on the Vera: one step a rubber boot, the next a bare foot (softer, lighter)
-            bool lostBoot = Rt != null && (Rt.Act == null || Rt.Act.Id >= 2 || Rt.State.Has("a1_boot"));
-            _bareFoot = lostBoot && !_bareFoot;
-            if (_bareFoot && surf != "water") { vol *= 0.55f; }
-            float pitch = (_bareFoot ? 1.14f : 0.97f) * Random.Range(0.95f, 1.05f);
-            Game.Audio.PlayAt("step_" + surf + "_" + n, transform.position + Vector3.up * 0.05f, Bus.Effects, vol, pitch, 1f, 18f);
-            Rt.OnFootstep(Sprinting);
+            bool lostBoot = MemoryAlbum.BareRightFoot(Rt.State);
+            _rightFoot = !_rightFoot;
+            bool bare = _rightFoot && lostBoot && !landing;
+            if (bare && surf != "water") vol *= .55f;
+            float pitch = (bare ? 1.14f : .97f) * Random.Range(.95f, 1.05f);
+            var contact = transform.position + Vector3.up*.05f + transform.right * (_rightFoot ? .075f : -.075f);
+            if(landing) { pitch*=.88f; vol=Mathf.Min(1f,vol*1.38f); }
+            Game.Audio.PlayAt("step_" + surf + "_" + n, contact, Bus.Effects, vol, pitch, 1f, 18f);
+            var room=Rt.World.RoomAt(contact);
+            if(surf=="sand" && (room?.Id=="a3_garden" || room?.Kind==RoomKind.Cove))
+                Game.Audio.PlayAt("step_water_"+(n%4+1),contact,Bus.Effects,vol*.32f,pitch*.78f,1f,10f);
+            if((surf=="wood" || surf=="wetwood") && (landing || Random.value<.12f))
+                Game.Audio.PlayAt("sfx_hull_creak_"+Random.Range(1,4),contact,Bus.Effects,vol*.22f,pitch,1f,12f);
+            Rt.World.TraceStep(contact, transform.forward, _rightFoot, bare, landing, depth, surf);
+            Rt.OnFootstep(Sprinting || landing);
         }
+
+        public float PortraitWeight;
 
         void UpdateFov(float dt)
         {
@@ -418,7 +485,7 @@ namespace Undertow
             float h = Mathf.Clamp(Game.Settings.Fov, 60f, 120f) + _fovKick + _fovListen;
             float aspect = Cam.pixelHeight > 0 ? Cam.pixelWidth / (float)Cam.pixelHeight : 16f / 9f;
             float v = 2f * Mathf.Atan(Mathf.Tan(h * 0.5f * Mathf.Deg2Rad) / aspect) * Mathf.Rad2Deg;
-            Cam.fieldOfView = Mathf.Clamp(v, 30f, 110f);
+            Cam.fieldOfView = Mathf.Lerp(Mathf.Clamp(v, 30f, 110f), 33f, PortraitWeight);
         }
 
         /// <summary>Vertical FOV for a horizontal FOV at the current aspect (used by photo mode too).</summary>
@@ -434,9 +501,15 @@ namespace Undertow
             bool moving = Body.isGrounded && Speed > 0.3f;
             float target = moving ? Mathf.Clamp01(Speed / Balance.SprintSpeed) : 0f;
             _bobAmp = Mathf.Lerp(_bobAmp, target, dt * 6f);
-            _bobT += dt * (moving ? Mathf.Lerp(6.5f, 10.5f, target) : 2f);
-            float y = Mathf.Sin(_bobT) * 0.032f * _bobAmp * k;
-            float x = Mathf.Cos(_bobT * 0.5f) * 0.022f * _bobAmp * k;
+            if (moving) _bobT = Mathf.PI * ((_rightFoot ? 1f : 0f) + _stepAcc / StepLength);
+            // Closed-form critically damped suspension. Never feed visual impulses
+            // into the controller or its collision / checkpoint coordinates.
+            float c = _impactVelocity + 15f * _impact;
+            float decay = Mathf.Exp(-15f*dt);
+            _impact = (_impact + c*dt) * decay;
+            _impactVelocity = (_impactVelocity - 15f*c*dt) * decay;
+            float y = (-Mathf.Cos(2f*_bobT) * .017f * _bobAmp + _impact) * k;
+            float x = Mathf.Cos(_bobT) * .021f * _bobAmp * k;
             // breathing when still (hiding: as hard as she breathes, and still while she holds it)
             float breathe = Mathf.Sin(Time.time * 1.3f) * 0.006f * (1f - _bobAmp);
             if (_hidden) breathe = HideSpot.Holding ? 0f : Mathf.Sin(Time.time * Mathf.Lerp(3.7f, 11.4f, HideSpot.Panting)) * Mathf.Lerp(0.005f, 0.013f, HideSpot.Panting);
@@ -498,6 +571,8 @@ namespace Undertow
                         if (ang > maxAng) continue;
                         if (Physics.Raycast(eye, to / d, out var h2, Mathf.Max(0f, d - 0.3f), LosMask, QueryTriggerInteraction.Ignore) && !h2.collider.transform.IsChildOf(ia.transform)) continue;
                         float score = (1f - ang / maxAng) * 0.7f + (1f - d / Balance.InteractRange) * 0.3f;
+                        // Stabilise adjacent bells and clock hands within the existing line-of-sight cone.
+                        if (ia == Focus) score += .065f;
                         if (score > bestScore) { bestScore = score; best = ia; }
                     }
                 }
@@ -529,7 +604,7 @@ namespace Undertow
 
         bool Usable(Interactable ia)
         {
-            if (ia.Gone || !ia.gameObject.activeInHierarchy) return false;
+            if (ia.Gone || ia.Sliding || !ia.gameObject.activeInHierarchy) return false;
             var it = ia.Item;
             if (!Rt.Session.IsInteractable(it)) return false;
             var room = Rt.Act.Room(it.Room);

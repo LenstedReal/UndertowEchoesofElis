@@ -28,12 +28,15 @@ namespace Undertow
         static readonly Color OsdDim = new Color(0.6f, 0.9f, 0.6f, 0.6f);
 
         static RectTransform _active;
+        static SignalDive _dive;
         static readonly List<AudioSource> Loops = new List<AudioSource>();
         static Texture2D _scanTex;
 
         /// <summary>Takes down whatever is left (SceneFlow calls it after the prologue, also after an exception).</summary>
         public static void Abort()
         {
+            if (_dive != null) Object.Destroy(_dive.gameObject);
+            _dive = null;
             StopLoops(0f);
             if (_active != null) Object.Destroy(_active.gameObject);
             _active = null;
@@ -89,6 +92,7 @@ namespace Undertow
                     sea = BootCinema.Cover(scene, "Sea", tex);
                     sea.color = new Color(0.42f, 1f, 0.5f);           // night vision: the red is gone, the teal turns green
                 }
+                _dive = SignalDive.Create(scene);
                 var raysHolder = UIKit.Stretch(UIKit.Rect(scene, "Rays"));
                 var raysGroup = raysHolder.gameObject.AddComponent<CanvasGroup>();
                 LightRays.Add(raysHolder, 5, 0.22f, 0.8f, 0.16f);
@@ -222,6 +226,7 @@ namespace Undertow
                 while (run.T < End)
                 {
                     float t = run.T;
+                    if (_dive != null) _dive.Tick(t, TurnAt);
                     if (run.Step()) break;
                     hintGroup.alpha = Mathf.Clamp01((t - SkipAfter) / 0.8f) * 0.8f * (cut ? 0f : 1f);
 
@@ -229,8 +234,8 @@ namespace Undertow
                     placeGroup.alpha = Mathf.Clamp01(t / 0.9f) * Mathf.Clamp01((3.3f - t) / 0.6f);
                     if (!cut)
                     {
-                        sceneGroup.alpha = Mathf.Clamp01((t - 3.4f) / 0.35f);
-                        camGroup.alpha = sceneGroup.alpha;
+                        sceneGroup.alpha = _dive != null ? Mathf.Clamp01((t-.6f)/1.3f) : Mathf.Clamp01((t-3.4f)/.35f);
+                        camGroup.alpha = Mathf.Clamp01((t-3.4f)/.35f);
                     }
                     if (!splash && t > 3.4f)
                     {
@@ -347,7 +352,7 @@ namespace Undertow
                     }
                     if (t > 44f && Random.value < 0.012f) glitch = Mathf.Max(glitch, Random.Range(0.2f, 0.6f));
                     // the girl
-                    float ga = Mathf.Clamp01((t - 49.5f) / 4f);
+                    float ga = _dive != null ? 0f : Mathf.Clamp01((t - 49.5f) / 4f);
                     girl.color = new Color(1f, 1f, 1f, ga * (0.82f + 0.1f * Mathf.Sin(t * 2.1f)));
                     // once she has looked back she runs, off into the fog, as the picture dies
                     float flee = Mathf.Clamp01((t - TurnAt - 0.55f) / 0.75f);
@@ -377,6 +382,8 @@ namespace Undertow
                         // cut to black: the camera dies
                         cut = true;
                         cutAt = t;
+                        if (_dive != null) Object.Destroy(_dive.gameObject);
+                        _dive = null;
                         StopLoops(0f);
                         sceneGroup.alpha = 0f;
                         camGroup.alpha = 0f;
@@ -415,6 +422,8 @@ namespace Undertow
             }
             finally
             {
+                if (_dive != null) Object.Destroy(_dive.gameObject);
+                _dive = null;
                 StopLoops(0.2f);
                 Game.Audio?.SetAmbience(ambience, 1.5f);
                 if (_active == layer) _active = null;

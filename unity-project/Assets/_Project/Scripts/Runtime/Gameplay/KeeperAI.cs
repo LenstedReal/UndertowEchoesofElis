@@ -48,7 +48,9 @@ namespace Undertow
 
         static KeeperAI _inst;
         ActRuntime _act;
-        float _actTime, _cooldown, _modeTime, _lostFor, _stepT, _whistleT, _breathT;
+        float _actTime, _cooldown, _modeTime, _lostFor, _stepDistance, _whistleT, _breathT;
+        float _pace;
+        int _lastStep;
         Mode _mode = Mode.Dormant;
         GameObject _body;
         CharacterController _cc;
@@ -290,6 +292,7 @@ namespace Undertow
                       ?? HumanFigure.Build(spec).Spawn("figure", _body.transform, Vector3.zero, Quaternion.identity, true);
             foreach (var t in fig.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = 2;
             foreach (var c in fig.GetComponentsInChildren<Collider>(true)) Destroy(c);
+            _body.AddComponent<CastMotion>().Walk = true;
             _cc = _body.AddComponent<CharacterController>();
             _cc.height = 2.1f;
             _cc.radius = 0.32f;
@@ -307,6 +310,7 @@ namespace Undertow
             _goal = act.Player.Feet;
             _lastKnown = _goal;
             _whistleT = 0f;
+            _stepDistance = _pace = 0f;
             _breathT = 3f;
             _search = null;
             _lingerT = 0f;
@@ -387,7 +391,10 @@ namespace Undertow
                         Leave();
                         break;
                     }
-                    if (dist < CatchDist && !safe && !hidden) { StartCoroutine(CaughtCo(act, false)); return; }
+                    // Let the first warning pass before contact can trigger a death.
+                    if (_modeTime > .55f && dist < CatchDist && !safe && !hidden &&
+                        !act.Player.InputLocked && !JumpScare.Running &&
+                        Clear(me + Vector3.up * 1.35f, act.Player.EyePos)) { StartCoroutine(CaughtCo(act, false)); return; }
                     break;
                 case Mode.Search:
                     SearchTick(act, dt, me, breath || noise);
@@ -466,6 +473,7 @@ namespace Undertow
         {
             _mode = Mode.Chase;
             _modeTime = 0f;
+            _lingerT = 0f;
             _lostFor = 0f;
             _search = null;
             _goal = act.Player.Feet;
@@ -492,8 +500,6 @@ namespace Undertow
             _chaseT += dt;
             // Elis's panting follows how hard she runs
             if (Own(_pant, _pantClip)) Game.Audio.SetVolume(_pant, act.Player.Sprinting ? 0.6f : 0.35f);
-            // footsteps you feel when she is close
-            if (_mode == Mode.Chase && dist < 7f && _stepT <= 0.02f) act.Player.Shake(0.05f * (1f - dist / 7f), 0.15f);
             // Act IV: the temple comes down around the run
             if (_plan != null && _plan.Big)
             {
@@ -597,7 +603,7 @@ namespace Undertow
             if (_cc == null) return;
             float speed = _mode == Mode.Chase ? (_plan != null && _plan.Big ? BigChaseSpeed : ChaseSpeed) : StalkSpeed;
             if (_mode == Mode.Search) speed = _searchKnows ? 2.2f : StalkSpeed;
-            if (act.WaterDepthAt(me) > 0.12f) speed *= WadeSlow;
+            speed *= Mathf.Lerp(1f, WadeSlow, Mathf.InverseLerp(.12f, .5f, act.WaterDepthAt(me)));
             Vector3 target = _goal;
             // no line to the goal: follow the player's own footsteps (always walkable)
             if (_mode != Mode.Leave && !Clear(me + Vector3.up * 1.2f, target + Vector3.up * 1.2f))
@@ -609,10 +615,18 @@ namespace Undertow
             if (len > 0.05f && !standing)
             {
                 dir /= len;
-                _body.transform.rotation = Quaternion.Slerp(_body.transform.rotation, Quaternion.LookRotation(dir, Vector3.up), dt * 6f);
-                _cc.Move((dir * Mathf.Min(speed * dt, len) + Vector3.down * 4f * dt));
+                // Bleed speed into sharp turns. Never increase speed to close a gap.
+                _body.transform.rotation = Quaternion.RotateTowards(_body.transform.rotation,
+                    Quaternion.LookRotation(dir, Vector3.up), dt * (_mode == Mode.Chase ? 360f : 210f));
+                float facing = Mathf.Clamp01(Vector3.Dot(_body.transform.forward, dir));
+                _pace = Mathf.MoveTowards(_pace, speed * Mathf.Lerp(.2f,1f,facing), dt * 8f);
+                _cc.Move(dir * Mathf.Min(_pace * dt, len) + Vector3.down * 4f * dt);
             }
-            else _cc.Move(Vector3.down * 4f * dt);
+            else
+            {
+                _pace = 0f;
+                _cc.Move(Vector3.down * 4f * dt);
+            }
             // never stand in a safe light
             if (InSafe(act, _body.transform.position) && _mode != Mode.Leave) Leave();
         }
@@ -653,7 +667,7 @@ namespace Undertow
         bool Hears(ActRuntime act, float dist)
         {
             var p = act.Player;
-            if (p.Speed < 0.3f) return RadioRig.On && dist < 9f;
+            if (!p.Grounded || p.Speed < 0.3f) return RadioRig.On && dist < 9f;
             float range = p.Sprinting ? HearSprint : (p.Crouching ? HearCrouch : HearWalk);
             // what she listens to is the floor: metal rings, water splashes, a rug and sand swallow the step
             var room = act.Room;
@@ -686,7 +700,13 @@ namespace Undertow
             var d = b - a;
             float len = d.magnitude;
             if (len < 0.01f) return true;
-            return !Physics.Raycast(a, d / len, len - 0.2f, PlayerRig.LosMask, QueryTriggerInteraction.Ignore);
+            if (!Physics.Raycast(a, d / len, out var hit, len, PlayerRig.LosMask, QueryTriggerInteraction.Ignore))
+                return true;
+            // The player's capsule radius exceeds the former 20 cm end margin.
+            // Accept hitting the actual target, never a thin wall in front of it.
+            var p = Game.Act?.Player;
+            return p != null && hit.collider == p.Body &&
+                (b - p.Feet).sqrMagnitude < 2.56f;
         }
 
         static bool InSafe(ActRuntime act, Vector3 p)
@@ -699,12 +719,25 @@ namespace Undertow
         // ------------------------------------------------------------------ sound
         void Sounds(ActRuntime act, float dt, Vector3 me, float dist)
         {
-            _stepT -= dt;
-            bool still = (_mode == Mode.Search && _search != null && Flat(me, _search.Front) <= SearchReach) || (_lingerT > 0f && Flat(me, _goal) < 1.1f);
-            if (_stepT <= 0f && !still)
+            // Distance actually covered, not desired speed. Pushing against a
+            // closed passage and turning in place no longer play running sounds.
+            Vector3 contact = _body.transform.position;
+            float moved = Flat(contact, me);
+            if (moved < 1f && _cc != null && _cc.isGrounded) _stepDistance += moved;
+            float stride = CastMotion.StepLength(1.13f, _pace);
+            if (_stepDistance >= stride)
             {
-                _stepT = _mode == Mode.Chase ? 0.34f : 0.72f;
-                Game.Audio.PlayAt("step_water_" + Random.Range(1, 5), me + Vector3.up * 0.05f, Bus.Effects, _mode == Mode.Chase ? 0.9f : 0.55f, Random.Range(0.75f, 0.85f), 1.5f, 26f);
+                _stepDistance %= stride;
+                string surface = PlayerRig.FloorSound(act,contact,act.WaterDepthAt(contact));
+                int n = Random.Range(1,5);
+                if (n == _lastStep) n = n%4+1;
+                _lastStep = n;
+                float volume = _mode == Mode.Chase ? .9f : .55f;
+                if (surface == "rug" || surface == "sand") volume *= .74f;
+                Game.Audio.PlayAt("step_"+surface+"_"+n, contact + Vector3.up*.05f, Bus.Effects,
+                    volume, Random.Range(.75f,.85f), 1.5f, 26f);
+                if (_mode == Mode.Chase && dist < 7f)
+                    act.Player.Shake(.05f * (1f - dist / 7f), .15f);
             }
             if (_mode == Mode.Stalk || _mode == Mode.Investigate)
             {

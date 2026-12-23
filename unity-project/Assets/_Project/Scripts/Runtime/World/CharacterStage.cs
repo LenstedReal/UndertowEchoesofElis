@@ -50,7 +50,7 @@ namespace Undertow
                 rigged = Pose(root.transform, body.transform, pose, h);
                 foreach (var smr in body.GetComponentsInChildren<SkinnedMeshRenderer>(true))
                 {
-                    // nothing animates a staged body: let Unity cull it with (generous) fixed bounds
+                    // let Unity cull the staged figure with (generous) fixed bounds
                     smr.updateWhenOffscreen = false;
                     var lb = smr.localBounds;
                     lb.Expand(lb.size.magnitude * 0.6f);
@@ -71,8 +71,8 @@ namespace Undertow
                 body = pm != null ? pm.Spawn("Figure_" + model, root.transform, Vector3.zero, Quaternion.identity) : null;
                 if (body != null) WholeBodyPose(body.transform, pose == StagePose.Kneel ? StagePose.Stand : pose, h, model);
             }
-            // image-built figures (the drowned girl, the diver, the Creature) are deep reliefs: they always turn to the viewer
-            if (body != null && IsRelief(model)) body.AddComponent<FaceViewer>();
+            if (rigged && pose != StagePose.Lie && pose != StagePose.Hang)
+                root.AddComponent<CastMotion>().Walk = pose == StagePose.Stand && model == "karakter_callum_dalgic";
             if (mode != StageMode.Still)
             {
                 var b = root.AddComponent<StagedCharacter>();
@@ -82,9 +82,6 @@ namespace Undertow
         }
 
         /// <summary>Standing height (soles to crown) of each character, from the story bible.</summary>
-        /// <summary>Models built from the reference picture as a deep relief (no rig): shown facing the viewer.</summary>
-        public static bool IsRelief(string model) =>
-            model == "karakter_kiz" || model == "karakter_dalgic" || model == "karakter_varlik";
 
         public static float DefaultHeight(string model)
         {
@@ -123,6 +120,14 @@ namespace Undertow
             float drop = 0f;
             switch (pose)
             {
+                case StagePose.Stand:
+                    foreach (var side in Sides)
+                    {
+                        float l=Lat("upperarm01"+side);
+                        Aim("upperarm01"+side,"lowerarm01"+side,new Vector3(l*.18f,-1f,-.09f));
+                        Aim("lowerarm01"+side,"wrist"+side,new Vector3(-l*.075f,-1f,.24f));
+                    }
+                    break;
                 case StagePose.Sit:
                     foreach (var s in Sides)
                     {

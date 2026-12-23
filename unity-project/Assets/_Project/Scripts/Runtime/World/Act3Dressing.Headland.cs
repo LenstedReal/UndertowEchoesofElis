@@ -175,6 +175,7 @@ namespace Undertow
                 depth = 0.08f;
                 Props.Framed("mirror_old", 1.2f, 2.2f, "brass", 0.06f).BakeInto(w.Kit, "a3_gallery", foot + mRot * Vector3.forward * 0.04f + Vector3.up * 0.2f, mRot);
             }
+            GalleryMirror.Mount(w.Root,foot+mRot*Vector3.forward*(depth+.045f),mRot*Vector3.forward);
             StoryMoments.MirrorGlimpse(foot + mRot * Vector3.forward * (depth + 0.03f), -90f, false);
         }
 
@@ -256,7 +257,7 @@ namespace Undertow
             var cliff = w.Act.Room("a3_cliff");
             float pathRockTop = cliff.MinFloor - 0.08f;
             w.Kit.Box("headland", "stone", new Vector3(cliff.Rect.X + cliff.Rect.W * 0.5f, (pathRockTop - 6f) * 0.5f, cliff.Rect.Z + cliff.Rect.D * 0.5f),
-                new Vector3(cliff.Rect.W + 2f, pathRockTop + 6f, cliff.Rect.D + 4f), Quaternion.identity, false, 63, 4f);
+                new Vector3(cliff.Rect.W, pathRockTop + 6f, cliff.Rect.D), Quaternion.identity, false, 63, 4f);
             // the chapel's stone walls and steep roof, a bell-cote at the west end
             var c = w.Act.Room("a3_chapel");
             float top = CF + c.CeilH + 0.25f;
@@ -353,7 +354,15 @@ namespace Undertow
             float f = CF;
             // the well head: a round stone lip, the water inside black and close to the top
             var font = new PropMesh();
-            font["stone"].Lathe(Vector3.zero, Quaternion.identity, new[] { new Vector2(0.95f, 0f), new Vector2(0.98f, 0.5f), new Vector2(0.86f, 0.56f), new Vector2(0.76f, 0.5f), new Vector2(0.74f, -2.5f) }, 22);
+            font["stone"].Lathe(Vector3.zero, Quaternion.identity, new[] { new Vector2(0.95f, 0f), new Vector2(0.98f, 0.5f), new Vector2(0.86f, 0.56f), new Vector2(0.76f, 0.5f), new Vector2(0.74f, -2.5f) }, 64);
+            for (int course=0; course<3; course++)
+            for (int stone=0; stone<19; stone++)
+            {
+                float angle=(stone+course*.5f)*360f/19f;
+                var q=Yaw(angle);
+                font[stone%4==0 ? "temple" : "stone"].Box(q*new Vector3(0,.086f+course*.173f,.948f),
+                    new Vector3(.306f,.16f,.102f),q);
+            }
             DressUtil.Bake(w, "a3_well", font, new Vector3(80.5f, f, 59.3f), Yaw(0), new Vector3(1.9f, 0.56f, 1.9f));
             bool open = state.Has("a3_sea_open");
             _font = WaterSurface.CreateFlat(w.Root, "well_water", new RectXZ(80.0f, 58.8f, 1.0f, 1.0f), open ? -1.5f : f + 0.36f, false);
@@ -446,7 +455,15 @@ namespace Undertow
         IEnumerator TamsinForgiven(ActRuntime rt)
         {
             Game.Achievements.Unlock("forgave_tamsin");
-            yield return new WaitForSeconds(2.5f);
+            rt.SaveCheckpointNow("a3_forgave");
+            while (Game.UI.ScreenCount > 0 || Game.Paused) yield return null;
+            rt.BeginMoment();
+            try
+            {
+                yield return rt.Player.LookAt(TamsinGarden + Vector3.up * 1.18f, 0.65f, false);
+                yield return Moments.Portrait(rt.Player, 2.7f);
+            }
+            finally { rt.EndMoment(); }
             if (_gardenTamsin != null && _gardenTamsin.activeSelf)
             {
                 Game.Audio.PlayAt("sfx_release", TamsinGarden + Vector3.up, Bus.Effects, 0.6f);

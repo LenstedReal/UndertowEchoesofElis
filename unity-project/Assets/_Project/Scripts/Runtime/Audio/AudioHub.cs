@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -19,6 +18,7 @@ namespace Undertow
             public AudioSource Source;
             public Bus Bus;
             public float Base;
+            public float FadeSeconds, FadeProgress;
             public bool Important;      // stays loud while listening, gets occlusion
             public float Occlusion;     // 0 clear, 1 behind a wall
             public AudioLowPassFilter Lowpass;
@@ -30,7 +30,11 @@ namespace Undertow
         readonly Stack<AudioSource> _free = new Stack<AudioSource>();
         Transform _poolRoot;
 
-        AudioSource _ambA, _ambB, _music;
+        AudioSource _ambA, _ambB, _music, _outgoingMusic;
+        AudioLowPassFilter _airA, _airB;
+        float _shelter, _musicPhase = 1f, _musicStart, _musicLevel, _outgoingLevel;
+        // Separate from UnityEngine.Random so opening a note cannot affect a chase.
+        readonly System.Random _foley = new System.Random(7691);
         bool _ambOnA = true;
         string _ambId, _musicId;
         float _ambFade = 1f;
@@ -43,7 +47,7 @@ namespace Undertow
         public ListenerFx ListenerFx { get; private set; }
         public float Duck { get => _duck; set => _duck = Mathf.Clamp01(value); }
         /// <summary>The ambience bus level right now (setting, listen ducking, silence before key moments), for loops owned elsewhere (rain).</summary>
-        public float AmbienceGain => Game.Settings.Ambience * (1f - 0.75f * _duck) * (1f - _silence);
+        public float AmbienceGain => Game.Settings.Ambience * (1f - .48f * _dialogue) * (1f - 0.75f * _duck) * (1f - _silence);
 
         public void Init()
         {
@@ -51,7 +55,11 @@ namespace Undertow
             _poolRoot.SetParent(transform, false);
             _ambA = MakeLoopSource("AmbienceA");
             _ambB = MakeLoopSource("AmbienceB");
+            _airA = _ambA.gameObject.AddComponent<AudioLowPassFilter>();
+            _airB = _ambB.gameObject.AddComponent<AudioLowPassFilter>();
             _music = MakeLoopSource("Music");
+            _outgoingMusic = MakeLoopSource("MusicTail");
+            _outgoingMusic.ignoreListenerPause = true;
             _music.ignoreListenerPause = true;
             Game.Settings.Changed += RefreshVolumes;
         }
@@ -140,9 +148,13 @@ namespace Undertow
             }
         }
 
+        float _dialogue;
+
         float Gain(Voice v)
         {
-            float g = v.Base * BusVolume(v.Bus);
+            float g = v.Base * BusVolume(v.Bus) * (1f - v.FadeProgress);
+            if (v.Bus == Bus.Ambience) g *= 1f - .45f * _dialogue;
+            if (v.Bus == Bus.Effects && !v.Important) g *= 1f - .25f * _dialogue;
             if (!v.Important && v.Bus != Bus.Ui) g *= 1f - 0.75f * _duck;
             if (v.Bus != Bus.Ui && v.Bus != Bus.Voice) g *= 1f - _silence;
             if (v.Important) g *= 1f - 0.4f * v.Occlusion;
@@ -173,6 +185,7 @@ namespace Undertow
             s.minDistance = 1f;
             s.maxDistance = 30f;
             s.priority = 128;
+            s.panStereo = 0f;
             s.transform.SetParent(_poolRoot, false);
             return s;
         }
@@ -195,8 +208,15 @@ namespace Undertow
             var s = Rent();
             s.clip = clip;
             s.loop = loop;
-            s.pitch = pitch;
-            s.ignoreListenerPause = bus == Bus.Ui;
+            bool handling = id == "sfx_paper" || id == "sfx_pickup" || id == "sfx_tape_play";
+            bool mechanical = id == "sfx_dial_turn" || id == "sfx_mirror_turn" || id == "sfx_lever" ||
+                              id == "sfx_locked" || id == "sfx_crate_thud" || id == "sfx_door_unlock";
+            // Preserve puzzle pitches and VO timing. Only physical contact sounds vary.
+            s.pitch = !loop && (handling || mechanical)
+                ? pitch * (.963f + .074f * (float)_foley.NextDouble()) : pitch;
+            // Opening the reader pauses the listener on the same frame as the pickup.
+            s.ignoreListenerPause = bus == Bus.Ui || handling;
+            s.priority = bus == Bus.Voice ? 12 : important ? 38 : bus == Bus.Ambience ? 164 : 100;
             var v = new Voice { Source = s, Bus = bus, Base = volume, Important = important };
             s.volume = Gain(v);
             _live.Add(v);
@@ -254,19 +274,9 @@ namespace Undertow
                 Return(v);
                 return;
             }
-            StartCoroutine(FadeOut(v, fade));
-        }
-
-        IEnumerator FadeOut(Voice v, float t)
-        {
-            float b = v.Base;
-            for (float e = 0f; e < t && v.Source != null; e += Time.unscaledDeltaTime)
-            {
-                v.Base = b * (1f - e / t);
-                yield return null;
-            }
-            _live.Remove(v);
-            Return(v);
+            // Fade belongs to the voice, not the pooled source. A queued coroutine
+            // could otherwise stop a different sound after natural completion or scene exit.
+            if (v.FadeSeconds <= 0f || fade < v.FadeSeconds) v.FadeSeconds = fade;
         }
 
         public void SetVolume(AudioSource s, float volume)
@@ -304,9 +314,22 @@ namespace Undertow
 
         public void PlayMusic(string id, float fade = 2f, float volume = 1f, bool loop = true)
         {
-            if (id == _musicId && _music.isPlaying) { _musicTarget = volume; return; }
+            if (id == _musicId && _music.isPlaying)
+            {
+                _musicTarget = volume;
+                _music.loop = loop;
+                return;
+            }
+            var next = Clip(id);
+            if (next == null) return;
+            _outgoingMusic.Stop();
+            var spare = _outgoingMusic;
+            _outgoingMusic = _music;
+            _music = spare;
+            _outgoingLevel = _musicLevel;
+            _musicLevel = _musicStart = _musicPhase = 0f;
             _musicId = id;
-            _music.clip = Clip(id);
+            _music.clip = next;
             _music.loop = loop;
             _music.volume = 0f;
             _musicTarget = volume;
@@ -316,6 +339,9 @@ namespace Undertow
 
         public void StopMusic(float fade = 2f)
         {
+            _musicStart = _musicLevel;
+            _outgoingLevel *= Mathf.Cos(_musicPhase * Mathf.PI * .5f);
+            _musicPhase = 0f;
             _musicTarget = 0f;
             _musicFadeTime = Mathf.Max(0.05f, fade);
             _musicId = null;
@@ -367,26 +393,53 @@ namespace Undertow
             // silence before key moments
             float silenceTarget = Time.unscaledTime < _silenceUntil ? 1f : 0f;
             _silence = Mathf.MoveTowards(_silence, silenceTarget, dt * (silenceTarget > _silence ? 2.5f : 0.6f));
+            bool speaking = false;
+            foreach (var source in _live)
+                if (source.Bus == Bus.Voice && source.Source && source.Source.isPlaying && !source.Source.loop)
+                { speaking = true; break; }
+            _dialogue = Mathf.MoveTowards(_dialogue, speaking ? 1f : 0f, dt * (speaking ? 9f : 1.35f));
             // ambience crossfade
             _ambFade = Mathf.Min(1f, _ambFade + dt / _ambFadeTime);
-            float ambBus = Game.Settings.Ambience * (1f - 0.75f * _duck) * (1f - _silence);
+            // Muffle the outdoor sound bed inside cabins and hiding places. Do not
+            // put a blanket filter across speech, accessibility cues or interface sounds.
+            var act = Game.Act;
+            float enclosed = 0f;
+            if (act != null && (_ambId == "amb_galleon" || _ambId == "amb_port" ||
+                                _ambId == "amb_graveyard" || _ambId == "amb_temple"))
+            {
+                if (act.Player != null && act.Player.Hidden) enclosed = 1f;
+                else if (act.Room != null && !act.Room.Outdoor) enclosed = .58f;
+            }
+            _shelter = Mathf.MoveTowards(_shelter, enclosed, dt * 1.6f);
+            _airA.cutoffFrequency = _airB.cutoffFrequency = 21000f * Mathf.Exp(-3.1f * _shelter);
+            float ambBus = AmbienceGain * (1f - .39f * _shelter);
             var cur = _ambOnA ? _ambA : _ambB;
             var old = _ambOnA ? _ambB : _ambA;
-            cur.volume = ambBus * _ambFade;
-            old.volume = ambBus * (1f - _ambFade);
+            cur.volume = ambBus * Mathf.Sin(_ambFade*Mathf.PI*.5f);
+            old.volume = ambBus * Mathf.Cos(_ambFade*Mathf.PI*.5f);
             if (_ambFade >= 1f && old.isPlaying) old.Stop();
             // music
-            float m = _music.volume;
-            float mTarget = _musicTarget * Game.Settings.Music * (1f - 0.6f * _duck) * (1f - _silence);
-            _music.volume = Mathf.MoveTowards(m, mTarget, dt / _musicFadeTime);
-            if (_musicTarget <= 0f && _music.volume <= 0.001f && _music.isPlaying) _music.Stop();
+            float musicBus = (1f - .35f*_dialogue) * Game.Settings.Music * (1f - .6f*_duck) * (1f - _silence);
+            _musicPhase = Mathf.Clamp01(_musicPhase + dt / _musicFadeTime);
+            float angle = _musicPhase * Mathf.PI * .5f;
+            _musicLevel = _musicTarget > 0f ? _musicTarget * Mathf.Sin(angle)
+                                             : _musicStart * Mathf.Cos(angle);
+            _music.volume = _musicLevel * musicBus;
+            _outgoingMusic.volume = Mathf.Max(0f, _outgoingLevel * Mathf.Cos(angle)) * musicBus;
+            if (_musicPhase >= 1f)
+            {
+                if (_outgoingMusic.isPlaying) _outgoingMusic.Stop();
+                if (_musicTarget <= 0f && _music.isPlaying) _music.Stop();
+            }
 
             // live sources: finished one-shots return to the pool
             for (int i = _live.Count - 1; i >= 0; i--)
             {
                 var v = _live[i];
                 if (v.Source == null) { _live.RemoveAt(i); continue; }
-                if (!v.Source.loop && !v.Source.isPlaying && v.Source.time <= 0f)
+                if (v.FadeSeconds > 0f) v.FadeProgress = Mathf.Clamp01(v.FadeProgress + dt / v.FadeSeconds);
+                bool paused = AudioListener.pause && !v.Source.ignoreListenerPause;
+                if (v.FadeProgress >= 1f || (!paused && !v.Source.loop && !v.Source.isPlaying && v.Source.time <= 0f))
                 {
                     Return(v);
                     _live.RemoveAt(i);

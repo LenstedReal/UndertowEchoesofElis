@@ -129,7 +129,7 @@ namespace Undertow.Logic
 
             // ---------------------------------------------------------------- the way out and the last choice
             a.AddItem("a4_doorpush", "a4_seadoor", SeaDoorPos.X, SeaDoorPos.Z, ItemKind.Hatch, i => { i.Flag = "a4_door"; i.Need = new[] { "a4_altar" }; i.Height = 1.2f; i.Prop = "seadoor"; });
-            a.AddItem("a4_choice_echo", "a4_gate", HesterHold.X + 0.2f, HesterHold.Z - 0.9f, ItemKind.Choice, i => { i.Puzzle = "altar"; i.Index = 1; i.Flag = "a4_end"; i.Need = new[] { "a4_door" }; i.Height = 1.15f; i.Prop = "givebox"; });
+            a.AddItem("a4_choice_echo", "a4_gate", HesterHold.X + 0.2f, HesterHold.Z - 0.9f, ItemKind.Choice, i => { i.Puzzle = "altar"; i.Index = 1; i.Flag = "a4_end"; i.Need = new[] { "a4_door", "a1_musicbox" }; i.Height = 1.15f; i.Prop = "givebox"; });
             a.AddItem("a4_choice_mimic", "a4_gate", GatePos.X, GatePos.Z - 0.6f, ItemKind.Choice, i => { i.Puzzle = "altar"; i.Index = 2; i.Flag = "a4_end"; i.Need = new[] { "a4_door" }; i.Height = 1.4f; i.Prop = "foggate"; });
 
             // ---------------------------------------------------------------- voices that come by themselves

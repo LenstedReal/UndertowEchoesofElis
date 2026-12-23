@@ -1,0 +1,74 @@
+Saves and progress
+Three slots store checkpoints, act, position, decisions and collected items. Continue selects the newest valid slot by the timestamp inside the file.
+
+Chapter snapshots are separate. Some screens combine results across slots or read a shared profile for achievements and endings.
+---
+Local storage
+The Unity persistent data directory contains settings.json, bindings.json and Saves. This may include slots 0–2, snapshots for chapters 1–4 and a shared profile.
+
+A session.lock file records whether the previous session closed normally. After an unexpected exit the game can start with reduced graphics settings.
+---
+Deletion and recovery
+Deleting a slot attempts to remove its local save and recovery copies. This leaves the shared profile, chapter snapshots and photos intact.
+
+If a save cannot be read, the game also checks temporary and backup files. On a shared computer, verify the system account before playing.
+---
+Photos and sharing
+Photo mode saves PNG files to the Undertow folder inside Pictures. When the Pictures path is unavailable it uses the game’s Photos folder.
+
+The capture code writes images to disk. Operating system backups or cloud sync can copy those files according to your settings. Check visible text before sharing.
+
+Act photos are off by default. Enabling them saves up to two PNG files per act load in the local ActPhotos folder.
+---
+Platform services
+Steam support is optional. An enabled Steam backend can sync achievements. Cloud saves depend on the store configuration. Local deletion may leave remote copies.
+
+For account data, platform logs, online services and refunds consult the current terms of the platform you use.
+---
+Content and accessibility
+This story includes a missing child, drowning and grief. Some scenes contain darkness, abrupt sounds, lightning and pursuit. Reduce flashes is available in the opening and settings. It cannot remove every risk.
+
+Stop if you feel unwell. Start at a low volume when using headphones.
+---
+Production and sources
+Original project and story by LenstedReal. This update uses AI-assisted code and image production. The original project identifies Piper and LibriTTS for English speech.
+
+Character bodies use MakeHuman assets. Selected portraits adapt Reom by ComplexAce and Hope. Third-party works retain their respective licenses.
+---
+Project packages  ·  1
+render-pipelines.high-definition    17.3.0
+render-pipelines.core    17.3.0
+shadergraph    17.3.0
+visualeffectgraph    17.3.0
+inputsystem    1.11.2
+test-framework    1.4.5
+ugui    2.0.0
+ide.rider    3.0.31
+---
+Project packages  ·  2
+ide.visualstudio    2.0.22
+modules.animation    1.0.0
+modules.audio    1.0.0
+modules.director    1.0.0
+modules.imageconversion    1.0.0
+modules.imgui    1.0.0
+modules.jsonserialize    1.0.0
+modules.particlesystem    1.0.0
+---
+Project packages  ·  3
+modules.physics    1.0.0
+modules.screencapture    1.0.0
+modules.terrain    1.0.0
+modules.ui    1.0.0
+modules.uielements    1.0.0
+modules.video    1.0.0
+---
+Reom  ·  CC BY
+ComplexAce  /  Mesh
+Hope  /  Morphs, textures
+CharMorph-db  ·  github.com/Upliner/CharMorph-db
+
+Head geometry extracted, reshaped and fitted to the cast rigs. Added eye, hair and costume details.
+
+Steamworks.NET 2025.165.0 · Riley Labrecque · MIT
+https://github.com/rlabrecque/Steamworks.NET

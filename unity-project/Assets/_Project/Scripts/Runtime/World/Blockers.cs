@@ -269,6 +269,23 @@ namespace Undertow
         public bool Sea;
         public RectXZ Area;
         public bool HasArea;
+        Mesh _caps;
+        Material _spume;
+        Vector2[] _foamUV;
+        Vector3[] _foamPoints;
+        float[] _breakers;
+
+        // Cache proximity to the hull, tide line or quay once, leaving only a wash factor to animate.
+        public void Breakers(System.Func<float,float,float> distance, float width)
+        {
+            if (!_caps || width <= 0f) return;
+            _breakers = new float[_base.Length];
+            for (int i = 0; i < _base.Length; i++)
+            {
+                float d = Mathf.Abs(distance(_base[i].x, _base[i].z));
+                _breakers[i] = 1f - Mathf.SmoothStep(0, 1, d / width);
+            }
+        }
         Mesh _mesh;
         Vector3[] _base, _verts;
         Material _mat;
@@ -284,11 +301,42 @@ namespace Undertow
             w.Level = level;
             w._target = level;
             var mb = new MeshBuilder { TexScale = 6f };
+            if (Game.Settings != null && Game.Settings.Quality >= 2) res = Mathf.Min(172, res * 2);
             mb.Grid(new Vector3(center.x - size * 0.5f, 0, center.z - size * 0.5f), new Vector2(size, size), res, res, null, 6f);
+            // Redistribute the same vertex budget towards the player and the contact line.
+            // The graveyard is 248 metres long, so retain its original resolution along Z.
+            float Focus(float d, float strength)
+            {
+                float t = d * 2 / size;
+                return d * Mathf.Lerp(1, t*t, strength);
+            }
+            for (int i=0; i<mb.V.Count; i++)
+            {
+                var point=mb.V[i];
+                point.x=center.x+Focus(point.x-center.x,.59f);
+                point.z=center.z+Focus(point.z-center.z,size==400f ? .04f : .34f);
+                mb.V[i]=point;
+                mb.UV[i]=new Vector2(point.x,point.z)/6f;
+            }
             w._mesh = mb.Build("sea");
             w._mesh.MarkDynamic();
             w._base = w._mesh.vertices;
             w._verts = (Vector3[])w._base.Clone();
+            if (Game.Settings != null && Game.Settings.Quality >= 1)
+            {
+                var foam = new GameObject("Breaking crests");
+                foam.transform.SetParent(go.transform,false);
+                w._caps = Instantiate(w._mesh);
+                w._caps.MarkDynamic();
+                w._foamPoints = new Vector3[w._base.Length];
+                w._foamUV = new Vector2[w._base.Length];
+                w._caps.uv = w._foamUV;
+                foam.AddComponent<MeshFilter>().sharedMesh=w._caps;
+                var flecks=foam.AddComponent<MeshRenderer>();
+                w._spume=MatLib.Instance("sea_foam");
+                flecks.sharedMaterial=w._spume;
+                flecks.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
             go.AddComponent<MeshFilter>().sharedMesh = w._mesh;
             var mr = go.AddComponent<MeshRenderer>();
             w._mat = MatLib.Instance("water");
@@ -308,7 +356,8 @@ namespace Undertow
             w.Area = rect;
             w.HasArea = true;
             var mb = new MeshBuilder { TexScale = 3f };
-            mb.Quad(new Vector3(rect.X, 0, rect.Z), new Vector3(rect.MaxX, 0, rect.Z), new Vector3(rect.MaxX, 0, rect.MaxZ), new Vector3(rect.X, 0, rect.MaxZ));
+            if (name == "well_water") mb.Disc(new Vector3(rect.X+rect.W*.5f,0,rect.Z+rect.D*.5f),Quaternion.identity,.78f,64);
+            else mb.Quad(new Vector3(rect.X, 0, rect.Z), new Vector3(rect.MaxX, 0, rect.Z), new Vector3(rect.MaxX, 0, rect.MaxZ), new Vector3(rect.X, 0, rect.MaxZ));
             w._mesh = mb.Build(name);
             go.AddComponent<MeshFilter>().sharedMesh = w._mesh;
             var mr = go.AddComponent<MeshRenderer>();
@@ -335,20 +384,38 @@ namespace Undertow
             transform.position = new Vector3(0, Level, 0);
             if (_mat != null && _mat.HasProperty("_BaseColorMap"))
                 _mat.SetTextureOffset("_BaseColorMap", new Vector2(t * 0.012f, t * 0.007f));
-            if (!Sea || _base == null) return;
+            if (!Sea || _base == null || Time.deltaTime <= 0) return;
+            float wind=MaritimeWeather.Gust(t);
             for (int i = 0; i < _base.Length; i++)
             {
-                var b = _base[i];
-                float h = Mathf.Sin(b.x * 0.11f + t * 0.6f) * 0.5f + Mathf.Sin(b.z * 0.07f - t * 0.45f) * 0.35f + Mathf.Sin((b.x + b.z) * 0.23f + t * 1.1f) * 0.15f;
-                _verts[i] = new Vector3(b.x, h * Swell, b.z);
+                var p=_base[i];
+                _verts[i]=MaritimeWeather.Swell(p,t,Swell,wind,out float crest);
+                if (_caps)
+                {
+                    _foamPoints[i]=_verts[i]+Vector3.up*.012f;
+                    if (_breakers != null && _breakers[i] > 0)
+                    {
+                        float rise = Mathf.Clamp01(.5f + .55f*_verts[i].y/Mathf.Max(.01f,Swell));
+                        crest = Mathf.Max(crest,_breakers[i]*(.44f+.51f*rise));
+                    }
+                    _foamUV[i]=new Vector2(p.x*.22f+p.z*.126f-t*.135f,crest*.59f);
+                }
             }
             _mesh.vertices = _verts;
             _mesh.RecalculateNormals();
+            if (_caps)
+            {
+                _caps.vertices=_foamPoints;
+                _caps.uv=_foamUV;
+            }
         }
 
         void OnDestroy()
         {
-            if (_mat != null) Destroy(_mat);
+            if (_mesh) Destroy(_mesh);
+            if (_mat) Destroy(_mat);
+            if (_caps) Destroy(_caps);
+            if (_spume) Destroy(_spume);
         }
     }
 

@@ -20,7 +20,25 @@ namespace Undertow
         RectTransform _body, _tabRow;
         ScrollRect _scroll;
         readonly ScrollFollow _follow = new ScrollFollow();
-        Text _desc;
+        Text _desc, _monitor;
+        float _nextReadout;
+        AudioSource _sample;
+        AudioClip _sampleClip;
+        void EndSample()
+        {
+            if (_sample && _sample.clip == _sampleClip) Game.Audio.Stop(_sample,.12f);
+            _sample = null;
+        }
+        void Sample(string clip, Bus bus)
+        {
+            EndSample();
+            _sample = Game.Audio.Play2D(clip,bus,.67f);
+            if (_sample)
+            {
+                _sample.ignoreListenerPause = true;
+                _sampleClip = _sample.clip;
+            }
+        }
         readonly List<Selectable> _rows = new List<Selectable>();
         readonly Dictionary<Selectable, string> _help = new Dictionary<Selectable, string>();
         readonly List<Text> _tabLabels = new List<Text>();
@@ -32,10 +50,14 @@ namespace Undertow
         {
             Root = root;
             _tabLabels.Clear();
-            var bg = UIKit.Image(root, "Bg", new Color(0.01f, 0.012f, 0.015f, 0.9f));
+            var shore=BootCinema.Load("boot_coast");
+            if (shore) BootCinema.Cover(root,"Shoreline",shore);
+            var bg = UIKit.Image(root, "Bg", new Color(.012f,.044f,.064f,.84f));
             UIKit.Stretch((RectTransform)bg.transform);
             var title = UIKit.Label(root, "Title", Game.Loc["ui.settings"], 60, FontRole.Title, TextAnchor.LowerLeft);
             UIKit.Anchor((RectTransform)title.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(150, -40), new Vector2(900, 90));
+            var version=UIKit.Label(root,"Version","UNDERTOW     /     "+Game.VersionLabel,23,FontRole.Ui,TextAnchor.MiddleRight,new Color(.93f,.79f,.53f));
+            UIKit.Anchor(version.rectTransform,Vector2.one,Vector2.one,new Vector2(-150,-65),new Vector2(610,51));
             _tabRow = UIKit.Rect(root, "Tabs");
             UIKit.Anchor(_tabRow, new Vector2(0, 1), new Vector2(0, 1), new Vector2(150, -150), new Vector2(1600, 56));
             var h = _tabRow.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -62,8 +84,17 @@ namespace Undertow
             var area = UIKit.Rect(root, "Area");
             UIKit.Anchor(area, new Vector2(0, 1), new Vector2(0, 1), new Vector2(150, -232), new Vector2(1100, 700));
             _body = UIKit.ScrollList(area, out _scroll, 2f);
+            var panel=UIKit.Image(root,"Instrument panel",new Color(.01f,.032f,.046f,.74f));
+            UIKit.Anchor(panel.rectTransform,new Vector2(0,1),new Vector2(0,1),new Vector2(1280,-232),new Vector2(504,700));
+            var gold=UIKit.Image(root,"Rule",new Color(.82f,.61f,.34f,.87f));
+            UIKit.Anchor(gold.rectTransform,new Vector2(0,1),new Vector2(0,1),new Vector2(1280,-232),new Vector2(504,3));
+            _monitor=UIKit.Label(root,"Readout","",23,FontRole.Ui,TextAnchor.LowerLeft,new Color(.74f,.84f,.86f));
+            UIKit.Anchor(_monitor.rectTransform,new Vector2(0,1),new Vector2(0,1),new Vector2(1310,-665),new Vector2(440,230));
+            _monitor.resizeTextForBestFit=true;
+            _monitor.resizeTextMinSize=15;
+            _monitor.resizeTextMaxSize=23;
             _desc = UIKit.Label(root, "Desc", "", 24, FontRole.Ui, TextAnchor.UpperLeft, UIKit.Dim);
-            UIKit.Anchor((RectTransform)_desc.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(1320, -240), new Vector2(460, 600));
+            UIKit.Anchor((RectTransform)_desc.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(1310, -275), new Vector2(440, 358));
             MenuScreen.Hints(root, (Game.Input.UsingGamepad ? "[X]" : "[R]") + "  " + Game.Loc["ui.reset_tab"], OnBack);
             _resolutions = Screen.resolutions.Select(r => new Resolution { width = r.width, height = r.height }).GroupBy(r => r.width * 100000 + r.height).Select(g => g.First()).OrderBy(r => r.width * 100000 + r.height).ToArray();
             Fill();
@@ -72,6 +103,8 @@ namespace Undertow
         void SetTab(int t)
         {
             if (t == _tab) return;
+            EndSample();
+            _nextReadout = 0;
             _tab = (t + Tabs.Length) % Tabs.Length;
             UIKit.PlayMove();
             Fill();
@@ -109,6 +142,7 @@ namespace Undertow
                     Slider("ui.opt.fov", () => Mathf.InverseLerp(70f, 120f, s.Fov), v => { s.Fov = Mathf.Round(Mathf.Lerp(70f, 120f, v)); Changed(); }, () => Mathf.RoundToInt(s.Fov) + "°", 1f / 50f, "ui.help.fov");
                     Slider("ui.opt.headbob", () => s.HeadBob, v => { s.HeadBob = v; Changed(); }, () => Pct(s.HeadBob), 0.1f, "ui.help.headbob");
                     Slider("ui.opt.shake", () => s.CameraShake, v => { s.CameraShake = v; Changed(); }, () => Pct(s.CameraShake), 0.1f, "ui.help.shake");
+                    Option("ui.opt.photos", () => On(s.CaptureActPhotos), d => { s.CaptureActPhotos = !s.CaptureActPhotos; Changed(); }, "ui.help.photos");
                     Option("ui.opt.show_version", () => On(s.ShowVersion), d => { s.ShowVersion = !s.ShowVersion; Changed(); });
                     Option("ui.opt.streamer", () => On(s.StreamerMode), d => { s.StreamerMode = !s.StreamerMode; Changed(); }, "ui.help.streamer");
                     break;
@@ -163,6 +197,10 @@ namespace Undertow
                     Slider("ui.opt.effects", () => s.Effects, v => { s.Effects = v; Changed(); }, () => Pct(s.Effects), 0.05f);
                     Slider("ui.opt.voice", () => s.Voice, v => { s.Voice = v; Changed(); }, () => Pct(s.Voice), 0.05f);
                     Slider("ui.opt.ambience", () => s.Ambience, v => { s.Ambience = v; Changed(); }, () => Pct(s.Ambience), 0.05f);
+                    ActionRow("ui.test.voice", () => Sample("vo_radio_a1_1_en", Bus.Voice));
+                    ActionRow("ui.test.effect", () => Sample("sfx_ship_bell", Bus.Effects));
+                    ActionRow("ui.test.storm", () => Sample("sfx_thunder_1", Bus.Ambience));
+                    ActionRow("ui.test.music", () => Sample("mb_lullaby_echo", Bus.Music));
                     Option("ui.opt.limiter", () => On(s.Limiter), d => { s.Limiter = !s.Limiter; Changed(); }, "ui.help.limiter");
                     break;
                 case 4:
@@ -279,6 +317,21 @@ namespace Undertow
         // ------------------------------------------------------------------ input
         public override void Tick()
         {
+            if (Time.unscaledTime >= _nextReadout)
+            {
+                _nextReadout=Time.unscaledTime+.35f;
+                var st=Game.Settings;
+                var l=Game.Loc;
+                string On(bool value) => l[value ? "ui.on" : "ui.off"];
+                string Pct(float value) => Mathf.RoundToInt(value * 100f) + "%";
+                string info=Screen.width+" × "+Screen.height+"     "+Mathf.RoundToInt(Gfx.Fps)+" FPS\n"+
+                    l["ui.opt.render_scale"]+"   "+Mathf.RoundToInt(Gfx.Scale)+"%\n"+SystemInfo.graphicsDeviceName;
+                if (_tab==1)
+                    info=l["ui.opt.subtitles"]+"   "+On(st.Subtitles)+"\n"+l["ui.opt.captions"]+"   "+On(st.SoundCaptions)+"\n"+l["ui.opt.reduce_flashes"]+"   "+On(st.ReduceFlashes);
+                if (_tab==3)
+                    info=l["ui.opt.master"]+"   "+Pct(st.Master)+"\n"+l["ui.opt.voice"]+"   "+Pct(st.Voice)+"\n"+l["ui.opt.music"]+"   "+Pct(st.Music)+"\n"+l["ui.opt.effects"]+"   "+Pct(st.Effects)+"\n"+l["ui.opt.ambience"]+"   "+Pct(st.Ambience);
+                _monitor.text=info;
+            }
             if (Game.Input.RebindBusy) return;
             var k = Keyboard.current;
             var g = Gamepad.current;
@@ -304,7 +357,7 @@ namespace Undertow
                 case 0:
                     s.Subtitles = d.Subtitles; s.SpeakerNames = d.SpeakerNames; s.ObjectiveHints = d.ObjectiveHints; s.Crosshair = d.Crosshair;
                     s.HudVisible = d.HudVisible; s.Fov = d.Fov; s.HeadBob = d.HeadBob; s.CameraShake = d.CameraShake;
-                    s.ShowVersion = d.ShowVersion; s.StreamerMode = d.StreamerMode;
+                    s.ShowVersion = d.ShowVersion; s.CaptureActPhotos = false; s.StreamerMode = d.StreamerMode;
                     s.NotifyChanged();
                     break;
                 case 1:
@@ -337,6 +390,7 @@ namespace Undertow
 
         public override void OnHide()
         {
+            EndSample();
             Game.Settings.Save(Game.Saves.SettingsPath);
         }
     }

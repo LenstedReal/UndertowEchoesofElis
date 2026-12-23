@@ -37,7 +37,8 @@ namespace Undertow
             var st = new LevelStyle();
             st.FloorMat = r =>
             {
-                if (r.Kind == RoomKind.Street) return r.IsRamp || r.Id == "a3_garden" || r.Id == "a3_porch" ? "stone" : "cobble";
+                if (r.Id == "a3_garden") return "mud";
+                if (r.Kind == RoomKind.Street) return r.IsRamp || r.Id == "a3_porch" ? "stone" : "cobble";
                 if (r.Id == "a3_mhall") return "temple_floor";
                 switch (r.Surface)
                 {
@@ -79,6 +80,7 @@ namespace Undertow
             float wl = drained ? -0.3f : Act3Content.WaterLevel;
             _sea = WaterSurface.CreateSea(w.Root, new Vector3(40f, 0f, 30f), 420f, drained ? -0.9f : Act3Content.WaterLevel - 0.02f, 84);
             _sea.Swell = 0.07f;
+            _sea.Breakers((x,z) => Mathf.Max(Mathf.Abs(x-12f)-12f,Mathf.Max(-z,z-14f)), 2.3f);
             w.Waters.Add(_sea);
             foreach (var r in w.Act.Rooms)
             {
@@ -186,7 +188,17 @@ namespace Undertow
         {
             var c = new PropMesh();
             c["wood_dark"].Cylinder(Vector3.zero, Quaternion.Euler(90, 0, 0), 0.05f, 0.24f, 0.24f, 18);
-            c["paper"].Disc(new Vector3(0, 0, 0.052f), Quaternion.Euler(-90, 0, 0), 0.2f, 18);
+            c["paper"].Disc(new Vector3(0, 0, 0.052f), Quaternion.Euler(90, 0, 0), 0.2f, 64);
+            c["brass"].Lathe(Vector3.zero, Quaternion.Euler(90,0,0), new[] {
+                new Vector2(.236f,.04f),new Vector2(.231f,.058f),new Vector2(.206f,.065f),
+                new Vector2(.198f,.055f),new Vector2(.198f,.049f) },64);
+            c["brass"].Cylinder(new Vector3(0,0,.06f),Quaternion.Euler(90,0,0),.01f,.013f,.011f,20);
+            for (int mark=1; mark<60; mark++)
+            {
+                if (mark%5==0) continue;
+                var turn=Quaternion.Euler(0,0,-6*mark);
+                c["black"].Box(turn*new Vector3(0,.184f,.055f),new Vector3(.003f,.012f,.001f),turn);
+            }
             for (int i = 0; i < 12; i++)
                 c["black"].Box(Quaternion.Euler(0, 0, -i * 30f) * new Vector3(0, 0.17f, 0) + new Vector3(0, 0, 0.055f), new Vector3(0.012f, 0.035f, 0.002f), Quaternion.Euler(0, 0, -i * 30f));
             float ha = ((h % 12) + m / 60f) * 30f, ma = m * 6f;
@@ -422,6 +434,19 @@ namespace Undertow
         {
             float level = Water != null ? Water.Level : _base.y;
             float t = Time.time + _ph;
+            if (Water != null && Water.Sea)
+            {
+                float time=Time.time;
+                float wind=MaritimeWeather.Gust(time);
+                Vector3 OnWave(Vector3 p) => MaritimeWeather.Swell(p,time,Water.Swell,wind,out _);
+                var centre=new Vector3(_base.x,0f,_base.z);
+                var along=OnWave(centre+Vector3.forward)-OnWave(centre-Vector3.forward);
+                var across=OnWave(centre+Vector3.right)-OnWave(centre-Vector3.right);
+                var normal=Vector3.Cross(along,across).normalized;
+                transform.position=OnWave(centre)+new Vector3(Drift*Mathf.Sin(t*.21f),level+Offset,Drift*Mathf.Cos(t*.17f));
+                transform.rotation=Quaternion.FromToRotation(Vector3.up,normal)*_rot;
+                return;
+            }
             bool sunk = Water != null && !Water.Sea && level < -0.05f;
             transform.position = new Vector3(_base.x + Mathf.Sin(t * 0.21f) * Drift, sunk ? 0.005f : level + Offset + Mathf.Sin(t * 1.3f) * 0.008f, _base.z + Mathf.Cos(t * 0.17f) * Drift);
             transform.rotation = _rot * Quaternion.Euler(Mathf.Sin(t * 1.1f) * Rock, Drift > 0.05f ? t * 3f : 0f, Mathf.Cos(t * 0.9f) * Rock);

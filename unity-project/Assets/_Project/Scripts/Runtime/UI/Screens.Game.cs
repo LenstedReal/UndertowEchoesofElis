@@ -25,12 +25,12 @@ namespace Undertow
             Button("ui.reload_checkpoint", () => Game.UI.Push(new ConfirmScreen(Game.Loc["ui.reload_checkpoint"], Game.Loc["ui.reload_body"], () => Game.Flow.ReloadCheckpoint(), null)));
             Button("ui.main_menu", () => Game.UI.Push(new ConfirmScreen(Game.Loc["ui.main_menu"], Game.Loc["ui.menu_body"], () =>
             {
-                Game.Act?.SaveCheckpointNow("quit");
+                if (Game.Act != null && !Game.Act.SaveCheckpointNow("quit")) return;
                 Game.Flow.ToMenu();
             }, null)));
             Button("ui.quit_desktop", () => Game.UI.Push(new ConfirmScreen(Game.Loc["ui.quit_desktop"], Game.Loc["ui.quit_body"], () =>
             {
-                Game.Act?.SaveCheckpointNow("quit");
+                if (Game.Act != null && !Game.Act.SaveCheckpointNow("quit")) return;
                 Application.Quit();
             }, null)));
             // where you are, what you are doing
@@ -50,7 +50,7 @@ namespace Undertow
     public sealed class JournalScreen : UIScreen
     {
         int _tab;
-        static readonly string[] Tabs = { "ui.journal.objective", "ui.journal.notes", "ui.journal.drawings", "ui.journal.controls" };
+        static readonly string[] Tabs = { "ui.journal.objective", "ui.journal.notes", "ui.journal.drawings", "ui.journal.controls", "ui.journal.echoes" };
         RectTransform _page;
         readonly List<Text> _tabLabels = new List<Text>();
 
@@ -72,7 +72,7 @@ namespace Undertow
             var row = UIKit.Rect(root, "Tabs");
             UIKit.Anchor(row, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -40), new Vector2(1500, 60));
             var h = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            h.spacing = 50;
+            h.spacing = 22;
             h.childAlignment = TextAnchor.MiddleCenter;
             h.childControlWidth = false;
             h.childForceExpandWidth = false;
@@ -94,8 +94,57 @@ namespace Undertow
             Page();
         }
 
+        AudioSource echoSource;
+        AudioClip echoClip;
+        void StopEcho()
+        {
+            if (echoSource && echoSource.clip == echoClip) Game.Audio.Stop(echoSource, .12f);
+            echoSource = null;
+            echoClip = null;
+        }
+
+        public override void OnHide() => StopEcho();
+
+        void EchoPage(GameState state, List<Selectable> items, Color ink)
+        {
+            var left = UIKit.Rect(_page,"EchoList");
+            UIKit.Stretch(left);
+            left.anchorMax = new Vector2(.49f,1);
+            var content = UIKit.ScrollList(left, out var scroll, 4f);
+            var letter = UIKit.Label(_page,"Memory",Game.Loc["ui.journal.none"],32,
+                FontRole.Hand, TextAnchor.MiddleLeft, ink);
+            UIKit.Stretch(letter.rectTransform);
+            letter.rectTransform.anchorMin = new Vector2(.54f,0);
+            foreach (var chapter in ContentDb.Acts)
+            foreach (var item in chapter.Items)
+            {
+                if (!KeepsakeEcho.InAlbum(state,item.Id)) continue;
+                string id = item.Id;
+                int act = chapter.Id;
+                string title = Game.Loc[item.Drawing > 0 ? "drawing." + item.Drawing : item.TitleKey];
+                var button = MenuButton.Create<MenuButton>(content,
+                    ChapterSelect.RomanAct(act) + "   " + title, 26, () =>
+                    {
+                        StopEcho();
+                        var link = KeepsakeEcho.Connection(state,id);
+                        var prior = link == null ? null : ContentDb.Acts.SelectMany(c => c.Items).FirstOrDefault(x => x.Id == link);
+                        string caption = title;
+                        if (prior != null)
+                            caption = Game.Loc[prior.Drawing > 0 ? "drawing." + prior.Drawing : prior.TitleKey] + "  /  " + title;
+                        letter.text = caption + "\n\n" + Game.Loc["journal.echo." + act];
+                        echoSource = Game.Audio.Play2D(KeepsakeEcho.Sound(id), Bus.Ui, .44f);
+                        if (echoSource) echoClip = echoSource.clip;
+                    }, 58f);
+                button.Label.color = ink;
+                items.Add(button);
+            }
+            if (items.Count > 0) letter.text = Game.Loc["ui.input.listen"];
+            UIKit.ChainVertical(items);
+        }
+
         void Page()
         {
+            StopEcho();
             foreach (Transform c in _page) UnityEngine.Object.Destroy(c.gameObject);
             for (int i = 0; i < _tabLabels.Count; i++) _tabLabels[i].color = i == _tab ? UIKit.Accent : UIKit.Dim;
             var ink = new Color(0.16f, 0.13f, 0.1f);
@@ -103,6 +152,7 @@ namespace Undertow
             var items = new List<Selectable>();
             switch (_tab)
             {
+                case 4: if (rt != null) EchoPage(rt.State, items, ink); break;
                 case 0:
                 {
                     string text = "";
@@ -239,6 +289,11 @@ namespace Undertow
     public sealed class NoteReader : UIScreen
     {
         readonly ItemDef _item;
+        InventoryScreen _inspection;
+        RectTransform _sheet;
+        GameObject _front, _back;
+        bool _reverse;
+        float _flip;
         readonly int _drawingCount;
         AudioSource _voice;
         float _opened;
@@ -277,6 +332,8 @@ namespace Undertow
             var paper = UIKit.Image(root, "Paper", paperC);
             var prt = (RectTransform)paper.transform;
             UIKit.Anchor(prt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 10), size);
+            _inspection=InventoryScreen.Inspect(root,it,size.x);
+            if(_inspection!=null) prt.anchoredPosition=new Vector2(-Mathf.Min(285f,(1920f-size.x)*.34f),10);
             prt.localRotation = Quaternion.Euler(0, 0, style == "child" ? 1.6f : (style == "letter" ? -0.8f : 0f));
             if (paperTex != null)
             {
@@ -291,8 +348,18 @@ namespace Undertow
                 UIKit.Anchor(pic, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -50), new Vector2(860, 645));
                 var raw = pic.gameObject.AddComponent<RawImage>();
                 raw.texture = Resources.Load<Texture2D>("Undertow/Textures/drawing" + it.Drawing + "_a");
-                var cap = UIKit.Label(prt, "Caption", Game.Loc["drawing." + it.Drawing] + (Game.Loc.Has(it.BodyKey) ? "\n<size=26>" + body + "</size>" : ""), 34, FontRole.Hand, TextAnchor.UpperCenter, inkC);
-                UIKit.Anchor((RectTransform)cap.transform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 40), new Vector2(880, 200));
+                _sheet = prt;
+                _front = pic.gameObject;
+                var back = UIKit.Label(prt, "Reverse", body, 48, FontRole.Hand, TextAnchor.MiddleCenter, inkC);
+                UIKit.Anchor(back.rectTransform,new Vector2(.5f,.5f),new Vector2(.5f,.5f),new Vector2(0,70),new Vector2(810,590));
+                back.resizeTextForBestFit=true;
+                back.resizeTextMinSize=23;
+                back.resizeTextMaxSize=48;
+                _back=back.gameObject;
+                _back.SetActive(false);
+                string key = Game.Input.UsingGamepad ? "[X]" : "[F]";
+                var cap = UIKit.Label(prt,"Caption",Game.Loc["drawing."+it.Drawing]+"\n"+key+"  "+Game.Loc["ui.inv.turn"]+"  /  "+Game.Loc["ui.inv.read"],34,FontRole.Hand,TextAnchor.MiddleCenter,inkC);
+                UIKit.Anchor(cap.rectTransform,new Vector2(.5f,0),new Vector2(.5f,0),new Vector2(0,46),new Vector2(880,145));
                 if (_drawingCount > 0)
                 {
                     var n = UIKit.Label(root, "Count", Game.Loc.F("msg.drawing_found", _drawingCount, 6), 26, FontRole.Ui, TextAnchor.MiddleCenter, UIKit.Accent);
@@ -319,7 +386,7 @@ namespace Undertow
             UIKit.Anchor((RectTransform)hint.transform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-60, 40), new Vector2(600, 40));
             // narration
             string clip = it.Voice ?? ("vo_note_" + it.Id);
-            if (Game.Audio.Clip(clip) != null)
+            if (Resources.Load<AudioClip>("Undertow/Audio/"+clip) != null)
             {
                 _voice = Game.Audio.Play2D(clip, Bus.Voice, 1f);
                 if (_voice != null) _voice.ignoreListenerPause = true;
@@ -329,6 +396,21 @@ namespace Undertow
 
         public override void Tick()
         {
+            _inspection?.TurnPreview();
+            if (_sheet != null)
+            {
+                if (Time.unscaledTime-_opened>.32f && ((Keyboard.current!=null && Keyboard.current.fKey.wasPressedThisFrame) ||
+                    (Gamepad.current!=null && Gamepad.current.buttonWest.wasPressedThisFrame) ||
+                    (Mouse.current!=null && Mouse.current.rightButton.wasPressedThisFrame)))
+                {
+                    _reverse=!_reverse;
+                    Game.Audio.Play2D("sfx_paper",Bus.Ui,.45f);
+                }
+                _flip=Mathf.MoveTowards(_flip,_reverse?1f:0f,Time.unscaledDeltaTime*2.65f);
+                _sheet.localScale=new Vector3(Mathf.Max(.02f,Mathf.Abs(Mathf.Cos(Mathf.PI*_flip))),1,1);
+                _front.SetActive(_flip<.5f);
+                _back.SetActive(_flip>=.5f);
+            }
             if (Time.unscaledTime - _opened < 0.35f) return;
             var k = Keyboard.current;
             var g = Gamepad.current;
@@ -342,6 +424,8 @@ namespace Undertow
 
         public override void OnHide()
         {
+            _inspection?.OnHide();
+            _inspection=null;
             if (_voice != null) Game.Audio.Stop(_voice, 0.6f);
             Game.Audio.Duck = Game.Act != null && Game.Act.Listening ? 0.55f : 0f;
         }

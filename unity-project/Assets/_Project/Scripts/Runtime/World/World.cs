@@ -34,6 +34,16 @@ namespace Undertow
         public readonly List<Distortable> Distortables = new List<Distortable>();
         public readonly Dictionary<string, Action<ActRuntime>> OnFlag = new Dictionary<string, Action<ActRuntime>>();
 
+        WetTrail _trail;
+
+        // Called on the same contact as the sound, including after jump landings.
+        public void TraceStep(Vector3 contact, Vector3 forward, bool right, bool bare, bool landing, float depth, string surface)
+        {
+            if (!Root || Game.Settings == null || Game.Settings.Quality < 1) return;
+            if (!_trail) _trail = Root.gameObject.AddComponent<WetTrail>();
+            _trail.Contact(this, contact, forward, right, bare, landing, depth, surface);
+        }
+
         public Transform Anchor(string name, Vector3 pos)
         {
             if (!Anchors.TryGetValue(name, out var t))
@@ -118,6 +128,7 @@ namespace Undertow
             var style = dressing.Style(w);
             GeometryBuilder.Build(w.Kit, w.Level, style);
             dressing.Dress(w, state);
+            CoastalRelief.Build(w);
             SolidPass.Apply(w);    // baked furniture that stands in the way gets a collider; low beams to crouch under
             ItemFactory.SpawnAll(w, state);
             BlockerFactory.SpawnAll(w, state);

@@ -322,7 +322,8 @@ namespace Undertow
             if (!_puddlesDone) TryPuddles(act, dt);
 
             // visuals: fade with the room, follow the eye
-            float target = _open ? 1f : 0f;
+            float gust = MaritimeWeather.Gust(Time.time);
+            float target = _open ? .57f + .43f * gust : 0f;
             _fade = Mathf.MoveTowards(_fade, target, udt * (target > _fade ? 0.8f : 1.1f));
             var cam = act.Player.Cam;
             int pq = Game.Settings != null ? Game.Settings.Quality : 3;
@@ -343,7 +344,7 @@ namespace Undertow
                 {
                     var l = _layers[i];
                     if (l.Full && single) continue;
-                    l.Offset += dt * l.Speed / l.TileH;
+                    l.Offset += dt * l.Speed * (.89f + .18f * gust) / l.TileH;
                     l.Offset -= Mathf.Floor(l.Offset);
                     l.Mat.SetTextureOffset(BaseMapId, new Vector2(0f, l.Offset));
                     float a = (single ? 0.42f : l.Alpha) * _fade;

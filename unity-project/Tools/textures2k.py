@@ -8,7 +8,7 @@ from PIL import Image, ImageFilter, ImageFile
 ImageFile.MAXBLOCK = 2 ** 26
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'Assets', '_Project', 'Resources', 'Undertow', 'Textures') + os.sep
 N = 2048
-rng = np.random.default_rng(1724)
+rng = np.random.default_rng(2317)
 
 def noise(cells, seed, size=N):
     """Tileable smooth value noise in 0..1 (cells x cells lattice)."""
@@ -43,8 +43,8 @@ def normal_from_height(h, strength):
 
 def save(name, rgb, h, strength):
     rgb = (np.clip(rgb, 0, 1) * 255).astype(np.uint8)
-    Image.fromarray(rgb, 'RGB').save(OUT + name + '_a.jpg', quality=86, optimize=True, subsampling=0)
-    Image.fromarray(normal_from_height(h, strength), 'RGB').save(OUT + name + '_n.jpg', quality=90, optimize=True, subsampling=0)
+    Image.fromarray(rgb, 'RGB').save(OUT + name + '_a.jpg', quality=94, optimize=True, subsampling=0)
+    Image.fromarray(normal_from_height(h, strength), 'RGB').save(OUT + name + '_n.jpg', quality=95, optimize=True, subsampling=0)
     print(name, 'ok')
 
 def wood_grain(seed, along_x=True, rings=14.0):
@@ -189,13 +189,13 @@ def iron():
 
 def brass():
     base = np.array([0.78, 0.6, 0.34], np.float32)
-    f = fbm(10, 5, 551)
-    verd = np.clip((fbm(6, 6, 561) - 0.6) * 3.5, 0, 1)
-    scratches = np.clip((stretch_noise(600, 3, 571) - 0.92) * 12, 0, 1)
+    f = fbm(10, 5, 751)
+    verd = np.clip((fbm(6, 6, 761) - 0.6) * 3.5, 0, 1)
+    scratches = np.clip((stretch_noise(600, 3, 771) - 0.92) * 12, 0, 1)
     rgb = base[None, None, :] * (0.78 + 0.3 * f)[..., None]
     rgb = rgb * (1 - verd[..., None] * 0.85) + verd[..., None] * 0.85 * np.array([0.27, 0.45, 0.38])
     rgb = rgb * (1 - scratches[..., None] * 0.25) + scratches[..., None] * 0.25 * np.array([0.95, 0.8, 0.55])
-    save('brass', rgb, 0.5 + 0.2 * verd - 0.1 * scratches + 0.1 * f, 4.0)
+    save('brass', rgb, 0.5 + 0.22 * verd - 0.1 * scratches + 0.1 * f, 4.0)
 
 def enlarge(name, detail=0.06, strength=5.0):
     """Existing map at 2048 with fine detail added; normal rebuilt from the enlarged map's luminance + old normal."""
@@ -214,8 +214,8 @@ def enlarge(name, detail=0.06, strength=5.0):
     n_new = normal_from_height(h, strength).astype(np.float32) / 255.0 * 2 - 1
     n = n_new if n_old is None else n_old * 0.6 + n_new * 0.4
     n /= np.linalg.norm(n, axis=-1, keepdims=True) + 1e-6
-    Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8), 'RGB').save(OUT + name + '_a.jpg', quality=86, optimize=True, subsampling=0)
-    Image.fromarray(((n * 0.5 + 0.5) * 255).clip(0, 255).astype(np.uint8), 'RGB').save(OUT + name + '_n.jpg', quality=90, optimize=True, subsampling=0)
+    Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8), 'RGB').save(OUT + name + '_a.jpg', quality=94, optimize=True, subsampling=0)
+    Image.fromarray(((n * 0.5 + 0.5) * 255).clip(0, 255).astype(np.uint8), 'RGB').save(OUT + name + '_n.jpg', quality=95, optimize=True, subsampling=0)
     print(name, 'enlarged')
 
 if __name__ == '__main__':

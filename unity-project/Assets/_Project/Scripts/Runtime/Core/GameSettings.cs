@@ -38,6 +38,7 @@ namespace Undertow
         public bool Crosshair = true;
         public bool HudVisible = true;
         public bool ShowVersion = true;
+        public bool CaptureActPhotos;
         public float Fov = 90f;                 // horizontal field of view, degrees
         public float HeadBob = 0.6f;
         public float CameraShake = 0.7f;
@@ -126,7 +127,7 @@ namespace Undertow
             get
             {
                 var p = Presets[MathX.Clamp(Quality, 0, QualityCount - 1)];
-                return Shadows != p[0] || Fog != p[1] || AmbientOcclusion != (p[2] != 0) || TextureQuality != p[3] || RenderScaleIndex != p[4];
+                return Shadows != p[0] || Fog != p[1] || AmbientOcclusion != (p[2] != 0) || TextureQuality != p[3] || RenderScaleIndex != p[4] || DepthOfField != (p[5] != 0) || AntiAliasing != p[6];
             }
         }
 
@@ -152,7 +153,7 @@ namespace Undertow
                     Game.Warn("settings unreadable: " + e.Message);
                 }
             }
-            s.ApplyPreset(FirstRunQuality(SystemInfo.graphicsMemorySize, SystemInfo.systemMemorySize, SystemInfo.graphicsDeviceName, SystemInfo.processorCount));
+            s.ApplyPreset(QualityCount - 1); // New profiles start on Ultra. Stored choices take precedence.
             return s;
         }
 
@@ -200,7 +201,7 @@ namespace Undertow
             ["language"] = Language, ["languageChosen"] = LanguageChosen, ["calibrated"] = Calibrated, ["warningSeen"] = WarningSeen, ["letterSeen"] = LetterSeen,
             ["subtitles"] = Subtitles, ["subtitleSize"] = SubtitleSize, ["subtitleBackground"] = (double)SubtitleBackground,
             ["speakerNames"] = SpeakerNames, ["soundCaptions"] = SoundCaptions, ["directionArrows"] = DirectionArrows,
-            ["objectiveHints"] = ObjectiveHints, ["crosshair"] = Crosshair, ["hud"] = HudVisible, ["showVersion"] = ShowVersion,
+            ["objectiveHints"] = ObjectiveHints, ["crosshair"] = Crosshair, ["hud"] = HudVisible, ["showVersion"] = ShowVersion, ["actPhotos"] = CaptureActPhotos,
             ["fov"] = (double)Fov, ["headBob"] = (double)HeadBob, ["cameraShake"] = (double)CameraShake, ["motionBlur"] = MotionBlur,
             ["invertY"] = InvertY, ["mouseSensitivity"] = (double)MouseSensitivity, ["padSensitivity"] = (double)PadSensitivity,
             ["toggleSprint"] = ToggleSprint, ["toggleCrouch"] = ToggleCrouch, ["toggleListen"] = ToggleListen, ["sanityEffects"] = (double)SanityEffects, ["rumble"] = Rumble,
@@ -230,6 +231,7 @@ namespace Undertow
             Crosshair = MiniJson.Bool(d, "crosshair", Crosshair);
             HudVisible = MiniJson.Bool(d, "hud", HudVisible);
             ShowVersion = MiniJson.Bool(d, "showVersion", ShowVersion);
+            CaptureActPhotos = MiniJson.Bool(d, "actPhotos", false);
             Fov = MathX.Clamp(MiniJson.Float(d, "fov", Fov), 70f, 120f);
             HeadBob = MathX.Clamp01(MiniJson.Float(d, "headBob", HeadBob));
             CameraShake = MathX.Clamp01(MiniJson.Float(d, "cameraShake", CameraShake));
@@ -248,6 +250,8 @@ namespace Undertow
             DisplayMode = MathX.Clamp(MiniJson.Int(d, "displayMode", DisplayMode), 0, 2);
             ResolutionWidth = MiniJson.Int(d, "resW", 0);
             ResolutionHeight = MiniJson.Int(d, "resH", 0);
+            if (ResolutionWidth < 320 || ResolutionWidth > 32768 || ResolutionHeight < 200 || ResolutionHeight > 32768)
+                ResolutionWidth = ResolutionHeight = 0;
             VSync = MiniJson.Bool(d, "vsync", VSync);
             FrameCapIndex = MathX.Clamp(MiniJson.Int(d, "frameCap", FrameCapIndex), 0, FrameCaps.Length - 1);
             int version = MiniJson.Int(d, "version", 1);
@@ -319,14 +323,15 @@ namespace Undertow
                     SoundCaptions = d.SoundCaptions; DirectionArrows = d.DirectionArrows; ObjectiveHints = d.ObjectiveHints; Crosshair = d.Crosshair;
                     HudVisible = d.HudVisible; Fov = d.Fov; HeadBob = d.HeadBob; CameraShake = d.CameraShake; InvertY = d.InvertY;
                     MouseSensitivity = d.MouseSensitivity; PadSensitivity = d.PadSensitivity; ToggleSprint = d.ToggleSprint; ToggleCrouch = d.ToggleCrouch;
-                    ToggleListen = d.ToggleListen; SanityEffects = d.SanityEffects; ShowVersion = d.ShowVersion; Rumble = d.Rumble;
+                    ToggleListen = d.ToggleListen; SanityEffects = d.SanityEffects; ShowVersion = d.ShowVersion; CaptureActPhotos = false; Rumble = d.Rumble;
                     ReduceFlashes = d.ReduceFlashes; Mono = d.Mono; StreamerMode = d.StreamerMode;
                     break;
                 case "graphics":
                     VSync = d.VSync; FrameCapIndex = d.FrameCapIndex; Brightness = d.Brightness; Gamma = d.Gamma; CameraRainDrops = d.CameraRainDrops;
                     FilmGrain = d.FilmGrain; ChromaticAberration = d.ChromaticAberration; Bloom = d.Bloom; MotionBlur = d.MotionBlur;
-                    // "default" graphics are what this machine was given on its first start, not the developer's machine
-                    ApplyPreset(FirstRunQuality(SystemInfo.graphicsMemorySize, SystemInfo.systemMemorySize, SystemInfo.graphicsDeviceName, SystemInfo.processorCount));
+                    DisplayMode = d.DisplayMode;
+                    ResolutionWidth = ResolutionHeight = 0;
+                    ApplyPreset(QualityCount - 1);
                     break;
                 case "audio":
                     Master = d.Master; Music = d.Music; Effects = d.Effects; Voice = d.Voice; Ambience = d.Ambience; Limiter = d.Limiter; Mono = d.Mono; StreamerMode = d.StreamerMode;

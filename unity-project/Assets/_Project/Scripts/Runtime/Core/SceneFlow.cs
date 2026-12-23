@@ -241,17 +241,22 @@ namespace Undertow
         }
 
         // ------------------------------------------------------------------ public flow
+        public bool WriteSlot(int slot, GameState state)
+        {
+            if (slot < 0 || Game.Saves.Save(slot, state)) return true;
+            Game.UI.Toasts.Show(Game.Loc["ui.save_failed"], Game.Loc["ui.save_retry"]);
+            return false;
+        }
+
         public void NewGame(int slot)
         {
             if (_busy) return;   // a scene change is already running: a second press must not rewrite a slot or the active slot
             var s = new GameState();
             s.BeginAct(1);
+            s.Set("intro_pending");
+            if (!WriteSlot(slot, s)) return;
             Game.Saves.ActiveSlot = slot;
-            // the intro below is shown once per save: a later Load or Continue of this slot finds it marked
-            s.Set(IntroFlag(1));
-            // 2.0: the prologue too, once per save (Continue, Load and the chapter menu never pass an intro)
-            _prologueNext = s.Set(Prologue.SeenFlag);
-            Game.Saves.Save(slot, s);
+            _prologueNext = true;
             Go(ContentDb.Act(1).SceneName, s, slot, 1, true);
         }
 
@@ -265,7 +270,15 @@ namespace Undertow
             }
             Game.Saves.ActiveSlot = slot;
             if (s.Act >= 5 || s.Ending != EndingId.None) Go(ContentDb.EndingsScene, s, slot);
-            else Go(ContentDb.Act(Mathf.Clamp(s.Act, 1, 4)).SceneName, s, slot);
+            else if (s.Act >= 1 && s.Act <= 3 && s.Has(ContentDb.Act(s.Act).EndFlag))
+                ActFinished(s);
+            else
+            {
+                int act = Mathf.Clamp(s.Act, 1, 4);
+                bool pending = s.Has("intro_pending");
+                _prologueNext = pending && act == 1 && !s.Has(Prologue.SeenFlag);
+                Go(ContentDb.Act(act).SceneName, s, slot, pending ? act : 0, _prologueNext);
+            }
         }
 
         public void Continue()
@@ -280,8 +293,9 @@ namespace Undertow
             var s = Game.Saves.ChapterSnapshot(act) ?? ContentDb.ChapterStartState(act);
             s.BeginAct(act);
             s.Checkpoint = "start";
+            s.Clear("intro_pending");
+            if (!WriteSlot(slot, s)) return;
             Game.Saves.ActiveSlot = slot;
-            if (slot >= 0) Game.Saves.Save(slot, s);
             Go(ContentDb.Act(act).SceneName, s, slot);
         }
 
@@ -295,7 +309,7 @@ namespace Undertow
             {
                 s.Act = 5;
                 s.Checkpoint = "ending";
-                if (Game.Saves.ActiveSlot >= 0) Game.Saves.Save(Game.Saves.ActiveSlot, s);
+                if (Game.Saves.ActiveSlot >= 0) WriteSlot(Game.Saves.ActiveSlot, s);
                 Go(ContentDb.EndingsScene, s, Game.Saves.ActiveSlot);
                 return;
             }
@@ -304,11 +318,12 @@ namespace Undertow
             s.Checkpoint = "start";
             s.LanternLit = true;
             // the chapter's title card plays the first time this save reaches the act (never on a load)
-            bool firstVisit = s.Set(IntroFlag(next));
+            bool firstVisit = !s.Has(IntroFlag(next));
+            if (firstVisit) s.Set("intro_pending");
             if (s.Oil < Balance.StartOil * 0.5f) s.Oil = Balance.StartOil * 0.5f; // never start a chapter in the dark
             Game.Saves.SaveChapterSnapshot(next, s);
             Game.Achievements.MarkActReached(next);
-            if (Game.Saves.ActiveSlot >= 0) Game.Saves.Save(Game.Saves.ActiveSlot, s);
+            if (Game.Saves.ActiveSlot >= 0) WriteSlot(Game.Saves.ActiveSlot, s);
             Go(ContentDb.Act(next).SceneName, s, Game.Saves.ActiveSlot, firstVisit ? next : 0, false);
         }
 
@@ -319,13 +334,23 @@ namespace Undertow
 
         public void ReloadCheckpoint()
         {
+            if (_busy || Game.Act == null) return;
             int slot = Game.Saves.ActiveSlot;
-            if (slot >= 0 && Game.Saves.Load(slot, out var s))
+            var act = Game.Act.Act;
+            // The in-memory checkpoint can be newer than disk after a failed write.
+            // Never reload the preceding act or detach the active slot on recovery.
+            var checkpoint = Game.Act.CheckpointState;
+            if (checkpoint != null && checkpoint.Act == act.Id)
             {
-                Go(ContentDb.Act(Mathf.Clamp(s.Act, 1, 4)).SceneName, s, slot);
+                Go(act.SceneName, checkpoint.Clone(), slot);
                 return;
             }
-            if (Game.Act != null) Go(Game.Act.Act.SceneName, Game.Act.CheckpointState ?? ContentDb.ChapterStartState(Game.Act.Act.Id), -1);
+            if (slot >= 0 && Game.Saves.Load(slot, out var saved) && saved.Act == act.Id)
+            {
+                Go(act.SceneName, saved, slot);
+                return;
+            }
+            Game.UI.Toasts.Show(Game.Loc["ui.load"], Game.Loc["ui.load_failed"]);
         }
 
         public void Go(string scene, GameState state, int slot) => Go(scene, state, slot, 0, false);
@@ -433,6 +458,11 @@ namespace Undertow
                     }
                     yield return Guarded(ChapterIntro.Play(introAct, fullIntro), e => Debug.LogException(e));
                     ChapterIntro.Abort();
+                    state.Set(IntroFlag(introAct));
+                    if (prologue) state.Set(Prologue.SeenFlag);
+                    state.Clear("intro_pending");
+                    Game.Act.CheckpointState = state.Clone();
+                    WriteSlot(slot, state);
                     Game.UI.Cinematic = false;
                     Game.UI.RefreshMode();
                 }
