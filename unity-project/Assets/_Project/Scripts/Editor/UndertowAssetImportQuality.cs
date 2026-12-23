@@ -24,10 +24,11 @@ namespace Undertow.Editor
             if (assetPath.StartsWith(TextureRoot))
             {
                 string file = Path.GetFileNameWithoutExtension(assetPath);
+                bool mask = file.EndsWith("_m");
                 bool normal = file.EndsWith("_n");
                 bool drawing = file.StartsWith("drawing") || file == "portrait_a" || file == "familytree_a";
                 importer.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
-                importer.sRGBTexture = !normal;
+                importer.sRGBTexture = !normal && !mask;
                 importer.mipmapEnabled = true;
                 importer.streamingMipmaps = true;
                 importer.filterMode = FilterMode.Trilinear;
@@ -36,7 +37,7 @@ namespace Undertow.Editor
                 importer.maxTextureSize = 2048;
                 importer.textureCompression = TextureImporterCompression.CompressedHQ;
                 importer.isReadable = false;
-                importer.alphaSource = TextureImporterAlphaSource.None;
+                importer.alphaSource = mask || file == "foam_a" ? TextureImporterAlphaSource.FromInput : TextureImporterAlphaSource.None;
             }
             else if (assetPath.StartsWith(WritingRoot))
             {

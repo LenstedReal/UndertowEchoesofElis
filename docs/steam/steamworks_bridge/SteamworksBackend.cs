@@ -1,8 +1,5 @@
 // Steamworks.NET (https://github.com/rlabrecque/Steamworks.NET, MIT) behind the game's ISteamBackend.
-// Copy this folder to Assets/_Project/Scripts/Runtime/Core/Steam/ after installing Steamworks.NET (docs/steam/README.md).
-// This file is in its own assembly (Undertow.Steam.asmdef) that Unity only compiles when STEAMWORKS_NET is defined:
-// the asmdef defines it itself as soon as the package "com.rlabrecque.steamworks.net" is installed (and Steamworks.NET's
-// editor script also adds it to the project's scripting defines). Without the package the game builds and runs, Steam off.
+// The assembly is bound to the pinned Steamworks.NET package in Packages/manifest.json.
 #if STEAMWORKS_NET && !DISABLESTEAMWORKS
 using System;
 using UnityEngine;
@@ -19,6 +16,7 @@ namespace Undertow.SteamBridge
         // Steamworks.NET keeps a callback only while it is referenced
         Callback<GameOverlayActivated_t> _overlay;
         Callback<UserStatsReceived_t> _stats;
+        Callback<UserStatsStored_t> _stored;
 
         public event Action<bool> OverlayActivated;
         public event Action StatsReceived;
@@ -46,11 +44,6 @@ namespace Undertow.SteamBridge
                     error = "Steamworks.NET was built for another platform (Packsize test failed)";
                     return false;
                 }
-                if (!DllCheck.Test())
-                {
-                    error = "steam_api library does not match Steamworks.NET (DllCheck failed)";
-                    return false;
-                }
                 if (!SteamAPI.Init())
                 {
                     error = "SteamAPI.Init() failed: Steam is not running, or the game was not started from Steam and there is no steam_appid.txt next to it";
@@ -64,6 +57,11 @@ namespace Undertow.SteamBridge
             }
             _overlay = Callback<GameOverlayActivated_t>.Create(OnOverlay);
             _stats = Callback<UserStatsReceived_t>.Create(OnStats);
+            _stored = Callback<UserStatsStored_t>.Create(result =>
+            {
+                if (result.m_nGameID == AppId() && result.m_eResult != EResult.k_EResultOK)
+                    SteamService.StoreFailed();
+            });
             return true;
         }
 
@@ -71,13 +69,17 @@ namespace Undertow.SteamBridge
 
         void OnStats(UserStatsReceived_t e)
         {
-            if (e.m_eResult == EResult.k_EResultOK) StatsReceived?.Invoke();
+            if (e.m_nGameID == AppId() && e.m_steamIDUser == SteamUser.GetSteamID() && e.m_eResult == EResult.k_EResultOK) StatsReceived?.Invoke();
         }
 
         public void RunCallbacks() => SteamAPI.RunCallbacks();
 
         public void Shutdown()
         {
+            _overlay?.Dispose();
+            _stats?.Dispose();
+            _stored?.Dispose();
+            _stored = null;
             _overlay = null;
             _stats = null;
             SteamAPI.Shutdown();

@@ -84,40 +84,62 @@ namespace Undertow
         }
     }
 
-    // ------------------------------------------------------------------ main menu
-    /// <summary>
-    /// 2.0 main menu on the studio's key art (Resources/Undertow/UI/menu_bg, 1672 x 941): the six entries sit
-    /// exactly on the art's rows with their icons, as real buttons in every language. The selected row gets a
-    /// restrained crimson brush stroke. Light rays, silt and bubbles keep the water moving. Top right: Achievements
-    /// only (Settings is the OPTIONS row; Profile is not shown until there is a profile to show).
-    /// </summary>
+    /// <summary>Vera at first light. Artwork and live controls use independent anchors.</summary>
     public sealed class MainMenu : MenuScreen
     {
         public override bool PausesGame => false;
         public override bool DimBackground => false;
         protected override bool Backdrop => false;
-        const float W = 1672f, H = 941f;
 
         public override void Build(RectTransform root)
         {
             Root = root;
             Items.Clear();
-            var tex = BootCinema.Load("menu_bg");
-            if (tex == null) { BuildPlain(root); return; }
-            var pic = BootCinema.Cover(root, "MenuArt", tex).rectTransform;
-            LightRays.Add(root, 6, 0.3f, 0.95f, 0.14f);
-            UiDrift.Add(root, 40, 16, new Color(0.65f, 0.82f, 0.85f));
-            Column = BootCinema.AreaPx(pic, "Rows", W, H, 60f, 348f, 520f, 728f);
-            bool any = Game.Saves.HasAnySave();
-            float[] rows = { 380f, 445f, 508f, 571f, 634f, 697f };
-            Row(pic, rows[0], "ui.new_game", () => Game.UI.Push(new SlotSelect(SlotSelect.Mode.New)), false, true);
-            Row(pic, rows[1], "ui.continue", () => Game.Flow.Continue(), !any);
-            Row(pic, rows[2], "ui.settings", () => Game.UI.Push(new SettingsScreen()));
-            Row(pic, rows[3], "ui.extras", () => Game.UI.Push(new ExtrasScreen()));
-            Row(pic, rows[4], "ui.credits", () => Game.UI.Push(new CreditsScreen(false)));
-            Row(pic, rows[5], "ui.quit", () => Game.UI.Push(new ConfirmScreen(Game.Loc["ui.quit"], Game.Loc["ui.quit_confirm"], Quit, null)));
-            Corner(pic, 1510f, "ui.achievements", () => Game.UI.Push(new AchievementsScreen()));
-            Hints(root);
+            var sea = BootCinema.Load("vera_fog");
+            if (sea) HarbourStorm.Mount(BootCinema.Cover(root, "Vera", sea).rectTransform);
+            UiDrift.Add(root, 16, 0, new Color(0.68f,0.78f,0.76f));
+            var group = BootCinema.Area(root, "Shore", .078f, .085f, .55f, .88f);
+            void Caption(string text, float lo, float hi, int size, FontRole face, Color tint)
+            {
+                var slot = BootCinema.Area(group, "Lettering", 0,lo,1,hi);
+                var label = UIKit.Label(slot, "Ink", text,size,face,TextAnchor.MiddleLeft,tint);
+                UIKit.Stretch(label.rectTransform);
+                label.resizeTextForBestFit = true;
+                label.resizeTextMinSize = 13;
+                label.resizeTextMaxSize = size;
+                label.horizontalOverflow = HorizontalWrapMode.Wrap;
+            }
+            var warm = new Color(0.89f,0.76f,0.54f);
+            Caption("UNDERTOW", .802f, 1, 112, FontRole.Title, new Color(.95f,.94f,.88f));
+            Caption("E C H O E S    O F    E L I S", .753f,.82f,26,FontRole.Title,warm);
+            var rule = BootCinema.Area(group, "Tide",0,.69f,.32f,.692f);
+            UIKit.Stretch(UIKit.Image(rule,"Gold",warm).rectTransform);
+            bool hasSave = Game.Saves.HasAnySave();
+            int index = 0;
+            void Choice(string key, Action select)
+            {
+                float y = .614f - index++ * .078f;
+                var row = BootCinema.Area(group, key, 0,y-.074f,.86f,y);
+                var button = MenuButton.Create<HarbourButton>(row,Game.Loc[key],36,select);
+                UIKit.Stretch(button.transform as RectTransform);
+                button.GetComponent<LayoutElement>().ignoreLayout = true;
+                button.Label.resizeTextForBestFit = true;
+                button.Label.resizeTextMinSize = 16;
+                button.Label.resizeTextMaxSize = 36;
+                UIKit.Stretch(button.Label.rectTransform, 0,0,0,0);
+                UIKit.Anchor(button.Marker.rectTransform,new Vector2(0,.5f),new Vector2(.5f,.5f),
+                    new Vector2(-22,0),new Vector2(8,8));
+                button.Marker.color = warm;
+                button.Refresh();
+                Items.Add(button);
+            }
+            if (hasSave) Choice("ui.continue", () => Game.Flow.Continue());
+            Choice("ui.new_game", () => Game.UI.Push(new SlotSelect(SlotSelect.Mode.New)));
+            if (hasSave) Choice("ui.load_game", () => Game.UI.Push(new SlotSelect(SlotSelect.Mode.Load)));
+            Choice("ui.settings", () => Game.UI.Push(new SettingsScreen()));
+            Choice("ui.extras", () => Game.UI.Push(new ExtrasScreen()));
+            Choice("ui.credits", () => Game.UI.Push(new CreditsScreen(false)));
+            Choice("ui.quit", () => Game.UI.Push(new ConfirmScreen(Game.Loc["ui.quit"], Game.Loc["ui.quit_confirm"], Quit, null)));
             Finish();
         }
 
@@ -130,103 +152,19 @@ namespace Undertow
 #endif
         }
 
-        void Row(RectTransform pic, float cy, string key, Action click, bool disabled = false, bool playIcon = false)
-        {
-            var row = BootCinema.AreaPx(pic, key, W, H, 60f, cy - 31f, 520f, cy + 31f);
-            var b = MenuButton.Create<CrimsonButton>(row, Game.Loc.Upper(Game.Loc[key]), 34, click, 62f);
-            var rt = (RectTransform)b.transform;
-            UIKit.Stretch(rt);
-            var le = b.GetComponent<LayoutElement>();
-            if (le != null) le.ignoreLayout = true;
-            if (b.Marker != null) { UnityEngine.Object.Destroy(b.Marker.gameObject); b.Marker = null; }
-            var brush = BootCinema.Load("brush_red");
-            if (brush != null && b.Highlight != null)
-            {
-                b.Highlight.sprite = Sprite.Create(brush, new Rect(0, 0, brush.width, brush.height), new Vector2(0.5f, 0.5f));
-                b.Highlight.color = Color.white;
-            }
-            var lrt = (RectTransform)b.Label.transform;
-            lrt.anchorMin = new Vector2((183f - 60f) / 460f, 0f);
-            lrt.anchorMax = new Vector2(1f, 1f);
-            lrt.offsetMin = lrt.offsetMax = Vector2.zero;
-            b.Label.alignment = TextAnchor.MiddleLeft;
-            // readable in every language: the size of the artwork's own lettering, shrinking only if a long word
-            // (EINSTELLUNGEN, CONFIGURAÇÕES, НАСТРОЙКИ) would not fit the row; a soft shadow lifts it off the water
-            b.Label.resizeTextForBestFit = true;
-            b.Label.resizeTextMinSize = 22;
-            b.Label.resizeTextMaxSize = 34;
-            b.Label.horizontalOverflow = HorizontalWrapMode.Wrap;
-            b.Label.verticalOverflow = VerticalWrapMode.Truncate;
-            var sh = b.Label.gameObject.AddComponent<Shadow>();
-            sh.effectColor = new Color(0f, 0f, 0f, 0.85f);
-            sh.effectDistance = new Vector2(1.5f, -1.5f);
-            if (playIcon)
-            {
-                var it = BootCinema.Load("icon_play");
-                if (it != null)
-                {
-                    var ic = UIKit.Rect(rt, "Play");
-                    ic.anchorMin = new Vector2((118f - 60f) / 460f, 0.2f);
-                    ic.anchorMax = new Vector2((160f - 60f) / 460f, 0.8f);
-                    ic.offsetMin = ic.offsetMax = Vector2.zero;
-                    var ri = ic.gameObject.AddComponent<RawImage>();
-                    ri.texture = it;
-                    ri.raycastTarget = false;
-                    ic.SetAsLastSibling();
-                }
-            }
-            b.Disabled = disabled;
-            b.Refresh();
-            Items.Add(b);
-        }
-
-        void Corner(RectTransform pic, float x0, string tipKey, Action click)
-        {
-            var area = BootCinema.AreaPx(pic, "Corner" + tipKey, W, H, x0, 28f, x0 + 60f, 86f);
-            var b = MenuButton.Create<MenuButton>(area, "", 10, click, 58f);
-            var rt = (RectTransform)b.transform;
-            UIKit.Stretch(rt);
-            var le = b.GetComponent<LayoutElement>();
-            if (le != null) le.ignoreLayout = true;
-            if (b.Marker != null) { UnityEngine.Object.Destroy(b.Marker.gameObject); b.Marker = null; }
-            if (b.Highlight != null) b.Highlight.color = new Color(0.62f, 0.05f, 0.05f, 0.35f);
-            b.Refresh();
-        }
-
-        /// <summary>Fallback when the artwork is missing: the plain list.</summary>
-        void BuildPlain(RectTransform root)
-        {
-            Column = UIKit.Rect(root, "Column");
-            UIKit.Anchor(Column, new Vector2(0, 1), new Vector2(0, 1), new Vector2(150, -400), new Vector2(620, 600));
-            UIKit.VList(Column, 2f);
-            bool any = Game.Saves.HasAnySave();
-            Button("ui.new_game", () => Game.UI.Push(new SlotSelect(SlotSelect.Mode.New)));
-            Button("ui.continue", () => Game.Flow.Continue(), !any);
-            Button("ui.settings", () => Game.UI.Push(new SettingsScreen()));
-            Button("ui.extras", () => Game.UI.Push(new ExtrasScreen()));
-            Button("ui.credits", () => Game.UI.Push(new CreditsScreen(false)));
-            Button("ui.quit", () => Game.UI.Push(new ConfirmScreen(Game.Loc["ui.quit"], Game.Loc["ui.quit_confirm"], Quit, null)));
-            Hints(root);
-            Finish();
-        }
-
-        public override void OnBack() { }   // the main menu has nowhere to go back to
+        public override void OnBack() { }
     }
 
-    /// <summary>Menu entry with the restrained crimson brush behind it when selected, ivory text.</summary>
-    public sealed class CrimsonButton : MenuButton
+    public sealed class HarbourButton : MenuButton
     {
-        static readonly Color Ivory = new Color(0.93f, 0.9f, 0.84f, 1f);
-        static readonly Color Silver = new Color(0.78f, 0.79f, 0.8f, 1f);
-
         public override void Refresh()
         {
             base.Refresh();
-            if (Label != null) Label.color = Disabled ? UIKit.Faint : (Selected ? Ivory : Silver);
+            if (Highlight) Highlight.enabled = false;
+            if (Label) Label.color = Selected ? new Color(1f,.86f,.62f) : new Color(.85f,.87f,.83f);
         }
     }
 
-    // ------------------------------------------------------------------ save slots
     public sealed class SlotSelect : MenuScreen
     {
         public enum Mode { New, Load, Chapter }
@@ -352,6 +290,7 @@ namespace Undertow
             Button("ui.achievements", () => Game.UI.Push(new AchievementsScreen()));
             Button("ui.gallery", () => Game.UI.Push(new GalleryScreen()));
             Button("ui.endings", () => Game.UI.Push(new EndingsListScreen()));
+            Button("ui.notices", () => Game.UI.Push(new ArchivePages()));
             if (p.FinishedOnce) Button("ui.musicbox", () =>
             {
                 // the third version of the lullaby: the way Mum first sang it, the right words and a major ending
@@ -382,7 +321,15 @@ namespace Undertow
                 bool got = p.IsUnlocked(a.Id);
                 string title = got || !a.Hidden ? Game.Loc[a.TitleKey] : Game.Loc["ui.hidden_achievement"];
                 string desc = got || !a.Hidden ? Game.Loc[a.DescKey] : Game.Loc["ui.hidden_achievement_desc"];
-                var b = MenuButton.Create<MenuButton>(content, (got ? "<color=#ff9227>◆</color>  " : "<color=#3c3e40>◆</color>  ") + title + "\n<size=21><color=#8e8e8c>" + desc + "</color></size>", 30, null, 84f);
+                var b = MenuButton.Create<MenuButton>(content, title + "\n<size=21><color=#bbbbba>" + desc + "</color></size>", 30, null, 88f);
+                UIKit.Stretch(b.Label.rectTransform,119,0,12,0);
+                var emblem=UIKit.Rect(b.transform,"Medal");
+                UIKit.Anchor(emblem,new Vector2(0,.5f),new Vector2(0,.5f),new Vector2(32,0),new Vector2(72,72));
+                var icon=emblem.gameObject.AddComponent<RawImage>();
+                icon.raycastTarget=false;
+                var token=got?a.Id:(a.Hidden?"hidden":a.Id+"_locked");
+                icon.texture=Resources.Load<Texture2D>("Undertow/UI/Achievements/"+token);
+                icon.enabled=icon.texture!=null;
                 b.Label.font = UIKit.F(FontRole.Ui);
                 Items.Add(b);
             }
@@ -475,7 +422,7 @@ namespace Undertow
             {
                 bool seen = p.EndingsSeen.Contains((int)e);
                 string key = "ending." + Endings.Key(e);
-                var b = ButtonText((seen ? Game.Loc[key + ".title"] : "? ? ?") + "\n<size=22><color=#8e8e8c>" + (seen ? Game.Loc[key + ".line"] : Game.Loc["ui.ending_unseen"]) + "</color></size>", null, false, 34);
+                var b = ButtonText((seen ? Game.Loc[key + ".title"] : "? ? ?") + "\n<size=22><color=#8e8e8c>" + (seen ? Game.Loc[key + ".line"] : Game.Loc["ui.ending_unseen"]) + "</color></size>", () => { if(seen) Game.UI.Push(new ArchivePages(key)); }, !seen, 34);
                 UIKit.Size(b, 96f);
             }
             Finish();
@@ -516,6 +463,10 @@ namespace Undertow
             void Line(string text, int size, FontRole role, Color c, float gap = 0f)
             {
                 var t = UIKit.Label(_roll, "L", text, size, role, TextAnchor.MiddleCenter, c);
+                t.resizeTextForBestFit=true;
+                t.resizeTextMinSize=16;
+                t.resizeTextMaxSize=size;
+                t.horizontalOverflow=HorizontalWrapMode.Wrap;
                 UIKit.Size(t, size * 1.5f + gap);
             }
             Line("UNDERTOW", 96, FontRole.Title, UIKit.Ink, 20f);
@@ -527,6 +478,21 @@ namespace Undertow
                 for (int i = 1; i < parts.Length; i++) Line(parts[i].Trim(), 36, FontRole.Document, UIKit.Ink);
                 Line(" ", 30, FontRole.Ui, UIKit.Ink, 30f);
             }
+            Line("Reom  /  CC BY", 26, FontRole.Ui, UIKit.Dim);
+            Line("ComplexAce  ·  Hope  /  CharMorph", 34, FontRole.Document, UIKit.Ink);
+            Line("Adapted heads  ·  github.com/Upliner/CharMorph-db", 24, FontRole.Ui, UIKit.Dim, 40f);
+            bool tr=Game.Loc.Language.Code=="tr";
+            Line(tr?"YENİDEN YAPIM ARAÇLARI":"UPDATE TOOLCHAIN",26,FontRole.Ui,UIKit.Dim);
+            Line("Blender  ·  Python  ·  NumPy  ·  SciPy  ·  Pillow",32,FontRole.Document,UIKit.Ink);
+            Line(tr?"Kod ve görsellerde yapay zekâ desteği":"AI-assisted programming and artwork",29,FontRole.Document,UIKit.Ink);
+            Line("OpenAI  ·  Codex  ·  ChatGPT",30,FontRole.Document,UIKit.Ink,32);
+            Line(tr?"GÖRÜNTÜ VE ETKİLEŞİM":"RENDERING AND INTERACTION",26,FontRole.Ui,UIKit.Dim);
+            Line("Unity 6.3  ·  HDRP 17.3.0  ·  Shader Graph 17.3.0",30,FontRole.Document,UIKit.Ink);
+            Line("Unity Input System 1.11.2  ·  Unity UI 2.0.0",30,FontRole.Document,UIKit.Ink);
+            Line("glTF 2.0  ·  Undertow GLB Loader",30,FontRole.Document,UIKit.Ink,32);
+            Line(tr?"DOĞRULAMA":"VALIDATION TOOLS",26,FontRole.Ui,UIKit.Dim);
+            Line("Unity Test Framework 1.4.5  ·  NUnit  ·  Roslyn  ·  FFmpeg",30,FontRole.Document,UIKit.Ink,32);
+            Line("Unity and the Unity logo are trademarks of Unity Technologies.",23,FontRole.Ui,UIKit.Dim,48);
             Line(Game.Loc["credits.thanks"], 34, FontRole.Document, UIKit.Ink, 80f);
             Line("LenstedReal", 44, FontRole.Title, UIKit.Accent, 200f);
             _y = -60f;

@@ -552,7 +552,7 @@ ach.brink.desc = 어둠이 아주 가까이 다가오게 둔다.
 ach.photographer.title = 안개에서 온 엽서
 ach.photographer.desc = 포토 모드에서 사진을 찍는다.
 
-credits.body = 제작~LenstedReal|이야기, 디자인, 코드~LenstedReal|세계~모든 배와 거리, 신전은 게임 자체 코드로 만들어집니다~텍스처, 그림, 글씨는 이 게임을 위해 제작되었습니다|음악과 사운드~이 게임을 위해 만든 오리지널 음악과 사운드 디자인~"Hush, Little Tide" — 오리지널 자장가|글꼴~Fira Sans — The Mozilla Foundation, Telefonica S.A.~Cormorant Garamond — Christian Thalmann, Catharsis Fonts~EB Garamond — Georg Duffner, Octavio Pardo~Caveat — The Caveat Project Authors~IM FELL English — Igino Marini~Noto Sans CJK · Noto Serif CJK — Google, Adobe~SIL Open Font License 1.1|엔진 및 라이브러리~Unity 6 (6000.3)~High Definition Render Pipeline 17.3~Input System 1.11 · Unity UI 2.0|언어~English · Türkçe · Deutsch · Français · Español~Português · Русский · 简体中文 · 日本語 · 한국어|음성~정식 성우 녹음 전까지 합성 음성을 사용합니다~Piper — rhasspy (MIT 라이선스)~영어 음성 모델은 LibriTTS 말뭉치로 학습~H. Zen 외, 2019 · openslr.org/60 · CC BY 4.0~eSpeak NG (GPL-3.0 이상)|캐릭터와 모델~MakeHuman — MakeHuman Community, Data Collection AB (CC0)~flag-icons — Panayiotis Lipiridis (MIT)|FLAGS~National flags are public symbols, not licensed artwork; language icons: flag-icons (MIT)~The Turkish flag on the galleon is drawn to the proportions of Turkish Flag Law No. 2893 and shown with respect~Other flags appear only as part of the story world
+credits.body = 제작~LenstedReal|이야기, 디자인, 코드~LenstedReal|세계~모든 배와 거리, 신전은 게임 자체 코드로 만들어집니다~텍스처, 그림, 글씨는 이 게임을 위해 제작되었습니다|음악과 사운드~이 게임을 위해 만든 오리지널 음악과 사운드 디자인~"Hush, Little Tide" — 오리지널 자장가|글꼴~Fira Sans — The Mozilla Foundation, Telefonica S.A.~Cormorant Garamond — Christian Thalmann, Catharsis Fonts~EB Garamond — Georg Duffner, Octavio Pardo~Caveat — The Caveat Project Authors~IM FELL English — Igino Marini~Noto Sans CJK · Noto Serif CJK — Google, Adobe~SIL Open Font License 1.1|엔진 및 라이브러리~Unity 6 (6000.3)~High Definition Render Pipeline 17.3~Input System 1.11 · Unity UI 2.0|언어~English · Türkçe · Deutsch · Français · Español~Português · Русский · 简体中文 · 日本語 · 한국어|음성~정식 성우 녹음 전까지 합성 음성을 사용합니다~Piper — rhasspy (MIT 라이선스)~영어 음성 모델은 LibriTTS 말뭉치로 학습~H. Zen 외, 2019 · openslr.org/60 · CC BY 4.0~eSpeak NG (GPL-3.0 이상)|캐릭터와 모델~MakeHuman — MakeHuman Community, Data Collection AB (CC0)~flag-icons — Panayiotis Lipiridis (MIT)|FLAGS~National flags are public symbols, not licensed artwork; language icons: flag-icons (MIT)~The Turkish flag on the galleon is drawn to the proportions of Turkish Flag Law No. 2893 and shown with respect~Other flags appear only as part of the story world|등장인물~Elis R. Whitlock~Vera M. Whitlock~Daniel F. Whitlock~Callum J. Whitlock~Silas E. Merrow~Hester A. Merrow~Edmund C. Ashcombe~Tamsin L. Pell
 credits.thanks = 대답해 줘서 고마워.
 
 # 2.0: Elis's hand radio
@@ -615,7 +615,7 @@ item.a1_letter.body = 엘리스에게,\n너희 엄마 로켓은 배 맨 앞에 �
 item.a1_drawing1.title = 엘리스의 그림
 item.a1_drawing1.body = (뒷면에) 나랑 엄마랑 아빠랑 베라호에서. 캘럼은 너무 작아서 못 그리니까 점이야.
 item.a1_exam_surg.title = 의사의 탁자
-item.a1_exam_surg.body = 피는 없다. 젖은 리넨과 소금, 그리고 반듯하게 둘로 잘린 항구 해도뿐.\n여백에 떨리는 글씨로: 솔트미어의 시계는 11:40에 멈췄다. 배는 멈추지 않았다.
+item.a1_exam_surg.body = 칼날에 피가 말라붙어 있다. 젖은 리넨과 소금, 그리고 반듯하게 둘로 잘린 항구 해도뿐.\n여백에 떨리는 글씨로: 솔트미어의 시계는 11:40에 멈췄다. 배는 멈추지 않았다.
 item.a1_chalk.title = 격벽의 분필 글씨
 item.a1_locket.title = 엄마의 로켓
 item.a1_locket.body = 엄마의 은 로켓. 잠들 때 당신이 목에 걸고 있던 것이다. 그런데 지금은 뱃머리의 감긴 밧줄에 걸려 있다. 마치 누군가 여기까지 가져와서 기다리고 있었던 것처럼.\n뚜껑 안쪽의 각인: V.\n뱃머리 너머, 안개 속이 돛대로 가득하다.
@@ -869,7 +869,7 @@ ui.hide.crawl = 밑으로 기어들기
 ui.hide.leave = 나오기
 ui.hide.hold = 숨 참기
 ui.input.inventory = 내 소지품
-ui.input.holdbreath = 숨 참기 (숨어 있을 때)
+ui.input.holdbreath = 점프 / 숨 참기 (숨어 있을 때)
 msg.hide_no_light = 여기선 불을 켤 수 없다. 틈새마다 빛이 새어 나갈 테니까.
 msg.tut_hide = {0}  숨을 참자. 가까이 있으면 그녀는 당신의 숨소리를 듣는다.
 msg.tut_inventory = {0}  당신이 가진 물건들. 손에 들고 이리저리 돌려 보자.
@@ -1075,3 +1075,23 @@ caption.creature_lunge = 바로 눈앞에서 축축한 비명
 caption.creature_drip = 바로 등 뒤에서 물방울 떨어지는 소리
 caption.creature_near = 통로 끝에서 축축한 무언가가 숨을 쉰다
 caption.creature_slap = 젖은 손이 벽을 철썩 때린다
+ui.save_failed = 저장 실패
+ui.save_retry = 종료 전에 여유 공간과 쓰기 권한을 확인하세요.
+
+speaker.dad = 아빠
+ui.rotate_relic = 회전
+ui.notices = 데이터 및 라이선스
+
+ui.cast = 등장인물
+ui.opt.photos = 장면 캡처
+ui.help.photos = 각 장의 서로 다른 방에서 화면을 두 장씩 기기의 ActPhotos에 저장합니다.
+ui.test.voice = 듣기   /   음성
+ui.test.effect = 듣기   /   효과음
+ui.test.storm = 듣기   /   환경음
+ui.test.music = 듣기   /   음악
+
+ui.journal.echoes = 메아리
+journal.echo.1 = 엄마는 늘 노로 물을 두 번 쳐. 한 번은 나를 깨우려고. 또 한 번은 내가 아직 자고 있을까 봐.
+journal.echo.2 = 아빠가 책장을 접어 놨어. 돌아와서 마저 읽으려고 했나 봐.
+journal.echo.3 = 여섯 시 오 분. 아빠는 약속을 지켰어. 아직도 아빠 시계가 날 깨워 줘.
+journal.echo.4 = 집을 그리면서 창문 하나를 노랗게 칠했어. 늦게 와도 길을 찾을 수 있게.

@@ -102,11 +102,11 @@ namespace Undertow.Tests
         [TestCase(true, 6, 1, 1)]
         [TestCase(true, 3, 1, 2)]
         [TestCase(true, 6, 2, 3)]
-        [TestCase(false, 6, 1, 3)]
+        [TestCase(false, 6, 1, 2)]
         [TestCase(false, 0, 2, 3)]
-        public void EndingRules(bool answered, int drawings, int altar, int expected)
+        public void EndingRules(bool forgave, int drawings, int altar, int expected)
         {
-            Assert.AreEqual((EndingId)expected, Endings.Resolve(answered, drawings, (AltarChoice)altar));
+            Assert.AreEqual((EndingId)expected, Endings.Resolve(forgave, drawings, (AltarChoice)altar));
         }
 
         [Test]

@@ -30,7 +30,8 @@ namespace Undertow
             var st = new LevelStyle();
             st.FloorMat = r =>
             {
-                if (r.Kind == RoomKind.Shore || r.Kind == RoomKind.Cove) return "sand";
+                if (r.Kind == RoomKind.Cove) return "mud";
+                if (r.Kind == RoomKind.Shore) return "sand";
                 if (r.Id == "a2_e") return "deck_dry";
                 if (r.Id == "a2_tent" || r.Id == "a2_pell") return "wood";
                 if (r.Id == "a2_keeper") return "stone";
@@ -61,6 +62,9 @@ namespace Undertow
             var rng = _rng;
             var sea = WaterSurface.CreateSea(w.Root, new Vector3(6f, 0f, 125f), 400f, WaterY, 90);
             sea.Swell = 0.12f;
+            var beach=w.Act.Room("a2_boat").Rect;
+            var cove=w.Act.Room("a2_cove").Rect;
+            sea.Breakers((x,z) => CoastalRelief.Strand(z < 125f ? beach : cove,x,z)-WaterY, .64f);
             w.Waters.Add(sea);
 
             // wreck sides along every open edge of the graveyard (not along the bridges, Dad's deck or the gate's fog side)
@@ -114,11 +118,23 @@ namespace Undertow
             {
                 float wdt = rng.Range(0.22f, 0.3f);
                 if (z + wdt > r.Rect.MaxZ) wdt = r.Rect.MaxZ - z;
+                if (wdt <= 0.02f) break;
                 float shortL = !bridge && rng.Chance(0.12f) ? rng.Range(0.2f, 0.7f) : 0f;
                 float shortR = !bridge && rng.Chance(0.12f) ? rng.Range(0.2f, 0.7f) : 0f;
                 float zc = z + wdt * 0.5f;
                 var c = new Vector3((x0 + shortL + x1 - shortR) * 0.5f, r.FloorAt(x0, zc) - 0.04f + rng.Range(-0.012f, 0.012f), zc);
-                planks.Box(c, new Vector3(x1 - x0 - shortL - shortR, 0.07f, wdt - 0.015f), Quaternion.Euler(pitch + rng.Range(-0.6f, 0.6f), rng.Range(-1.2f, 1.2f), rng.Range(-0.8f, 0.8f)));
+                float width=x1-x0-shortL-shortR;
+                var boardRot=Quaternion.Euler(pitch + rng.Range(-0.6f, 0.6f), rng.Range(-1.2f, 1.2f), rng.Range(-0.8f, 0.8f));
+                planks.Box(c, new Vector3(width, 0.07f, wdt / Mathf.Cos(pitch * Mathf.Deg2Rad) - 0.015f), boardRot);
+                // Fasten each plank to the actual stringers, including the two narrower bridges.
+                float inset=bridge ? .15f : .5f;
+                for(int side=0;side<2;side++)
+                {
+                    float localX=(side==0?x0+inset:x1-inset)-c.x;
+                    if(Mathf.Abs(localX)>width*.5f-.045f || wdt<.09f) continue;
+                    var p=c+boardRot*new Vector3(localX,.033f,0);
+                    w.Kit.B("Walk bolts","darkmetal",.27f).Cylinder(p,boardRot,.013f,.024f,.018f,6);
+                }
                 z += wdt + (bridge ? rng.Range(0.04f, 0.1f) : rng.Range(0.015f, 0.06f));
             }
             float len = Mathf.Sqrt(r.Rect.D * r.Rect.D + Mathf.Pow(r.MaxFloor - r.MinFloor, 2f));
@@ -139,7 +155,14 @@ namespace Undertow
                     {
                         var foot = At(r, x, pz);
                         under.Box(foot + new Vector3(0, 0.38f, 0), new Vector3(0.1f, 1.1f, 0.1f), Quaternion.Euler(0, 0, s == 0 ? 4f : -4f));
-                        var top = foot + new Vector3(0, 0.88f, 0);
+                        var top = foot + new Vector3(s==0 ? -.035f : .035f, 0.88f, 0);
+                        var binding=new Vector3[31];
+                        for(int j=0;j<binding.Length;j++)
+                        {
+                            float a=j*Mathf.PI/5f;
+                            binding[j]=top+new Vector3(Mathf.Cos(a)*.107f,.006f*j-.12f,Mathf.Sin(a)*.107f);
+                        }
+                        rope.Tube(binding,.014f,5,.18f);
                         if (i > 0)
                         {
                             rope.Rope(prev, top, 0.12f, 0.022f, 8);
@@ -228,14 +251,13 @@ namespace Undertow
             var rng = _rng;
             var sand = w.Kit.B("shore_" + r.Id, "sand", 3f);
             var rc = r.Rect;
-            float m = 3.2f;
-            var inner = new[] { new Vector3(rc.X, -0.02f, rc.Z), new Vector3(rc.MaxX, -0.02f, rc.Z), new Vector3(rc.MaxX, -0.02f, rc.MaxZ), new Vector3(rc.X, -0.02f, rc.MaxZ) };
-            var outer = new[] { new Vector3(rc.X - m, WaterY - 0.6f, rc.Z - m), new Vector3(rc.MaxX + m, WaterY - 0.6f, rc.Z - m), new Vector3(rc.MaxX + m, WaterY - 0.6f, rc.MaxZ + m), new Vector3(rc.X - m, WaterY - 0.6f, rc.MaxZ + m) };
-            for (int i = 0; i < 4; i++)
-            {
-                int j = (i + 1) % 4;
-                sand.Quad(outer[i], outer[j], inner[j], inner[i]);
-            }
+            // One seamless apron around the actual beach, with tidal channels rather than four flat faces.
+            float skirt = 4f;
+            sand.Grid(new Vector3(rc.X-skirt,0f,rc.Z-skirt),new Vector2(rc.W+2*skirt,rc.D+2*skirt),
+                Mathf.RoundToInt((rc.W+2*skirt)*5),Mathf.RoundToInt((rc.D+2*skirt)*5),
+                (x,z) => CoastalRelief.Strand(rc,x+rc.X-skirt,z+rc.Z-skirt),2.5f,
+                (x,z) => x<skirt || z<skirt || x>rc.W+skirt || z>rc.D+skirt);
+            CoastalRelief.Wrack(w,rc);
             for (int i = 0; i < 18; i++)
             {
                 float t = rng.Value();
@@ -248,7 +270,7 @@ namespace Undertow
                     case 2: p = new Vector3(Mathf.Lerp(rc.X, rc.MaxX, t), 0, rc.MaxZ + rng.Range(0.3f, 1.8f)); break;
                     default: p = new Vector3(rc.X - rng.Range(0.3f, 1.8f), 0, Mathf.Lerp(rc.Z, rc.MaxZ, t)); break;
                 }
-                p.y = Mathf.Lerp(-0.05f, WaterY - 0.5f, Mathf.Clamp01(Mathf.Max(Mathf.Max(rc.X - p.x, p.x - rc.MaxX), Mathf.Max(rc.Z - p.z, p.z - rc.MaxZ)) / m));
+                p.y = CoastalRelief.Strand(rc,p.x,p.z);
                 if (w.Act.RoomAt(p.x, p.z) != null && w.Act.RoomAt(p.x, p.z) != r) continue;
                 if (rng.Chance(0.6f)) Props.Rubble(rng, rng.Range(2, 5), 0.5f, "stone").BakeInto(w.Kit, "shore_" + r.Id, p, Yaw(rng.Range(0, 360)), rng.Range(1.5f, 3f));
                 else w.Kit.B("shore_" + r.Id, "wood_dark").Cylinder(p + Vector3.up * 0.1f, Quaternion.Euler(0, rng.Range(0, 180), 88), rng.Range(1.2f, 3f), 0.1f, 0.07f, 7);

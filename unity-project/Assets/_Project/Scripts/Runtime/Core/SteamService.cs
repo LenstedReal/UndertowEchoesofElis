@@ -47,6 +47,18 @@ namespace Undertow
         static bool _statsSignal;
         static float _probe, _waited;
         static bool _store;
+        static float _retry;
+        static bool _warned;
+        public static void StoreFailed()
+        {
+            if (!Initialized) return;
+            // Steam can reject a previously accepted StoreStats asynchronously.
+            _retry = 15f;
+            _probe = 15f;
+            _statsSignal = false;
+            StatsReady = false;
+            _store = true;
+        }
 
         public static bool BackendInstalled => _backend != null;
         public static bool Initialized { get; private set; }
@@ -68,6 +80,8 @@ namespace Undertow
             _statsSignal = false;
             _probe = 0f;
             _waited = 0f;
+            _warned = false;
+            _retry = 0f;
             _store = false;
             Initialized = false;
             StatsReady = false;
@@ -109,6 +123,13 @@ namespace Undertow
                     Game.Warn("Steam: " + error);
                     return false;
                 }
+                uint actual = SafeAppId();
+                if (actual == 0 || (shipped != 0 && actual != shipped))
+                {
+                    Status = "Steam App ID mismatch";
+                    _backend.Shutdown();
+                    return false;
+                }
                 _backend.OverlayActivated += OnOverlay;
                 _backend.StatsReceived += OnStatsReceived;
                 Initialized = true;
@@ -133,19 +154,26 @@ namespace Undertow
             try
             {
                 _backend.RunCallbacks();
+                _retry -= dt;
                 if (!StatsReady)
                 {
                     _waited += dt;
                     _probe -= dt;
-                    if (_statsSignal || (_probe <= 0f && ProbeStats()) || _waited > 20f)
+                    if (!_warned && _waited > 20f)
                     {
-                        if (!_statsSignal && _waited > 20f) Game.Warn("Steam: achievements did not answer in 20 s (are they set up and published in Steamworks?)");
-                        StatsReady = true;
-                        SyncAll();
+                        Game.Warn("Steam: still waiting for user stats. Local progress retained.");
+                        _warned = true;
                     }
-                    else if (_probe <= 0f) _probe = 1f;
+                    if (_retry > 0 || (!_statsSignal && _probe > 0)) return;
+                    _probe = _warned ? 15f : 1f;
+                    if (!_statsSignal && !ProbeStats()) return;
+                    if (Game.Achievements == null) return;
+                    _statsSignal = false;
+                    SyncAll();
+                    StatsReady = true;
                     return;
                 }
+                if (_retry > 0) return;
                 Flush();
             }
             catch (Exception e)
@@ -159,7 +187,7 @@ namespace Undertow
             if (!Initialized) return;
             try
             {
-                if (StatsReady) Flush();
+                if (StatsReady || _store) Flush();
                 _backend.OverlayActivated -= OnOverlay;
                 _backend.StatsReceived -= OnStatsReceived;
                 _backend.Shutdown();
@@ -170,6 +198,9 @@ namespace Undertow
             }
             Initialized = false;
             StatsReady = false;
+            _pending.Clear();
+            _store = _statsSignal = _warned = false;
+            _probe = _waited = _retry = 0;
             Status = "off";
         }
 
@@ -232,22 +263,34 @@ namespace Undertow
         {
             if (_pending.Count > 0)
             {
-                // taken off the queue first: one id that throws must not make every later frame retry (and warn about) the lot
-                var ids = new List<string>(_pending);
-                _pending.Clear();
-                foreach (var id in ids)
+                foreach (var id in new List<string>(_pending))
                 {
-                    bool ok;
-                    try { ok = _backend.SetAchievement(id); }
-                    catch (Exception e) { Game.Warn("Steam: SetAchievement(\"" + id + "\") threw: " + e.Message); continue; }
-                    if (ok) _store = true;
-                    else Game.Warn("Steam: SetAchievement(\"" + id + "\") failed: is this API name set up and published in Steamworks?");
+                    try
+                    {
+                        if (_backend.SetAchievement(id))
+                        {
+                            _pending.Remove(id);
+                            _store = true;
+                        }
+                        else _retry = 15f;
+                    }
+                    catch (Exception e)
+                    {
+                        Game.Warn("Steam: achievement " + id + ": " + e.Message);
+                        _retry = 15f;
+                    }
                 }
             }
-            if (_store)
+            if (!_store) return;
+            try
             {
-                _store = false;
-                if (!_backend.StoreStats()) Game.Warn("Steam: StoreStats failed");
+                if (_backend.StoreStats()) _store = false;
+                else _retry = 15f;
+            }
+            catch (Exception e)
+            {
+                _retry = 15f;
+                Game.Warn("Steam: StoreStats: " + e.Message);
             }
         }
 
