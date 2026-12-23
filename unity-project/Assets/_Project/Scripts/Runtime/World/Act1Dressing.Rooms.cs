@@ -449,8 +449,6 @@ namespace Undertow
         void SeaAndBilge(World w)
         {
             var sea = WaterSurface.CreateSea(w.Root, new Vector3(CX, 0f, 56f), 280f, Sea, 80);
-            // Wave breaks against the actual hull section, including the taper at the bow.
-            sea.Breakers((x,z) => Mathf.Max(Mathf.Abs(x-CX)-Hw(z)*F(Sea),Mathf.Max(-z,z-114.5f)), 2.2f);
             w.Waters.Add(sea);
             w.Waters.Add(WaterSurface.CreateFlat(w.Root, "bilge_aft", new RectXZ(0.35f, 0.2f, 15.3f, 72f), G - 0.62f, false));
             w.Waters.Add(WaterSurface.CreateFlat(w.Root, "bilge_fwd", new RectXZ(2.3f, 72.2f, 11.4f, 34f), G - 0.62f, false));

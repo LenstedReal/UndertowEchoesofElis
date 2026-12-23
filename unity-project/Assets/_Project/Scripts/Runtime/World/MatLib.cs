@@ -55,8 +55,6 @@ namespace Undertow
             D("roof", "roof_tiles", 0.5f, 0.38f, 0.33f, 0.3f),
             D("temple", "temple_stone", 0.55f, 0.66f, 0.64f, 0.34f),
             D("temple_floor", "temple_floor", 0.5f, 0.6f, 0.58f, 0.48f),
-            D("mud", "mud", 0.77f, 0.72f, 0.63f, 0.84f),
-            new MatDef { Name = "sea_foam", Tex = "foam", Color = new Color(.84f,.92f,.93f,.86f), Smooth = .23f, Transparent = true, DoubleSided = true },
             D("sand", "sand", 0.62f, 0.58f, 0.5f, 0.1f),
             new MatDef { Name = "water", Tex = "water", Color = new Color(0.018f, 0.03f, 0.036f), Smooth = 0.94f, NormalScale = 0.7f },
             new MatDef { Name = "water_shallow", Tex = "water", Color = new Color(0.05f, 0.075f, 0.075f, 0.62f), Smooth = 0.95f, NormalScale = 0.5f, Transparent = true },
@@ -187,14 +185,6 @@ namespace Undertow
             if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", d.Metal);
             if (!string.IsNullOrEmpty(d.Tex) && loadTex != null)
             {
-                var mask = loadTex(d.Tex + "_m");
-                if (mask != null && m.HasProperty("_MaskMap"))
-                {
-                    m.SetTexture("_MaskMap",mask);
-                    m.SetFloat("_SmoothnessRemapMin", d.Smooth * .27f);
-                    m.SetFloat("_SmoothnessRemapMax", Mathf.Min(1f,d.Smooth * 1.32f));
-                    if (m.HasProperty("_MetallicRemapMax")) m.SetFloat("_MetallicRemapMax",d.Metal);
-                }
                 var a = loadTex(d.Tex + "_a");
                 if (a != null)
                 {

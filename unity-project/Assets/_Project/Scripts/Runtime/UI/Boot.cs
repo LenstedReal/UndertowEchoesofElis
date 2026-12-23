@@ -8,6 +8,11 @@ using Undertow.Logic;
 
 namespace Undertow
 {
+    /// <summary>
+    /// The opening. First start: language and brightness, then the typed warning and photosensitivity notice,
+    /// "LenstedReal Studio presents", the developer's note, a long silence, the abyss, the title and the main menu.
+    /// Every later start: a short reminder card, the studio, the abyss, the title, the menu.
+    /// </summary>
     public static class BootSequence
     {
         public static bool Done { get; private set; }
@@ -56,27 +61,33 @@ namespace Undertow
                 SaveSettings();
             }
 
-            // Return visits go from the safety notice directly to Vera.
-            if (firstWarning || !s.LetterSeen)
+            // LenstedReal Studio presents. Esc / Space / click skips the pictures (never the first-time pages).
+            _skip = false;
+            yield return Studio();
+
+            bool firstLetter = !s.LetterSeen;
+            if (firstLetter)
             {
+                yield return Letter();
+                s.LetterSeen = true;
+                SaveSettings();
+                // the typewriter has stopped: black and completely silent before the sea is heard
                 _skip = false;
-                yield return Studio();
-                if (!s.LetterSeen)
-                {
-                    yield return Letter();
-                    s.LetterSeen = true;
-                    SaveSettings();
-                }
-                if (!_skip)
-                {
-                    var hum = Game.Audio.Play2D("sfx_boot_rumble", Bus.Effects, 0.48f);
-                    yield return Hush(0.65f);
-                    if (!_skip) yield return Abyss();
-                    if (!_skip) yield return Title();
-                    if (_skip && hum != null && hum.isPlaying) hum.Stop();
-                }
+                yield return Hush(5f);
             }
-            Game.Audio.Play2D("sfx_hull_creak_1", Bus.Effects, 0.18f, 0.65f);
+            else if (!_skip) yield return Hush(0.9f);
+
+            AudioSource hum = null;
+            if (!_skip)
+            {
+                // a hull creaks far away, and the deep begins to hum
+                Game.Audio.Play2D("sfx_hull_creak_1", Bus.Effects, 0.16f, 0.6f);
+                hum = Game.Audio.Play2D("sfx_boot_rumble", Bus.Effects, 0.6f);
+                yield return Hush(1.3f);
+            }
+            if (!_skip) yield return Abyss();
+            if (!_skip) yield return Title();
+            if (_skip && hum != null && hum.isPlaying) hum.Stop();
             yield return new WaitForSecondsRealtime(0.2f);   // the skip press never reaches the menu
             Done = true;
             if (curtain != null) UnityEngine.Object.Destroy(curtain.gameObject);
@@ -155,59 +166,114 @@ namespace Undertow
         }
 
         /// <summary>
-        /// The warning. First start: two depth cards (what the game contains; flashing light and headphones).
+        /// The warning. First start: two typed pages (what the game contains; flashing light and headphones).
         /// Later starts: one quiet card with the photosensitivity line and the headphones line.
         /// </summary>
         static IEnumerator Notice(bool full)
         {
             var content = PageLayer("Notice", out var g, out var layer);
-            var l=Game.Loc;
-            if(full)
-                yield return BootPages.Card(content,g,10,l["boot.warn.title"],
-                    l["boot.warn.1"]+"\n\n"+l["boot.warn.2"],l["boot.warn.3"]);
-            yield return BootPages.Card(content,g,15,l["boot.photo.title"],
-                full?l["boot.photo.1"]+"\n\n"+l["boot.photo.2"]:l["boot.photo.short"],
-                l["boot.headphones"],true,!full);
-            SaveSettings();
+            var L = Game.Loc;
+            if (full)
+            {
+                string hint = L["boot.press_any"];
+                yield return BootPages.Show(content, g, new List<BootPages.Block>
+                {
+                    BootPages.Heading(L["boot.warn.title"]),
+                    BootPages.Para(L["boot.warn.1"], 30f),
+                    BootPages.Para(L["boot.warn.2"]),
+                    BootPages.Para(L["boot.warn.3"]),
+                }, 2.6f, true, hint);
+                yield return BootPages.Show(content, g, new List<BootPages.Block>
+                {
+                    BootPages.Heading(L["boot.photo.title"]),
+                    BootPages.Para(L["boot.photo.1"], 30f),
+                    BootPages.Para(L["boot.photo.2"]),
+                    BootPages.Note(L["boot.headphones"], 46f),
+                }, 3f, true, hint);
+            }
+            else
+            {
+                yield return BootPages.Show(content, g, new List<BootPages.Block>
+                {
+                    BootPages.Heading(L["boot.photo.title"]),
+                    BootPages.Para(L["boot.photo.short"], 30f),
+                    BootPages.Note(L["boot.headphones"], 40f),
+                }, 2.4f, false);
+            }
             UnityEngine.Object.Destroy(layer.gameObject);
         }
 
+        /// <summary>
+        /// The developer's note, typed once on the very first start: a first game, a girl called Elis who went missing,
+        /// and nothing more than that. The last lines are typed slowly, then the typewriter stops.
+        /// </summary>
         static IEnumerator Letter()
         {
-            var content=PageLayer("Letter",out var g,out var layer);
-            var l=Game.Loc;
-            yield return BootPages.Card(content,g,25,l["boot.letter.title"],
-                l["boot.letter.1"]+"\n\n"+l["boot.letter.2"]+"\n\n"+l["boot.letter.3"],l["boot.letter.4"]);
-            yield return BootPages.Card(content,g,30,l["boot.letter.title"],
-                l["boot.letter.5"]+"\n\n"+l["boot.letter.6"]+"\n\n"+l["boot.letter.7"],l["boot.letter.sign"]);
+            var content = PageLayer("Letter", out var g, out var layer);
+            var L = Game.Loc;
+            string hint = L["boot.press_any"];
+            yield return BootPages.Show(content, g, new List<BootPages.Block>
+            {
+                BootPages.Heading(L["boot.letter.title"]),
+                BootPages.Para(L["boot.letter.1"], 34f, 22f, 0.9f),
+                BootPages.Para(L["boot.letter.2"], 28f, 22f, 0.9f),
+                BootPages.Para(L["boot.letter.3"], 28f, 22f, 1.1f),
+                BootPages.Para(L["boot.letter.4"], 28f, 20f, 1.2f),
+            }, 2.6f, true, hint);
+            yield return BootPages.Show(content, g, new List<BootPages.Block>
+            {
+                BootPages.Para(L["boot.letter.5"], 0f, 22f, 0.9f),
+                BootPages.Para(L["boot.letter.6"], 28f, 22f, 1.2f),
+                BootPages.Para(L["boot.letter.7"], 28f, 12f, 0.7f),
+                BootPages.Note(L["boot.letter.sign"], 44f),
+            }, 3.2f, true, hint);
             UnityEngine.Object.Destroy(layer.gameObject);
         }
 
-        // Preserve both marks (LR and Made with Unity) embedded in the supplied artwork.
+        /// <summary>Letter-spaced, as the studio card sets its own lettering.</summary>
+        static string Spaced(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return s;
+            var sb = new System.Text.StringBuilder(s.Length * 3);
+            for (int i = 0; i < s.Length; i++)
+            {
+                sb.Append(s[i]);
+                if (i + 1 < s.Length && !char.IsLowSurrogate(s[i + 1])) sb.Append(s[i] == ' ' ? "  " : " ");
+            }
+            return sb.ToString();
+        }
+
+        /// <summary>Scene 01: LenstedReal Studio presents, about 3.4 s. The emblem glows warm for a moment; a ship's bell, far off.</summary>
         static IEnumerator Studio()
         {
-            var plate=BootCinema.Load("boot_studio");
-            if(!plate) yield break;
-            var layer=Layer("StudioSplash",out var g);
-            var root=(RectTransform)g.transform;
-            var mist=BootCinema.Load("studio_fog");
-            if(mist)
+            var tex = BootCinema.Load("boot_studio");
+            if (tex == null) yield break;
+            var layer = Layer("StudioSplash", out var g);
+            var content = (RectTransform)g.transform;
+            var pic = BootCinema.Cover(content, "Studio", tex);
+            var glow = UiFlicker.Add(BootCinema.AreaPx(pic.rectTransform, "EmblemGlow", tex.width, tex.height, 680, 110, 995, 440), new Vector2(0.5f, 0.5f), 420f, 0.0f);
+            UiDrift.Add(content, 26, 10, new Color(0.7f, 0.85f, 0.9f));
+            // "presents" in the player's language, in the gap between the studio's name and the engine line of the artwork
+            // (the artwork itself, "Made with Unity" included, is never touched)
+            var presentsBox = BootCinema.AreaPx(pic.rectTransform, "Presents", tex.width, tex.height, 360, 602, 1322, 648);
+            var presents = UIKit.Label(presentsBox, "Text", Spaced(Game.Loc["boot.presents"]), 21, FontRole.Ui, TextAnchor.MiddleCenter, new Color(0.86f, 0.83f, 0.78f, 0f));
+            UIKit.Stretch((RectTransform)presents.transform);
+            presents.horizontalOverflow = HorizontalWrapMode.Overflow;
+            Game.Audio.Play2D("sfx_ship_bell", Bus.Effects, 0.2f, 0.7f);
+            var glowImg = glow.GetComponent<Image>();
+            yield return Play(g, 0.7f, 2.0f, 0.7f, e =>
             {
-                var scene=BootCinema.Cover(root,"Bell",mist);
-                scene.GetComponent<AspectRatioFitter>().aspectMode=AspectRatioFitter.AspectMode.FitInParent;
-                root=scene.rectTransform;
-            }
-            UIKit.Stretch(UIKit.Image(root,"Shade",new Color(.005f,.023f,.037f,.18f)).rectTransform);
-            StudioMark.Place(root,plate,false);
-            BootPages.Ink(root,"LENSTEDREAL",.025f,.43f,.45f,.108f,79,FontRole.Title,UIKit.Ink,TextAnchor.MiddleCenter);
-            BootPages.Ink(root,"S   T   U   D   I   O",.025f,.38f,.45f,.048f,28,FontRole.Ui,BootPages.Brass,TextAnchor.MiddleCenter);
-            BootPages.Ink(root,Game.Loc["boot.presents"],.025f,.273f,.45f,.049f,24,FontRole.Ui,UIKit.Ink,TextAnchor.MiddleCenter);
-            StudioMark.Place(root,plate,true);
-            Game.Audio.Play2D("sfx_ship_bell",Bus.Effects,.24f,.7f);
-            yield return Play(g,.9f,3.1f,.75f);
+                // the emblem's orange edge breathes once
+                if (glowImg != null) glowImg.color = new Color(1f, 0.45f, 0.1f, 0.22f * Mathf.Sin(Mathf.Clamp01(e / 2.4f) * Mathf.PI));
+                presents.color = new Color(0.86f, 0.83f, 0.78f, 0.82f * Mathf.SmoothStep(0f, 1f, (e - 0.9f) / 0.8f));
+            });
             UnityEngine.Object.Destroy(layer.gameObject);
         }
 
+        /// <summary>
+        /// Scene 02: the abyss, about 5 s. Shot one drifts from the drowned woman's silhouette to the galleon under
+        /// the light rays; shot two finds the diver on the seabed, his lantern flickering. Rumble and creaks, no scares.
+        /// </summary>
         static IEnumerator Abyss()
         {
             var tex = BootCinema.Load("boot_cinematic_clean") ?? BootCinema.Load("boot_cinematic");
@@ -226,8 +292,7 @@ namespace Undertow
             UiDrift.Add(content, 34, 14, new Color(0.65f, 0.82f, 0.85f));
             Game.Audio.Play2D("sfx_hull_groan_big", Bus.Effects, 0.45f, 0.65f);
             Game.Audio.Play2D("sfx_wood_groan_1", Bus.Effects, 0.3f, 0.8f);
-            var words=BootPages.Ink(content,Game.Loc["boot.opening.1"],.08f,.07f,.84f,.14f,44,FontRole.Title,UIKit.Ink,TextAnchor.MiddleCenter);
-            yield return Play(g, 0.8f, 2.7f, 0.5f);
+            yield return Play(g, 0.8f, 1.9f, 0.5f);
             if (_skip) { UnityEngine.Object.Destroy(layer.gameObject); yield break; }
             // shot two: the diver and his lantern
             kb.From = new Rect(0f, 0.04f, 0.62f, 0.62f);
@@ -235,28 +300,69 @@ namespace Undertow
             kb.Seconds = 2.6f;
             kb.Shake = 0.08f;
             kb.Restart();
-            words.text=Game.Loc["boot.opening.2"];
-            if(!Game.Settings.ReduceFlashes) UiFlicker.Add(content, new Vector2(0.235f, 0.34f), 220f, 0.4f);   // the diver's lantern
+            UiFlicker.Add(content, new Vector2(0.38f, 0.33f), 220f, 0.4f);   // the diver's lantern
             Game.Audio.Play2D("sfx_wood_groan_2", Bus.Effects, 0.25f, 0.6f);
-            yield return Play(g, 0.4f, 2.7f, 0.6f);
+            yield return Play(g, 0.4f, 1.6f, 0.6f);
             UnityEngine.Object.Destroy(layer.gameObject);
         }
 
+        /// <summary>
+        /// Scene 03: the title, about 6 s. Out of the dark the trident first, then UNDERTOW under a cold metallic
+        /// sheen, then ECHOES OF ELIS, and last the line "The ocean never forgets."; a deep impact under the water.
+        /// The logo is the original artwork, never redrawn.
+        /// </summary>
         static IEnumerator Title()
         {
-            var art = BootCinema.Load("boot_logo");
-            if(!art) yield break;
-            var layer=Layer("TitleReveal",out var group);
-            var root=(RectTransform)group.transform;
-            var photo=BootCinema.Cover(root,"Lost boot",art);
-            photo.GetComponent<AspectRatioFitter>().aspectMode=AspectRatioFitter.AspectMode.FitInParent;
-            var tag=BootPages.Ink(photo.rectTransform,Game.Loc["boot.tagline"],0,.261f,1,.065f,29,
-                FontRole.Document,UIKit.Dim,TextAnchor.MiddleCenter);
-            Game.Audio.Play2D("sfx_whale_far",Bus.Effects,.32f,.9f);
-            yield return Play(group,1f,3.6f,.85f,t=>{
-                var color=UIKit.Dim;
-                color.a=Mathf.SmoothStep(0,1,(t-1.7f)/.9f);
-                tag.color=color;
+            var bgTex = BootCinema.Load("boot_logo_bg");
+            var parts = new[] { BootCinema.Load("logo_trident"), BootCinema.Load("logo_title"), BootCinema.Load("logo_sub") };
+            if (bgTex == null || parts[0] == null || parts[1] == null || parts[2] == null) yield break;
+            var layer = Layer("TitleReveal", out var g);
+            var content = (RectTransform)g.transform;
+            var pic = BootCinema.Cover(content, "Bg", bgTex);
+            // the logo sits exactly where it is in the 1672 x 941 artwork (box 286,122 .. 1399,724)
+            var box = BootCinema.AreaPx(pic.rectTransform, "Logo", 1672f, 941f, 286f, 122f, 1399f, 724f);
+            var layers = new RawImage[3];
+            for (int i = 0; i < 3; i++)
+            {
+                var rt = UIKit.Stretch(UIKit.Rect(box, "Part" + i));
+                var ri = rt.gameObject.AddComponent<RawImage>();
+                ri.texture = parts[i];
+                ri.raycastTarget = false;
+                ri.color = new Color(1f, 1f, 1f, 0f);
+                layers[i] = ri;
+            }
+            // a narrow band of cold light that slides across the lettering once
+            var sheen = UIKit.Image(box, "Sheen", new Color(0.85f, 0.9f, 0.95f, 0f));
+            var shRt = (RectTransform)sheen.transform;
+            shRt.anchorMin = new Vector2(0f, 0.32f);
+            shRt.anchorMax = new Vector2(0f, 0.66f);
+            shRt.sizeDelta = new Vector2(90f, 0f);
+            shRt.localRotation = Quaternion.Euler(0, 0, -18f);
+            var dotTex = BootCinema.Load("dot");
+            if (dotTex != null) sheen.sprite = Sprite.Create(dotTex, new Rect(0, 0, dotTex.width, dotTex.height), new Vector2(0.5f, 0.5f));
+            UiDrift.Add(content, 30, 8, new Color(0.7f, 0.8f, 0.85f));
+            // the line under the logo arrives last
+            var tagBox = BootCinema.AreaPx(pic.rectTransform, "Tagline", 1672f, 941f, 286f, 748f, 1399f, 820f);
+            var tag = UIKit.Label(tagBox, "Text", Spaced(Game.Loc["boot.tagline"]), 27, FontRole.Title, TextAnchor.MiddleCenter, new Color(0.86f, 0.83f, 0.78f, 0f));
+            UIKit.Stretch((RectTransform)tag.transform);
+            tag.horizontalOverflow = HorizontalWrapMode.Overflow;
+            bool hit = false;
+            yield return Play(g, 0.5f, 4.6f, 0.9f, e =>
+            {
+                tag.color = new Color(0.86f, 0.83f, 0.78f, 0.88f * Mathf.SmoothStep(0f, 1f, (e - 2.7f) / 1.0f));
+                layers[0].color = new Color(1f, 1f, 1f, Mathf.SmoothStep(0f, 1f, (e - 0.3f) / 0.7f));
+                layers[1].color = new Color(1f, 1f, 1f, Mathf.SmoothStep(0f, 1f, (e - 0.9f) / 0.8f));
+                layers[2].color = new Color(1f, 1f, 1f, Mathf.SmoothStep(0f, 1f, (e - 1.7f) / 0.7f));
+                float k = Mathf.Clamp01((e - 1.0f) / 1.3f);
+                shRt.anchorMin = new Vector2(k, 0.32f);
+                shRt.anchorMax = new Vector2(k, 0.66f);
+                sheen.color = new Color(0.85f, 0.9f, 0.95f, 0.18f * Mathf.Sin(k * Mathf.PI));
+                if (!hit && e > 1.75f)
+                {
+                    hit = true;
+                    Game.Audio.Play2D("sfx_crate_thud", Bus.Effects, 0.55f, 0.45f);
+                    Game.Audio.Play2D("sfx_whale_far", Bus.Effects, 0.35f, 0.9f);
+                }
             });
             UnityEngine.Object.Destroy(layer.gameObject);
         }
@@ -293,34 +399,34 @@ namespace Undertow
         public override void Build(RectTransform root)
         {
             Root = root;
-            BootPages.Ground(root,0,"boot_beacon",.58f);
-            BootPages.Ink(root,"Language   /   Dil",.088f,.736f,.8f,.13f,73,FontRole.Title,UIKit.Ink);
-            string current=Game.Loc.Language.Code;
-            Selectable pick=null;
-            int row=0;
-            foreach(var l in LocTable.Languages)
+            var bg = UIKit.Image(root, "Bg", Color.black);
+            UIKit.Stretch((RectTransform)bg.transform);
+            bg.transform.SetAsFirstSibling();
+            Frame("Language  ·  Dil", "Sprache · Langue · Idioma · Язык · 语言 · 言語 · 언어", 170f);
+            if (SubText != null) SubText.font = Game.Loc.NamesFont();
+            if (SubText != null) SubText.fontStyle = FontStyle.Normal;
+            string current = Game.Loc.Language.Code;
+            Selectable pick = null;
+            foreach (var l in LocTable.Languages)
             {
-                var lang=l;
-                float y=.655f-row++*.061f;
-                var slot=BootCinema.Area(root,l.Code,.078f,y,.68f,y+.059f);
-                var b=MenuButton.Create<HarbourButton>(slot,l.NativeName,34,()=>Choose(lang.Code));
-                UIKit.Stretch(b.transform as RectTransform);
-                Items.Add(b);
-                if(l.Cjk) b.Label.font=Game.Loc.NamesFont();
+                var lang = l;
+                var b = ButtonText(l.NativeName, () => Choose(lang.Code), false, 32);
+                // Chinese, Japanese and Korean names need a font that has the characters
+                if (l.Cjk) b.Label.font = Game.Loc.NamesFont();
                 // 2.0: each language with its country's flag
-                var flag = BootCinema.Load(l.Code=="tr" ? "ensign_tr" : l.Code=="en" ? "ensign_uk" : "flag_" + l.Code);
+                var flag = BootCinema.Load("flag_" + l.Code);
                 if (flag != null)
                 {
                     var fr = UIKit.Rect(b.transform, "Flag");
                     fr.anchorMin = fr.anchorMax = new Vector2(0f, 0.5f);
                     fr.pivot = new Vector2(0f, 0.5f);
                     fr.anchoredPosition = new Vector2(34f, 0f);
-                    fr.sizeDelta = new Vector2(33f*flag.width/flag.height,33f);
+                    fr.sizeDelta = new Vector2(44f, 33f);
                     var fi = fr.gameObject.AddComponent<RawImage>();
                     fi.texture = flag;
                     fi.raycastTarget = false;
                     var lrt = (RectTransform)b.Label.transform;
-                    lrt.offsetMin = new Vector2(117f, lrt.offsetMin.y);
+                    lrt.offsetMin = new Vector2(34f + 60f, lrt.offsetMin.y);
                 }
                 if (l.Code == current) pick = b;
             }
@@ -387,9 +493,6 @@ namespace Undertow
             var c = new Vector2(0.5f, 0.5f);
             // everything hangs off the middle of the 1920x1080 reference: on wider or taller screens the extra room stays black
 
-            BootPages.Ground(root,5,"boot_coast",.80f);
-            var field=BootCinema.Area(root,"Calibration",.14f,.34f,.86f,.80f);
-            UIKit.Stretch(UIKit.Image(field,"True black",Color.black).rectTransform);
             // ---- heading
             var title = UIKit.Label(root, "Title", Game.Loc["boot.bright.title"], 54, FontRole.Title, TextAnchor.MiddleCenter, UIKit.Ink);
             title.resizeTextForBestFit = true;
@@ -397,7 +500,7 @@ namespace Undertow
             title.resizeTextMaxSize = 54;
             title.verticalOverflow = VerticalWrapMode.Truncate;
             UIKit.Anchor((RectTransform)title.transform, c, c, new Vector2(0f, 418f), new Vector2(1600f, 76f));
-            UIKit.Anchor((RectTransform)UIKit.Image(root, "Rule", BootPages.Brass).transform, c, c, new Vector2(0f, 371f), new Vector2(96f, 2f));
+            UIKit.Anchor((RectTransform)UIKit.Image(root, "Rule", UIKit.Accent).transform, c, c, new Vector2(0f, 371f), new Vector2(96f, 2f));
             var body = UIKit.Label(root, "Body", Game.Loc["boot.bright.body"], 28, FontRole.Ui, TextAnchor.UpperCenter, UIKit.Dim);
             UIKit.Anchor((RectTransform)body.transform, c, new Vector2(0.5f, 1f), new Vector2(0f, 348f), new Vector2(1400f, 100f));
 
@@ -429,10 +532,10 @@ namespace Undertow
 
             // ---- value: arrows either side, a meter below with 0 marked
             // Confirm is created first: with a pad, the UI root selects the first button and A submits it.
-            var confirm = UIKit.TextButton(root, "Confirm", Game.Loc["ui.confirm"], 30, Close, new Color(.85f,.71f,.48f,.17f));
+            var confirm = UIKit.TextButton(root, "Confirm", Game.Loc["ui.confirm"], 30, Close, UIKit.AccentSoft);
             UIKit.Anchor(confirm, c, c, new Vector2(210f, -350f), new Vector2(380f, 70f));
             var confirmText = confirm.GetComponentInChildren<Text>();
-            if (confirmText != null) confirmText.color = BootPages.Brass;
+            if (confirmText != null) confirmText.color = UIKit.Accent;
             // selected on show, so Enter / pad South submit it even before Tick sees the key
             FirstSelected = confirm.GetComponent<Button>();
             UIKit.Anchor(UIKit.TextButton(root, "Reset", Game.Loc["boot.bright.reset"], 30, () => { Unselect(); ResetValue(); }), c, c, new Vector2(-210f, -350f), new Vector2(380f, 70f));
@@ -443,11 +546,11 @@ namespace Undertow
             var meter = UIKit.Image(root, "Meter", new Color(1f, 1f, 1f, 0.1f));
             var meterRt = (RectTransform)meter.transform;
             UIKit.Anchor(meterRt, c, c, new Vector2(0f, -282f), new Vector2(MeterWidth, 4f));
-            var fill = UIKit.Image(meterRt, "Fill", BootPages.Brass);
+            var fill = UIKit.Image(meterRt, "Fill", UIKit.Accent);
             _meterFill = (RectTransform)fill.transform;
             UIKit.Anchor(_meterFill, c, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(0f, 4f));
             UIKit.Anchor((RectTransform)UIKit.Image(meterRt, "Zero", UIKit.Dim).transform, c, c, Vector2.zero, new Vector2(2f, 14f));
-            var knob = UIKit.Image(meterRt, "Knob", BootPages.Brass, UIKit.Dot);
+            var knob = UIKit.Image(meterRt, "Knob", UIKit.Accent, UIKit.Dot);
             _meterKnob = (RectTransform)knob.transform;
             UIKit.Anchor(_meterKnob, c, c, Vector2.zero, new Vector2(16f, 16f));
 

@@ -53,7 +53,7 @@ namespace Undertow
         // prop id -> models. Checked against Interactable.Spawn: part names are the PropMesh names it spawns.
         static readonly Dictionary<string, Fit[]> PropModels = new Dictionary<string, Fit[]>
         {
-            // Each sheet uses its matching story texture from ItemFactory, including in the world.
+            { "drawing", new[] { F("cizim") } },
             { "portrait", new[] { F("cerceve_portre") } },
             { "familytree", new[] { F("soy_agaci") } },
             { "map", new[] { F("harita") } },
@@ -299,12 +299,6 @@ namespace Undertow
                 float floorY = f.Ground || f.Do == Special.Lever ? Ground(go.transform, mount) : ob.min.y;
                 float y = f.Top ? ob.max.y - nb.max.y * kv.y : floorY - bottom;
                 inst.transform.localPosition = new Vector3(ob.center.x - c.x, y, ob.center.z - c.z);
-                // These two assets are authored in metres. Fit the palms to the nail, not the old bowsprit bounds.
-                if (f.File == "pruva_figuru" || f.File == "cerrah_masasi")
-                {
-                    inst.transform.localScale = Vector3.one;
-                    inst.transform.localPosition = Vector3.zero;
-                }
                 Shadows(nr);
 
                 switch (f.Do)
@@ -560,11 +554,7 @@ namespace Undertow
             Strip(inst);
             var rs = inst.GetComponentsInChildren<Renderer>(true);
             if (rs.Length > 0 && LocalBounds(inst.transform, rs, null, out var b) && b.size.y > 0.01f)
-            {
-                float scale=height/b.size.y;
-                inst.transform.localScale = Vector3.one * scale;
-                inst.transform.localPosition = Vector3.down * (b.min.y * scale);
-            }
+                inst.transform.localScale = Vector3.one * (height / b.size.y);
             foreach (var smr in inst.GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.updateWhenOffscreen = true;
             LowerArm(inst.transform, "upperarm01.L", "lowerarm01.L");
             LowerArm(inst.transform, "upperarm01.R", "lowerarm01.R");

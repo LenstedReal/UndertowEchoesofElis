@@ -63,7 +63,7 @@ namespace Undertow.Logic
             s.BeginAct(act);
             if (act >= 2)
             {
-                foreach (var f in new[] { "a1_musicbox", "a1_left", "a1_locket", "a1_music", "a1_crates" }) s.Set(f);
+                foreach (var f in new[] { "a1_left", "a1_locket", "a1_music", "a1_crates" }) s.Set(f);
             }
             if (act >= 3)
             {

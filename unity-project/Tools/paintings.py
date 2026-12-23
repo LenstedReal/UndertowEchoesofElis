@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generates the three framed oil paintings (albedo + canvas-weave normal map, Unity green-up), 2048x2048.
+"""Generates the three framed oil paintings (albedo + canvas-weave normal map, Unity green-up), 1024x1024.
 paint_storm (stormy seascape), paint_galleon (galleon under sail), paint_portrait (faded portrait).
 Oil look: short brush strokes, craquelure, yellowed varnish, dark vignette.
 Usage: python3 Tools/paintings.py  -> Assets/_Project/Resources/Undertow/Textures/paint_*_{a,n}.jpg"""
@@ -8,7 +8,7 @@ import math
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-N = 2048
+N = 1024
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Assets", "_Project", "Resources", "Undertow", "Textures")
 Y, X = (np.mgrid[0:N, 0:N].astype(np.float32) + 0.5) / N
 
@@ -91,21 +91,21 @@ def craquelure(rng):
 
 
 def finish(name, base, rng, count, lmin, lmax, wmin, wmax, angle, fade=0.0):
-    paint, imp = strokes(base, rng, count*3, lmin, lmax*1.3, wmin, wmax+2, angle)
+    paint, imp = strokes(base, rng, count, lmin, lmax, wmin, wmax, angle)
     paint = paint * 0.82 + blur(base, 1.2) * 0.18
     cr = craquelure(rng)
     # yellowed varnish, uneven and darker where grime gathered
     grime = fbm(rng, 3, 4)
-    paint = paint * col(1.0, 0.96, 0.87) + col(0.035, 0.025, 0.0)
+    paint = paint * col(1.0, 0.9, 0.66) + col(0.035, 0.025, 0.0)
     paint *= (0.82 + 0.3 * grime)[..., None]
     if fade > 0:
         lum = paint.mean(axis=2, keepdims=True)
         paint = lerp(paint, lum * col(1.05, 0.95, 0.75) * 0.8 + 0.12, fade * np.clip(fbm(rng, 2, 4) * 1.6 - 0.25, 0.25, 1))
     paint *= (1.0 - 0.42 * cr)[..., None]
     r = np.sqrt((X - 0.5) ** 2 + (Y - 0.5) ** 2) / 0.7071
-    paint *= (1.0 - 0.56 * np.clip(r, 0, 1) ** 2.0)[..., None]
+    paint *= (1.0 - 0.7 * np.clip(r, 0, 1) ** 2.0)[..., None]
     a = Image.fromarray((np.clip(paint, 0, 1) * 255).astype(np.uint8))
-    a.save(os.path.join(OUT, name + "_a.jpg"), quality=94)
+    a.save(os.path.join(OUT, name + "_a.jpg"), quality=90)
     # canvas weave (plain weave) + brush impasto - cracks, to a green-up normal map
     p = 5.0
     px, py = X * N, Y * N
@@ -141,15 +141,6 @@ def storm():
     sea = lerp(sea, col(0.72, 0.74, 0.66), foam * 0.9)
     glint = np.exp(-((X - 0.68) / 0.1) ** 2) * (1 - d) ** 2 * np.clip(w, 0, 1)
     sea = sea + glint[..., None] * col(0.4, 0.38, 0.28)
-    # A distant Cornish coast, a warning light and the broken reflection in the swell.
-    shore = hz - .1 * np.clip((.45-X)/.35,0,1) * (.7 + 1.3*fbm(rng,17,4))
-    sky = np.where((Y>shore)[...,None],col(.044,.06,.076),sky)
-    beacon = (abs(X-.216)<(.006+(Y-.34)*.026)) & (Y>.34) & (Y<shore+.02)
-    sky = np.where(beacon[...,None],col(.31,.32,.31),sky)
-    beam = np.exp(-((Y-.342-.05*(X-.216))/(.005+.046*abs(X-.216)))**2)
-    sky += (beam * (X>.216) * np.exp(-abs(X-.216)*6))[...,None]*col(.9,.74,.49)
-    sky += np.exp(-((X-.216)**2+(Y-.342)**2)/.00022)[...,None]*col(.94,.82,.52)
-    sea += (np.exp(-((X-.216)/(.022+.09*d))**2)*foam*(1-d))[...,None]*col(.72,.54,.28)
     img = np.where((Y < hz)[..., None], sky, sea)
     img = blur(img, 1.5)
     ang = np.where(Y < hz, (swirl - 0.5) * 5.0, (wn - 0.5) * 0.8 - 0.15)
@@ -234,13 +225,7 @@ def portrait():
     dr.line([(0.5 * N, 0.41 * N), (0.49 * N, 0.48 * N), (0.51 * N, 0.485 * N)], fill=(140, 100, 76), width=6)
     dr.line([(0.465 * N, 0.525 * N), (0.535 * N, 0.522 * N)], fill=(110, 64, 52), width=6)
     img = np.asarray(im, np.float32) / 255.0
-    # Brow, catchlight and uneven illumination across the recessed eye sockets.
-    for ex in (.445,.555):
-        socket=np.exp(-((X-ex)/.038)**2-((Y-.402)/.029)**2)
-        img *= 1-.37*socket[...,None]
-        img += np.exp(-((X-ex+.005)/.0037)**2-((Y-.398)/.0032)**2)[...,None]*col(.78,.67,.54)
-    img *= (1-.32*np.exp(-((X-.567)/.071)**2-((Y-.51)/.135)**2))[...,None]
-    img = blur(img, 3.0)
+    img = blur(img, 4.0)
     # light from the upper left, the right side of the face sinks into shadow
     shade = np.clip(1.15 - 0.9 * (X - 0.38), 0.55, 1.15)
     img = img * shade[..., None]

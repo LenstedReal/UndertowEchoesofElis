@@ -552,7 +552,7 @@ ach.brink.desc = Подпусти темноту совсем близко.
 ach.photographer.title = Открытка из тумана
 ach.photographer.desc = Сделай снимок в фоторежиме.
 
-credits.body = ИГРА ОТ~LenstedReal|СЮЖЕТ, ДИЗАЙН И КОД~LenstedReal|МИР~Каждый корабль, улица и храм построены кодом самой игры~Текстуры, рисунки и надписи созданы для этой игры|МУЗЫКА И ЗВУК~Оригинальная музыка и звуковое оформление, созданные для этой игры~«Hush, Little Tide» — оригинальная колыбельная|ШРИФТЫ~Fira Sans — The Mozilla Foundation, Telefonica S.A.~Cormorant Garamond — Christian Thalmann, Catharsis Fonts~EB Garamond — Georg Duffner, Octavio Pardo~Caveat — The Caveat Project Authors~IM FELL English — Igino Marini~Noto Sans CJK · Noto Serif CJK — Google, Adobe~SIL Open Font License 1.1|ДВИЖОК И БИБЛИОТЕКИ~Unity 6 (6000.3)~High Definition Render Pipeline 17.3~Input System 1.11 · Unity UI 2.0|ЯЗЫКИ~English · Türkçe · Deutsch · Français · Español~Português · Русский · 简体中文 · 日本語 · 한국어|ГОЛОСА~Синтезированные голоса — до записи актёрского состава~Piper — rhasspy (лицензия MIT)~Английская голосовая модель обучена на LibriTTS~H. Zen et al., 2019 · openslr.org/60 · CC BY 4.0~eSpeak NG (GPL-3.0 или более поздняя)|ПЕРСОНАЖИ И МОДЕЛИ~MakeHuman — MakeHuman Community, Data Collection AB (CC0)~flag-icons — Panayiotis Lipiridis (MIT)|FLAGS~National flags are public symbols, not licensed artwork; language icons: flag-icons (MIT)~The Turkish flag on the galleon is drawn to the proportions of Turkish Flag Law No. 2893 and shown with respect~Other flags appear only as part of the story world|Персонажи~Elis R. Whitlock~Vera M. Whitlock~Daniel F. Whitlock~Callum J. Whitlock~Silas E. Merrow~Hester A. Merrow~Edmund C. Ashcombe~Tamsin L. Pell
+credits.body = ИГРА ОТ~LenstedReal|СЮЖЕТ, ДИЗАЙН И КОД~LenstedReal|МИР~Каждый корабль, улица и храм построены кодом самой игры~Текстуры, рисунки и надписи созданы для этой игры|МУЗЫКА И ЗВУК~Оригинальная музыка и звуковое оформление, созданные для этой игры~«Hush, Little Tide» — оригинальная колыбельная|ШРИФТЫ~Fira Sans — The Mozilla Foundation, Telefonica S.A.~Cormorant Garamond — Christian Thalmann, Catharsis Fonts~EB Garamond — Georg Duffner, Octavio Pardo~Caveat — The Caveat Project Authors~IM FELL English — Igino Marini~Noto Sans CJK · Noto Serif CJK — Google, Adobe~SIL Open Font License 1.1|ДВИЖОК И БИБЛИОТЕКИ~Unity 6 (6000.3)~High Definition Render Pipeline 17.3~Input System 1.11 · Unity UI 2.0|ЯЗЫКИ~English · Türkçe · Deutsch · Français · Español~Português · Русский · 简体中文 · 日本語 · 한국어|ГОЛОСА~Синтезированные голоса — до записи актёрского состава~Piper — rhasspy (лицензия MIT)~Английская голосовая модель обучена на LibriTTS~H. Zen et al., 2019 · openslr.org/60 · CC BY 4.0~eSpeak NG (GPL-3.0 или более поздняя)|ПЕРСОНАЖИ И МОДЕЛИ~MakeHuman — MakeHuman Community, Data Collection AB (CC0)~flag-icons — Panayiotis Lipiridis (MIT)|FLAGS~National flags are public symbols, not licensed artwork; language icons: flag-icons (MIT)~The Turkish flag on the galleon is drawn to the proportions of Turkish Flag Law No. 2893 and shown with respect~Other flags appear only as part of the story world
 credits.thanks = Спасибо, что ответили.
 
 # 2.0: Elis's hand radio
@@ -615,7 +615,7 @@ item.a1_letter.body = Элис,\nмамин медальон на носу ко�
 item.a1_drawing1.title = Рисунок Элис
 item.a1_drawing1.body = (на обороте) Я, мама и папа на «Вере». Каллум слишком маленький, чтобы его рисовать, поэтому он точка.
 item.a1_exam_surg.title = Стол лекаря
-item.a1_exam_surg.body = На лезвии засохла кровь. Только мокрое полотно, соль и карта гавани, аккуратно разрезанная надвое.\nНа полях, дрожащей рукой: часы Солтмира встали в 11:40. Корабль — нет.
+item.a1_exam_surg.body = Крови нет. Только мокрое полотно, соль и карта гавани, аккуратно разрезанная надвое.\nНа полях, дрожащей рукой: часы Солтмира встали в 11:40. Корабль — нет.
 item.a1_chalk.title = Мел на переборке
 item.a1_locket.title = Мамин медальон
 item.a1_locket.body = Серебряный мамин медальон. Он был на тебе, когда ты уснула. Теперь он зацепился за бухту каната на носу, будто кто-то принёс его сюда и ждал.\nНа внутренней стороне крышки гравировка: В.\nЗа носом весь туман полон мачт.
@@ -869,7 +869,7 @@ ui.hide.crawl = Заползти под низ
 ui.hide.leave = Вылезти
 ui.hide.hold = Задержать дыхание
 ui.input.inventory = Мои вещи
-ui.input.holdbreath = Прыжок / Задержать дыхание (в укрытии)
+ui.input.holdbreath = Задержать дыхание (в укрытии)
 msg.hide_no_light = Здесь нельзя со светом. Он пробьётся в каждую щёлку.
 msg.tut_hide = {0}  Задержи дыхание. Вблизи она слышит, как ты дышишь.
 msg.tut_inventory = {0}  Твои вещи. Повертай их в руках.
@@ -1075,23 +1075,3 @@ caption.creature_lunge = Мокрый визг прямо тебе в лицо
 caption.creature_drip = Капает, совсем рядом за спиной
 caption.creature_near = В конце прохода дышит что-то мокрое
 caption.creature_slap = Мокрая ладонь шлёпает по стене
-ui.save_failed = Ошибка сохранения
-ui.save_retry = Перед выходом проверьте свободное место и права записи.
-
-speaker.dad = Папа
-ui.rotate_relic = Вращать
-ui.notices = Данные и лицензии
-
-ui.cast = Персонажи
-ui.opt.photos = Снимки глав
-ui.help.photos = Сохранять два снимка в разных помещениях каждого акта в локальной папке ActPhotos.
-ui.test.voice = Прослушать   /   Голоса
-ui.test.effect = Прослушать   /   Эффекты
-ui.test.storm = Прослушать   /   Окружение
-ui.test.music = Прослушать   /   Музыка
-
-ui.journal.echoes = Эхо
-journal.echo.1 = Мама два раза стучит веслом по воде. Раз, чтобы разбудить. И ещё раз, если я всё ещё сплю.
-journal.echo.2 = Папа загнул уголок страницы. Думал, вернётся и дочитает.
-journal.echo.3 = Шесть ноль пять. Папа сдержал слово. Его часы до сих пор меня будят.
-journal.echo.4 = Одно окно я закрасила жёлтым. Чтобы даже тот, кто опоздает, нашёл дорогу домой.

@@ -40,9 +40,7 @@ namespace Undertow
             { "counternote", "not_kagidi" }, { "pact", "mektup" }, { "pocketwatch", "cep_saati" }, { "wristwatch", "kol_saati" },
             { "locket", "kolye" }, { "doll", "bez_bebek" }, { "lens", "mercek" }, { "nail", "civi" }, { "hook", "kanca" },
             { "lantern", "fener" }, { "radio", "el_telsizi" }, { "handradio", "el_telsizi" }, { "veramusicbox", "muzik_kutusu" },
-            { "welly", "lastik_cizme" }, { "logbook", "seyir_defteri" }, { "ledger", "seyir_defteri" },
-            { "taperecorder", "kasetcalar" }, { "clipbottle", "sise_kupur" }, { "familytree", "soy_agaci" },
-            { "chest", "deniz_sandigi" }, { "nameboard", "ad_levhasi" },
+            { "welly", "lastik_cizme" },
         };
 
         readonly List<Entry> _entries = new List<Entry>();
@@ -59,39 +57,6 @@ namespace Undertow
         RenderTexture _rt;
         float _yaw = 25f, _pitch = 12f, _zoom = 1f, _idle;
         bool _dragging;
-        readonly List<string> _calls = new List<string>();
-        int _callIndex;
-        AudioSource _playback;
-        AudioClip _playbackClip;
-        bool HasSound(Entry e) => e != null && ((e.Prop == "radio" && _calls.Count > 0) || e.Prop == "veramusicbox");
-        void Silence()
-        {
-            if (_playback != null && _playback.clip == _playbackClip) Game.Audio.Stop(_playback,.1f);
-            _playback = null;
-            _playbackClip = null;
-        }
-
-        void Listen(Entry e)
-        {
-            Silence();
-            bool box = e.Prop == "veramusicbox";
-            string clip = "mb_lullaby_echo";
-            if (!box)
-            {
-                string key = _calls[_callIndex];
-                _body.text = (_callIndex+1) + " / " + _calls.Count + "   ·   " + Game.Loc[key];
-                _callIndex = (_callIndex+1) % _calls.Count;
-                clip = RadioRig.Recording(key);
-                Game.Audio.Play2D("sfx_radio_click",Bus.Ui,.4f);
-            }
-            else _body.text = Game.Loc["caption.musicbox"] + "\n" + e.Body;
-            _playback = Game.Audio.Play2D(clip, box ? Bus.Music : Bus.Voice, box ? .64f : 1f);
-            if (_playback != null)
-            {
-                _playbackClip = _playback.clip;
-                _playback.ignoreListenerPause = true;
-            }
-        }
 
         public override bool ShowCursor => true;
 
@@ -158,20 +123,16 @@ namespace Undertow
             bool radio = st == null || (rt.Act != null && rt.Act.Id > 1) || st.Has("a1_radio") || st.Has("used:a1_radio");
             if (radio) _entries.Add(new Entry { Title = loc["ui.inv.radio"], Body = loc["ui.inv.radio.body"], Model = "el_telsizi", Prop = "radio", Cat = Cat.Tool });
             if (st == null) return;
-            _calls.Clear();
-            _calls.AddRange(RadioRig.Heard(st));
             var items = ContentDb.Acts.SelectMany(a => a.Items).ToList();
             foreach (var it in items)
             {
-                if (it.Id == "a1_radio") continue; // represented by the working radio above
                 bool have;
                 Cat cat;
                 switch (it.Kind)
                 {
                     case ItemKind.Pickup: have = st.Has("used:" + it.Id); cat = Cat.Keepsake; break;
                     case ItemKind.Examine: have = Interactable.IsTakeable(it) && st.NotesRead.Contains(it.Id); cat = Cat.Keepsake; break;
-                    case ItemKind.Note: have = (Interactable.IsTakeable(it) || it.Prop=="logbook" || it.Prop=="ledger" || it.Prop=="clipbottle") && st.NotesRead.Contains(it.Id); cat = it.Prop == "wristwatch" ? Cat.Keepsake : Cat.Paper; break;
-                    case ItemKind.Tape: have = st.NotesRead.Contains(it.Id); cat = Cat.Keepsake; break;
+                    case ItemKind.Note: have = Interactable.IsTakeable(it) && st.NotesRead.Contains(it.Id); cat = it.Prop == "wristwatch" ? Cat.Keepsake : Cat.Paper; break;
                     case ItemKind.Drawing: have = st.Drawings.Contains(it.Drawing); cat = Cat.Drawing; break;
                     default: continue;
                 }
@@ -229,7 +190,7 @@ namespace Undertow
                 // the pad's A and Enter are handled in Tick; a Submit on a cell the EventSystem happened to select
                 // would otherwise jump to that cell or open the note twice
                 if (!UIKit.PointerClick()) return;
-                if (k == _sel && (_entries[k].Readable || HasSound(_entries[k]))) Read();
+                if (k == _sel && _entries[k].Readable) Read();
                 else Select(k, false);
             });
             _cells.Add(cell);
@@ -240,7 +201,6 @@ namespace Undertow
             if (_entries.Count == 0) return;
             i = Mathf.Clamp(i, 0, _entries.Count - 1);
             if (i != _sel && !first) UIKit.PlayMove();
-            Silence();
             _sel = i;
             for (int c = 0; c < _cells.Count; c++)
                 _cells[c].color = c == _sel ? new Color(1f, 0.57f, 0.15f, 0.22f) : new Color(1f, 1f, 1f, 0.05f);
@@ -265,7 +225,6 @@ namespace Undertow
             var e = _entries.Count > 0 ? _entries[_sel] : null;
             string s = (pad ? "[R]" : Game.Loc["ui.inv.drag"]) + "  " + Game.Loc["ui.inv.turn"] + "      " +
                        (pad ? "[LT] [RT]" : "[" + Game.Loc["ui.inv.wheel"] + "]") + "  " + Game.Loc["ui.inv.zoom"];
-            if (HasSound(e)) s += "      " + (pad ? "[X]" : "[F]") + "  " + Game.Loc["ui.input.listen"];
             if (e != null && e.Readable) s += "      " + (pad ? "[A]" : "[E]") + "  " + Game.Loc["ui.inv.read"];
             if (!pad) s += "      " + inp.Tag(inp.Journal) + "  " + Game.Loc["ui.journal"];
             s += "      " + (pad ? "[B]" : "[Esc]") + "  " + Game.Loc["ui.close"];
@@ -276,63 +235,12 @@ namespace Undertow
         {
             if (Game.UI.Top != this || _entries.Count == 0) return;   // never two readers for one press
             var e = _entries[_sel];
-            if (!e.Readable) { if (HasSound(e)) Listen(e); return; }
-            Silence();
+            if (!e.Readable) return;
             UIKit.PlayConfirm();
             Game.UI.Push(new NoteReader(e.Item, 0));
         }
 
         // ------------------------------------------------------------------ the little stage
-        // The reader and inventory share the model stage, camera and controls.
-        public static InventoryScreen Inspect(RectTransform root,ItemDef item,float paperWidth)
-        {
-            if(item.Prop==null || !Models.TryGetValue(item.Prop,out string model)) return null;
-            var preview=new InventoryScreen();
-            var holder=UIKit.Rect(root,"Inspect");
-            float width=Mathf.Min(540f,(1920f-paperWidth)*.65f);
-            UIKit.Anchor(holder,new Vector2(.5f,.5f),new Vector2(.5f,.5f),
-                new Vector2(paperWidth*.5f+26,10),new Vector2(width,width*.75f));
-            try
-            {
-                preview._view=holder.gameObject.AddComponent<RawImage>();
-                preview.BuildStage();
-                preview._stage.transform.position += Vector3.right * 30f;
-                preview.Show(new Entry { Item=item,Model=model,Prop=item.Prop,Cat=Cat.Keepsake });
-                var hint=UIKit.Label(holder,"Turn",Game.Loc["ui.rotate_relic"]+"   /   "+
-                    (Game.Input.UsingGamepad?"RS":"↔"),23,FontRole.Ui,TextAnchor.MiddleCenter,UIKit.Ink);
-                UIKit.Anchor(hint.rectTransform,new Vector2(.5f,0),new Vector2(.5f,1),new Vector2(0,-14),new Vector2(width,46));
-                return preview;
-            }
-            catch(System.Exception e)
-            {
-                Debug.LogWarning("Object inspection: "+e.Message);
-                preview.OnHide();
-                Object.Destroy(holder.gameObject);
-                return null;
-            }
-        }
-
-        public void TurnPreview()
-        {
-            if(!_pivot || !_cam) return;
-            float dt=Time.unscaledDeltaTime;
-            var pad=Gamepad.current;
-            var mouse=Mouse.current;
-            Vector2 turn=mouse==null ? Vector2.zero : mouse.delta.ReadValue()*.25f;
-            if(pad!=null) turn+=pad.rightStick.ReadValue()*dt*135f;
-            if(turn.sqrMagnitude>.0001f) _idle=0; else _idle+=dt;
-            _yaw-=turn.x;
-            _pitch=Mathf.Clamp(_pitch+turn.y,-85f,85f);
-            if(_idle>1.8f) _yaw+=dt*11;
-            _pivot.localRotation=Quaternion.Slerp(_pivot.localRotation,Quaternion.Euler(_pitch,_yaw,0),1-Mathf.Exp(-15f*dt));
-            float wheel=mouse==null?0:mouse.scroll.ReadValue().y;
-            if(Mathf.Abs(wheel)>.1f) _zoom=Mathf.Clamp(_zoom-Mathf.Sign(wheel)*.07f,.58f,1.4f);
-            if (pad!=null) _zoom=Mathf.Clamp(_zoom-(pad.rightTrigger.ReadValue()-pad.leftTrigger.ReadValue())*.85f*dt,.55f,1.4f);
-            if((Keyboard.current!=null && Keyboard.current.rKey.wasPressedThisFrame) || (pad!=null && pad.buttonNorth.wasPressedThisFrame))
-            { _zoom=1; _yaw=25; _pitch=12; _idle=0; }
-            _cam.transform.localPosition=new Vector3(0,.03f,1.05f*_zoom);
-        }
-
         void BuildStage()
         {
             _stage = new GameObject("InventoryStage");
@@ -458,12 +366,6 @@ namespace Undertow
             }
             // an empty bag has nothing to move through, but the keys above must still close it
             if (_entries.Count == 0) return;
-            if (!fresh && HasSound(_entries[_sel]) &&
-                ((k != null && k.fKey.wasPressedThisFrame) || (g != null && g.buttonWest.wasPressedThisFrame)))
-            {
-                Listen(_entries[_sel]);
-                return;
-            }
             // move in the grid
             int dx = 0, dy = 0;
             if (k != null)
@@ -518,7 +420,6 @@ namespace Undertow
 
         public override void OnHide()
         {
-            Silence();
             if (_cam != null) _cam.targetTexture = null;
             if (_stage != null) Object.Destroy(_stage);
             _stage = null;

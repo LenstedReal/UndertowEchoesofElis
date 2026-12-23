@@ -81,9 +81,8 @@ namespace Undertow
             Game.Audio.PlayAt("sfx_pickup", spot + Vector3.up * 1.6f, Bus.Effects, 0.7f);
             if (diver != null) Destroy(diver);
             var face = Act4Kit.Actor("karakter_callum_dalgic", _w.Root, spot, faceYaw);
-            yield return p.LookAt(spot + Vector3.up * 1.68f, 0.65f, false);
             yield return new WaitForSeconds(0.4f);
-            yield return Moments.Portrait(p, Act4Kit.Say(VoiceKind.Callum, "voice.a4_callum_name", spot + Vector3.up * 1.6f));
+            yield return new WaitForSeconds(Act4Kit.Say(VoiceKind.Callum, "voice.a4_callum_name", spot + Vector3.up * 1.6f));
             yield return new WaitForSeconds(Act4Kit.Say(VoiceKind.Adrian, "voice.a4_elis_baby"));
             yield return new WaitForSeconds(Act4Kit.Say(VoiceKind.Callum, "voice.a4_callum_years", spot + Vector3.up * 1.6f));
             if (face != null) Destroy(face);
@@ -146,11 +145,7 @@ namespace Undertow
             if (dist > 14f) next = want;                                             // lost round a corner: he catches up out of sight
             else if (dist > 0.3f) next += d / dist * Mathf.Min(dist, Mathf.Lerp(1.2f, 4.4f, Mathf.InverseLerp(0.5f, 6f, dist)) * deltaTimeSafe());
             var room = _w.RoomAt(new Vector3(next.x, t.position.y + 0.3f, next.z)) ?? _w.RoomAt(new Vector3(next.x, p.Feet.y + 0.3f, next.z));
-            if (room == null) return;
-            next.y = room.FloorAt(next.x, next.z);
-            Vector3 shoulder = Vector3.up * 0.94f;
-            if (Physics.Linecast(t.position + shoulder, next + shoulder, Physics.DefaultRaycastLayers,
-                QueryTriggerInteraction.Ignore)) return;
+            next.y = room != null ? room.FloorAt(next.x, next.z) : p.Feet.y;
             t.position = next;
             var look = p.Feet - t.position; look.y = 0f;
             if (look.sqrMagnitude > 0.01f) t.rotation = Quaternion.Slerp(t.rotation, Quaternion.LookRotation(look), Time.deltaTime * 4f);

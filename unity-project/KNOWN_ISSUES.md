@@ -1,9 +1,3 @@
-# 3.1.1 sürümünde doğrulama bekleyen konular
-
-[3.1.1 test kapsamı ve oynanış kontrol listesi](../docs/GUNCELLEME.md). Unity Cloud, Play Mode, GPU performansı, ses dengesi, eski oyuncu kayıtları ve canlı Steam oturumu doğrulanmadı. Yeni profiller Ultra ile başlar. Düşük bellekli makinelerde çözünürlük, gölge ve sis ayarlarını düşürmek gerekebilir. Steamworks.NET projeye eklenmiştir.
-
-Aşağıdaki notlar 2.0.0 arşivine aittir. Güncel sürümün test sonuçları için yukarıdaki bağlantıyı kullanın.
-
 # Bilinen durumlar ve sınırlar — v2.0.0 (6 Aralık 2026)
 
 ## Doğrulama

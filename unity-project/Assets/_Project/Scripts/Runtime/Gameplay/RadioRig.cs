@@ -32,17 +32,6 @@ namespace Undertow
             new Call { Act = 4, At = 700f, Key = "radio.a4_2", Hold = 8f },
         };
 
-        public static IEnumerable<string> Heard(GameState state)
-        {
-            foreach (var call in Calls)
-                if (state.Has("radio:" + call.Key)) yield return call.Key;
-        }
-
-        // This release has ten English performances. The selected language controls subtitles.
-        public static string Recording(string key) => "vo_" + key.Replace('.', '_') + "_en";
-
-        AudioClip _line;
-        string _elapsedKey;
         const float HissVol = 0.22f;
         const float MusicVol = 0.32f;
 
@@ -69,9 +58,6 @@ namespace Undertow
         void Update()
         {
             var act = Game.Act;
-            // A pooled source may already be playing a footstep after the transmission ends.
-            if (_voice != null && _voice.clip != _line) _voice = null;
-            if (_music != null && Game.Audio != null && _music.clip != Game.Audio.Clip("mus_radio_dance")) _music = null;
             if (act != _act)
             {
                 StopAll();
@@ -81,8 +67,7 @@ namespace Undertow
                 _busy = 0f;
                 _lastCall = null;
                 _act = act;
-                _elapsedKey = act == null ? null : "radioSeconds:" + act.State.Act;
-                _actTime = act == null ? 0f : act.State.GetInt(_elapsedKey);
+                _actTime = 0f;
                 _musicIn = Random.Range(90f, 160f);
                 _nudge = 0f;
             }
@@ -95,31 +80,14 @@ namespace Undertow
             Mute(false);
 
             float dt = Time.deltaTime;
-            if (act.Act.Id == 1 && !act.State.Has("a1_radio"))
-            {
-                if (_on) { StopAll(); _on = false; }
-                return;
-            }
             _actTime += dt;
-            int elapsed = Mathf.FloorToInt(_actTime);
-            if (elapsed != act.State.GetInt(_elapsedKey)) act.State.SetInt(_elapsedKey,elapsed);
-            if (_busy > 0f)
-            {
-                _busy -= dt;
-                if (_busy <= 0f && _lastCall != null)
-                {
-                    act.State.Set("radio:" + _lastCall);
-                    Game.Achievements.NoteRadioCall(_lastCall);
-                    _lastCall = null;
-                }
-            }
+            if (_busy > 0f) _busy -= dt;
 
             bool control = !act.Player.InputLocked && Game.UI.ScreenCount == 0 && !Game.UI.Cinematic && !act.Finishing;
             if (control && Game.Input.Radio != null && Game.Input.Radio.WasPressedThisFrame()) Toggle(act);
             // switched on in the last act (or before a reload): the hiss belongs to the new Elis
             if (_on && (_hiss == null || !_hiss.isPlaying || _hiss.clip == null)) _hiss = Game.Audio.Loop("sfx_radio_static", act.Player.transform, Bus.Effects, HissVol, 1f, 10f);
 
-            if (!control || KeeperAI.Hunting || JumpScare.Running) return;
             var due = DueCall(act);
             if (_on)
             {
@@ -159,10 +127,10 @@ namespace Undertow
             {
                 StopAll();
                 // a call cut off half way is not lost: it plays again the next time the radio is on
-                if (_busy > 0f && _lastCall != null)
+                if (_voice != null && _voice.isPlaying && _busy > 0f && _lastCall != null)
                 {
                     Game.Audio.Stop(_voice, 0.2f);
-                    _lastCall = null;
+                    act.State.Clear("radio:" + _lastCall);
                     _busy = 0f;
                 }
                 _voice = null;
@@ -174,19 +142,19 @@ namespace Undertow
         void Play(ActRuntime act, Call c)
         {
             _lastCall = c.Key;
-
+            act.State.Set("radio:" + c.Key);
+            _busy = c.Hold + 1.5f;
             if (_music != null) { Game.Audio.Stop(_music, 1f); _music = null; }
             var pos = act.Player.transform.position + Vector3.up * 0.9f;
             Game.Audio.PlayAt("sfx_radio_tune", pos, Bus.Effects, 0.5f, 1f, 1f, 10f);
-            var clip = Recording(c.Key);
-            _line = Game.Audio.Clip(clip);
-            if (_line != null) c.Hold = Mathf.Max(c.Hold,_line.length);
-            _busy = c.Hold + 1.5f;
+            // the recorded line if one exists for the language, otherwise a voice through the static
+            string rec = "vo_" + c.Key.Replace('.', '_') + "_" + (Game.Loc != null && Game.Loc.Language != null ? Game.Loc.Language.Code : "en");
+            var clip = Game.Audio.Clip(rec) != null ? rec : "vo_radio_vera";
             _voice = Game.Audio.PlayAt(clip, pos, Bus.Voice, 0.9f, 1f, 1f, 12f, true);
             if (Game.Loc != null) Game.UI.Subtitles.Say(VoiceKind.Ruth, Game.Loc[c.Key], c.Hold);
             // her voice steadies Elis
             var s = act.Session.Sanity;
-            if (act.State.Set("radioCalm:" + c.Key)) s.Set(Mathf.Min(Balance.SanityMax, s.Value + 4f));
+            s.Set(Mathf.Min(Balance.SanityMax, s.Value + 4f));
         }
 
         void MusicTick(ActRuntime act, float dt)

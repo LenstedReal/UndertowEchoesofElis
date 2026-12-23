@@ -1,4 +1,4 @@
-# UNDERTOW: Echoes of Elis — Unity 6 HDRP (v3.1.1)
+# UNDERTOW: Echoes of Elis — Unity 6 HDRP (v2.0.0)
 
 Birinci şahıs, hikâye odaklı psikolojik korku oyunu. Prolog, dört perde (Merciful Requiem, Gemi Mezarlığı, Saltmere, Batık Tapınak), üç son, on dil.
 
@@ -9,15 +9,21 @@ Birinci şahıs, hikâye odaklı psikolojik korku oyunu. Prolog, dört perde (Me
 | Input | Input System (yalnızca yeni sistem) |
 | Modeller | Oyunun kendi GLB okuyucusu `GlbLoader` (`Resources/Undertow/Models/*.glb.bytes`, 112 model; paket yok) |
 | Hedef | Windows x86-64, DirectX 11 / DirectX 12 |
-| Sürüm | `bundleVersion` 3.1.1 |
+| Sürüm | `bundleVersion` 2.0.0 |
 
-## 3.1.1 doğrulama durumu
+## Durum — dürüst özet
 
-[Kaynak paketi, bağımlılıklar ve testler](../docs/GUNCELLEME.md). Bu ortamda Unity Editor, Windows oynanışı ve gerçek Steam oturumu sınanamadı. İngilizce sesler Piper ile üretilmiştir. Çeviriler dil ve bağlam açısından editör incelemesi gerektirir.
+- 2.0.0 bu ortamda **Unity ile derlenmedi ve oynanmadı** (Unity ve ekran kartı yok). C# kodu sözdizimi denetiminden geçti (102 dosya, 0 hata); her API çağrısı gerçek tanımına karşı elle kontrol edildi. İlk açılışta derleme hatası çıkabilir: hata metnini ya da F3 panelinin fotoğrafını gönder.
+- 10 dilin her biri 1022 anahtarın tamamını içeriyor; yer tutucular ve not uzunlukları Python kopyasıyla denetlendi. EditMode testleri Unity'de çalıştırılmadı.
+- Seslendirme açık kaynaklı konuşma sentezi (Piper) ile; her dilde İngilizce ses, kendi dilinde altyazı.
+- Türkçe dışındaki 8 dil yapay zekâ taslağıdır; yayından önce anadili konuşan biri okumalı.
+- Steam: başarımlar ve bulut kayıt kodu hazır, Steamworks.NET paketi eklenince devreye girer (`docs/steam/README.md`).
+
+Ayrıntı: [`../CHANGELOG.md`](../CHANGELOG.md), [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md).
 
 ## Sanal makinede test hakkında (önemli)
 
-HDRP, compute shader destekleyen **gerçek bir DirectX 11/12 ekran kartı** ister. VirtualBox ve Hyper-V'nin varsayılan sanal ekran kartlarıyla oyun açılmaz, siyah ekranda kalır ya da hemen kapanır. Sanal makinede denemek için GPU paylaşımı/geçişi gerekir (Hyper-V GPU-P, Proxmox/VFIO gibi). En güvenilir test: gerçek bir Windows bilgisayar (Windows 10 21H1 ya da yenisi). Rahat oynamak için tahmini donanım (ölçülmedi): GTX 1060 / RX 580 sınıfı ekran kartı, 8 GB RAM. Yeni profiller Ultra ile açılır. Zayıf kartlarda ayarlardan daha düşük bir profil seçilebilir; ayrıntı: [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) → "Eski bilgisayarlar".
+HDRP, compute shader destekleyen **gerçek bir DirectX 11/12 ekran kartı** ister. VirtualBox ve Hyper-V'nin varsayılan sanal ekran kartlarıyla oyun açılmaz, siyah ekranda kalır ya da hemen kapanır. Sanal makinede denemek için GPU paylaşımı/geçişi gerekir (Hyper-V GPU-P, Proxmox/VFIO gibi). En güvenilir test: gerçek bir Windows bilgisayar (Windows 10 21H1 ya da yenisi). Rahat oynamak için tahmini donanım (ölçülmedi): GTX 1060 / RX 580 sınıfı ekran kartı, 8 GB RAM. Daha zayıf kartlarda oyun ilk açılışta Düşük kaliteyle başlar; ayrıntı: [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) → "Eski bilgisayarlar".
 
 ## Projeyi açma
 
@@ -33,7 +39,7 @@ HDRP, compute shader destekleyen **gerçek bir DirectX 11/12 ekran kartı** iste
 
 - Editörden: **Undertow > Build Windows 64-bit Release Player** → `Builds/Windows64/Release/UndertowEchoesOfElis.exe`
 - Geliştirme sürümü: **Undertow > Build Windows 64-bit Development Player**
-- **Unity Build Automation:** proje klasörü `unity-project`, editör 6000.3.27f1, hedef Windows x86-64. Steamworks.NET için GitHub erişimi gerekir. Her build'den önce `UndertowBuildPreprocess` çalışır: malzemeleri `Resources/Undertow/Materials` altına üretir ve `UI/Default` shader'ını build'e ekler. Bu adım olmadan build açılır ama her şey pembe görünür (0.3.0'da olan buydu). Çıkan exe'nin adı build hedefinin adıdır (ör. `Undertow Windows 64.exe`); ZIP'teki `*_BurstDebugInformation_DoNotShip` ve `*_BackUpThisFolder_ButDontShipItWithYourGame` klasörleri oyuna gerekmez, Steam'e yüklenmez.
+- **Unity Build Automation:** panelde ek ayar gerekmez. Her build'den önce `UndertowBuildPreprocess` çalışır: malzemeleri `Resources/Undertow/Materials` altına üretir ve `UI/Default` shader'ını build'e ekler. Bu adım olmadan build açılır ama her şey pembe görünür (0.3.0'da olan buydu). Çıkan exe'nin adı build hedefinin adıdır (ör. `Undertow Windows 64.exe`); ZIP'teki `*_BurstDebugInformation_DoNotShip` ve `*_BackUpThisFolder_ButDontShipItWithYourGame` klasörleri oyuna gerekmez, Steam'e yüklenmez.
 - `DevOps/unity_build_automation.yaml` yalnızca adımların açıklamasıdır; Build Automation bu dosyayı okumaz. Komut satırı giriş noktaları: `UndertowAssetImportQuality.ConfigureAllProjectAssets`, `UndertowHDRPSceneBuilder.BuildAllScenes`, `UndertowBatchValidator.ValidateAll`, `UndertowBatchValidator.BuildWindows64Release`.
 
 ## Kontroller

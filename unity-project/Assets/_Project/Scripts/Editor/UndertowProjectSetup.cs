@@ -17,7 +17,7 @@ namespace Undertow.Editor
     [InitializeOnLoad]
     public static class UndertowProjectSetup
     {
-        public const int Version = 6;
+        public const int Version = 5;
         public const string HdrpPath = "Assets/_Project/Settings/HDRP/UndertowHDRPAsset_PC_Ultra.asset";
         public const string MaterialRoot = "Assets/_Project/Resources/Undertow/Materials";
         public const string TextureRoot = "Assets/_Project/Resources/Undertow/Textures";
@@ -56,15 +56,7 @@ namespace Undertow.Editor
                 return;
             }
             bool pipelineOk = GraphicsSettings.defaultRenderPipeline is HDRenderPipelineAsset;
-            bool materialsOk = Directory.Exists(MaterialRoot);
-            foreach (var definition in MatLib.Defs)
-            {
-                if (!materialsOk || !File.Exists(Path.Combine(MaterialRoot, definition.Name + ".mat")))
-                {
-                    materialsOk = false;
-                    break;
-                }
-            }
+            bool materialsOk = Directory.Exists(MaterialRoot) && Directory.GetFiles(MaterialRoot, "*.mat").Length >= 10;
             if (EditorPrefs.GetInt(PrefKey, 0) >= Version && pipelineOk && materialsOk) return;
             // HDRP shaders may still be compiling on the very first open
             if (Shader.Find("HDRP/Lit") == null)
@@ -167,7 +159,7 @@ namespace Undertow.Editor
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.StandaloneWindows64, false);
             PlayerSettings.SetGraphicsAPIs(BuildTarget.StandaloneWindows64, new[] { GraphicsDeviceType.Direct3D11, GraphicsDeviceType.Direct3D12 });
             PlayerSettings.SetApiCompatibilityLevel(NamedBuildTarget.Standalone, ApiCompatibilityLevel.NET_Standard);
-            // The original studio card already includes the Made with Unity logo.
+            // 2.0: no "Made with Unity" splash (optional on every plan from Unity 6); the game opens with its own intro
             PlayerSettings.SplashScreen.show = false;
             PlayerSettings.SplashScreen.showUnityLogo = false;
         }

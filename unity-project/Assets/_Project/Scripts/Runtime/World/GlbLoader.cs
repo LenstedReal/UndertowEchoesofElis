@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
-using UnityEngine.Rendering.HighDefinition;
 using Undertow.Logic;
 
 namespace Undertow
@@ -367,7 +366,6 @@ namespace Undertow
             mesh.SetUVs(0, uv);
             mesh.subMeshCount = subs.Count;
             for (int s = 0; s < subs.Count; s++) mesh.SetTriangles(subs[s], s, false);
-            mesh.RecalculateTangents();
             mesh.RecalculateBounds();
 
             if (!skinned)
@@ -437,14 +435,8 @@ namespace Undertow
             }
             float metal = MiniJson.Float(pbr, "metallicFactor", 1f);
             float rough = MiniJson.Float(pbr, "roughnessFactor", 1f);
-            var packed = Texture(d, MiniJson.Obj(Get(pbr, "metallicRoughnessTexture")), true, true);
-            if (packed != null && m.HasProperty("_MaskMap"))
-            {
-                m.SetTexture("_MaskMap", packed);
-                m.SetFloat("_SmoothnessRemapMin", 1f - Mathf.Clamp01(rough));
-                m.SetFloat("_SmoothnessRemapMax", 1f);
-                if (m.HasProperty("_MetallicRemapMax")) m.SetFloat("_MetallicRemapMax", Mathf.Clamp01(metal));
-            }
+            // the game's files carry a roughness texture with factor 1: a typical worn surface
+            if (Get(pbr, "metallicRoughnessTexture") != null) rough *= 0.75f;
             if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", Mathf.Clamp01(metal));
             if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", Mathf.Clamp01(1f - rough));
 
@@ -460,19 +452,18 @@ namespace Undertow
             var e = Floats(gm, "emissiveFactor");
             if (e != null && e.Length == 3 && (e[0] + e[1] + e[2]) > 0f) MatLib.SetEmission(m, new Color(e[0], e[1], e[2]), 40f);
             else MatLib.SetEmission(m, Color.black, 0f);
-            HDMaterial.ValidateMaterial(m);
             d.MatCache[key] = m;
             return m;
         }
 
-        static Texture2D Texture(Doc d, Dictionary<string, object> info, bool linear, bool mask = false)
+        static Texture2D Texture(Doc d, Dictionary<string, object> info, bool linear)
         {
             if (info == null) return null;
             int ti = MiniJson.Int(info, "index", -1);
             if (ti < 0 || ti >= d.Textures.Count) return null;
             int src = MiniJson.Int(MiniJson.Obj(d.Textures[ti]), "source", -1);
             if (src < 0 || src >= d.Images.Count) return null;
-            int key = src * 3 + (mask ? 2 : linear ? 1 : 0);
+            int key = src * 2 + (linear ? 1 : 0);
             if (d.TexCache.TryGetValue(key, out var cached)) return cached;
             var im = MiniJson.Obj(d.Images[src]);
             int bvi = MiniJson.Int(im, "bufferView", -1);
@@ -488,20 +479,6 @@ namespace Undertow
             {
                 UnityEngine.Object.Destroy(tex);
                 return null;
-            }
-            if (mask)
-            {
-                // glTF B = metallic, G = roughness. HDRP R = metallic, G = AO,
-                // B = detail mask, A = smoothness. JPEG sources have no alpha.
-                var pixels = tex.GetPixels32();
-                for (int i = 0; i < pixels.Length; ++i)
-                {
-                    Color32 p = pixels[i];
-                    pixels[i] = new Color32(p.b, 255, 255, (byte)(255 - p.g));
-                }
-                if (tex.format != TextureFormat.RGBA32)
-                    tex.Reinitialize(tex.width, tex.height, TextureFormat.RGBA32, true);
-                tex.SetPixels32(pixels);
             }
             tex.wrapMode = TextureWrapMode.Repeat;
             tex.filterMode = FilterMode.Trilinear;

@@ -1,7 +1,0 @@
-{
-  "name": "Undertow.Tests.PlayMode",
-  "references": ["Undertow.Logic", "Undertow.Runtime", "UnityEngine.TestRunner"],
-  "optionalUnityReferences": ["TestAssemblies"],
-  "defineConstraints": ["UNITY_INCLUDE_TESTS"],
-  "autoReferenced": false
-}

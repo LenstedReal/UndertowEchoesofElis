@@ -7,14 +7,14 @@ Tür: hikâye odaklı psikolojik korku, birinci şahıs, çocuk boyu kamera. Hed
 
 | Karakter | Kim | İlk görünüş | Gerçek |
 |---|---|---|---|
-| Elis R. Whitlock (8) | Oyuncu | Kaybolmuş bir kız | Sis onu büyütmüyor; yavaşça ona dönüşüyor |
-| Vera M. Whitlock | Anne | Telsizdeki ses | Sesi her perdede yaşlanıyor; sonda 70 yaşında |
-| Daniel F. Whitlock | Baba | Kaçıp gitmiş sanılıyor | 1997'de Elis'in peşinden sise girdi, on yıllarca aradı |
-| Callum J. Whitlock | Kardeş | Elis'i avlayan maskeli dalgıç | Ablasını bulmak için dalgıç olan kardeş |
-| Kaptan Silas E. Merrow | 1724, kalyonun hayaleti | Kural koyan kaptan | Kızını sise bırakıp kurtulan, pişman bir baba |
-| Hester A. Merrow | The Keeper (Sisin Sahibi) | Canavar | Merrow'un kızı; babası gidebilsin diye kaldı |
-| Lord Edmund C. Ashcombe | 1724, Saltmere valisi | Ölü bir soylu | Batıkların hazinesi için çocukları sise adayan asıl kötü |
-| Tamsin L. Pell (1893) | Hayalet kız | Elis'in tek dostu | Gidebilmek için Elis'in yerine kalmasını istiyor |
+| Elis Whitlock (8) | Oyuncu | Kaybolmuş bir kız | Sis onu büyütmüyor; yavaşça ona dönüşüyor |
+| Vera Whitlock | Anne | Telsizdeki ses | Sesi her perdede yaşlanıyor; sonda 70 yaşında |
+| Daniel Whitlock | Baba | Kaçıp gitmiş sanılıyor | 1997'de Elis'in peşinden sise girdi, on yıllarca aradı |
+| Callum Whitlock | Kardeş | Elis'i avlayan maskeli dalgıç | Ablasını bulmak için dalgıç olan kardeş |
+| Kaptan Silas Merrow | 1724, kalyonun hayaleti | Kural koyan kaptan | Kızını sise bırakıp kurtulan, pişman bir baba |
+| Hester Merrow | The Keeper (Sisin Sahibi) | Canavar | Merrow'un kızı; babası gidebilsin diye kaldı |
+| Lord Edmund Ashcombe | 1724, Saltmere valisi | Ölü bir soylu | Batıkların hazinesi için çocukları sise adayan asıl kötü |
+| Tamsin Pell (1893) | Hayalet kız | Elis'in tek dostu | Gidebilmek için Elis'in yerine kalmasını istiyor |
 
 ## Sisin kuralları (oyuncu parça parça öğrenir)
 

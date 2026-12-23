@@ -1,13 +1,5 @@
 # Sürüm notları
 
-## 3.1.1 — Kaynak güncellemesi
-
-- Açılış akışı, ana menü fırtınası, ses önizlemeleri ve perde fotoğrafları.
-- Dört perdede yeni çevre, karakter hareketleri, etkileşim ve anlatı düzenlemeleri.
-- 112 GLB güncellemesi, yeni pruva figürü ve cerrah masası, yüzey haritaları ve 52 yeni ses dosyası.
-- Kayıt ve ayar kurtarma, üçüncü perde kararının sonlara yansıması, Steam başarımlarının yeniden eşitlenmesi.
-- [Kurulum, test kapsamı ve üç sonun koşulları](docs/GUNCELLEME.md). Unity oynanış doğrulaması bekliyor.
-
 ## 2.0.0 — Echoes of Elis
 
 Baştan yenilenmiş oyun: yeni hikâye, yeni açılış ve menü, yeniden kurulan dört perde, yeni sistemler.

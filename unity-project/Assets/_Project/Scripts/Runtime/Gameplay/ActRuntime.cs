@@ -28,7 +28,6 @@ namespace Undertow
         public float PhotoHide;
 
         bool _started;
-        public bool Started => _started;
         bool _finished;
         float _saveCooldown;
 
@@ -65,8 +64,6 @@ namespace Undertow
         {
             if (_started) return;
             _started = true;
-            KeepsakeEcho.Attach(this);
-            gameObject.AddComponent<ActPhotos>();
             // 2.0: the hiding places go in once the level stands (they check the floor and the furniture first)
             try { HideSpotPlan.Place(this); }
             catch (System.Exception e) { Debug.LogException(e); }
@@ -87,24 +84,11 @@ namespace Undertow
 
             var spawn = new Vector3(act.Spawn.X, 0f, act.Spawn.Z);
             float yaw = act.SpawnYaw;
-            spawn.y = LevelValidator.FloorY(act, act.Spawn) + 0.05f;
+            spawn = World.Ground(spawn.x, spawn.z, 50f);
             if (state.Checkpoint != "start" && state.Ints.ContainsKey("cp.x"))
             {
-                var saved = new Vector3(state.GetInt("cp.x") / 100f, state.GetInt("cp.y") / 100f + 0.05f, state.GetInt("cp.z") / 100f);
-                var room = World.RoomAt(saved);
-                if (room != null && (string.IsNullOrEmpty(room.OpenFlag) || state.Has(room.OpenFlag)))
-                {
-                    saved.y = room.FloorAt(saved.x, saved.z) + 0.05f;
-                    Physics.SyncTransforms();
-                    float radius = Balance.PlayerRadius - 0.03f;
-                    if (!Physics.CheckCapsule(saved + Vector3.up * (radius + 0.08f),
-                        saved + Vector3.up * (Balance.PlayerHeight - radius), radius,
-                        Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-                    {
-                        spawn = saved;
-                        yaw = state.GetInt("cp.yaw") / 100f;
-                    }
-                }
+                spawn = new Vector3(state.GetInt("cp.x") / 100f, state.GetInt("cp.y") / 100f + 0.05f, state.GetInt("cp.z") / 100f);
+                yaw = state.GetInt("cp.yaw") / 100f;
             }
             Player = PlayerRig.Create(this, spawn, yaw);
             _lastLight = spawn;
@@ -187,7 +171,7 @@ namespace Undertow
             if (control && Game.Input.Inventory != null && Game.Input.Inventory.WasPressedThisFrame() && Game.UI.CanPauseNow)
                 Game.UI.Push(new InventoryScreen());
 
-            if (control && !Player.Hidden && Game.UI.ScreenCount == 0 && !Game.UI.Cinematic && !Finishing) WalkInExits(feet);
+            if (control && !Player.Hidden) WalkInExits(feet);
             if (Session.Lantern.Tick(dt, Player.Sprinting)) OnLanternOut();
             Player.Lantern.Sync(Session.Lantern, (Room != null && Room.Outdoor ? 0.6f : 0.1f) + _tremor, Mathf.Max(PhotoHide, Player.Hidden ? 1f : 0f));
             SystemsTick(dt, feet);
@@ -267,7 +251,7 @@ namespace Undertow
         // ------------------------------------------------------------------ interaction
         public void Use(Interactable ia)
         {
-            if (ia == null || ia.Gone || ia.Sliding || !ia.isActiveAndEnabled || Finishing) return;
+            if (ia == null || Finishing) return;
             var r = Session.Interact(ia.Item.Id);
             ia.Feedback(r);
             Handle(ia, r);
@@ -282,7 +266,7 @@ namespace Undertow
             switch (r.Outcome)
             {
                 case Outcome.NeedMissing:
-                    hud.Message(loc[it.Id == "a1_exit" && !State.Has("a1_musicbox") ? "goal.a1_musicbox" : (r.MessageKey ?? it.NeedKey)]);
+                    hud.Message(loc[r.MessageKey ?? it.NeedKey]);
                     Game.Audio.PlayAt("sfx_locked", at, Bus.Effects, 0.7f);
                     break;
                 case Outcome.Note:
@@ -299,9 +283,7 @@ namespace Undertow
                     }
                     if (r.Outcome == Outcome.Pickup) hud.Message(loc.F("msg.picked_up", loc[it.TitleKey]));
                     if (r.Outcome == Outcome.Drawing) hud.Message(loc.F("msg.drawing_found", State.DrawingCount, 6), 4f);
-                    if (it.Kind == ItemKind.Pickup && State.Has("read:" + it.Id)) break;
                     Game.UI.Push(new NoteReader(it, r.Outcome == Outcome.Drawing ? State.DrawingCount : 0));
-                    if (it.Kind == ItemKind.Pickup) State.Set("read:" + it.Id);
                     break;
                 case Outcome.Oil:
                     Game.Audio.PlayAt("sfx_oil_pour", at, Bus.Effects, 0.9f);
@@ -467,11 +449,9 @@ namespace Undertow
         }
 
         // ------------------------------------------------------------------ saving
-        public bool SaveCheckpointNow(string why)
+        public void SaveCheckpointNow(string why)
         {
-            if (Player == null || _finished) return true;
-            if (why == "quit" &&
-                (!_started || Finishing || Game.Flow.Busy || Player.Hidden || Game.UI.Cinematic)) return true;
+            if (Player == null) return;
             Session.SyncToState();
             var p = Player.Grounded && !Player.Wading ? Player.Feet : _lastLight;
             State.SetInt("cp.x", Mathf.RoundToInt(p.x * 100f));
@@ -484,14 +464,13 @@ namespace Undertow
             int slot = Game.Saves.ActiveSlot;
             if (slot >= 0)
             {
-                if (!Game.Flow.WriteSlot(slot, State)) return false;
+                Game.Saves.Save(slot, State);
                 if (why != "quit" && _saveCooldown <= 0f)
                 {
                     Game.UI.Hud.Saving();
                     _saveCooldown = 4f;
                 }
             }
-            return true;
         }
 
         /// <summary>Ends the act: achievements for the act, then the next chapter (or the endings).</summary>

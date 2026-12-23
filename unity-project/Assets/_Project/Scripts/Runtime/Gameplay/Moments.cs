@@ -170,19 +170,6 @@ namespace Undertow
             rt.EndMoment();
         }
 
-        public static IEnumerator Portrait(PlayerRig player, float seconds)
-        {
-            try
-            {
-                for (float t = 0; t < seconds; t += Time.deltaTime)
-                {
-                    player.PortraitWeight = Mathf.SmoothStep(0, 1, Mathf.Min(t, seconds - t) / 0.62f);
-                    yield return null;
-                }
-            }
-            finally { if (player) player.PortraitWeight = 0f; }
-        }
-
         public static IEnumerator AltarChoice(ActRuntime rt, ItemDef it)
         {
             rt.BeginMoment();
@@ -193,7 +180,8 @@ namespace Undertow
             Game.Audio.StopMusic(2f);
             Game.Audio.PlayAt(echo ? "mb_lullaby_echo" : "mb_lullaby_mimic", at, Bus.Music, 1f, 1f, 1.5f, 30f, true);
             yield return new WaitForSeconds(1.5f);
-            // Returning the music box and escaping alone lead to different last shots.
+            // Nessa's song frees the voices only if Adrian answered her call in Act III; an unanswered call is kept,
+            // so a silent Adrian who sings her way is still pulled under (the ending was resolved when the song was chosen)
             bool release = echo && rt.State.Ending != EndingId.Undertow;
             Say(release ? VoiceKind.Echo : VoiceKind.Mimic, release ? "voice.a4_choice_echo_end" : "voice.a4_choice_mimic_end", 4.5f, at);
             yield return new WaitForSeconds(5f);

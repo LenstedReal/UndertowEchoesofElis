@@ -27,9 +27,6 @@ namespace Undertow
         Transform _cam;
         Atmos _atmos;
         Transform _kids;
-        Transform _portrait;
-        int _line;
-        float _shotStart;
         float _t0;
 
         public static void Create(GameState s)
@@ -110,7 +107,6 @@ namespace Undertow
                     _kids.position = new Vector3(-4f, deck, -11.5f);
                     var vera = Act4Kit.Actor("karakter_vera_yasli", _kids, _kids.position + new Vector3(0f, 0f, -0.3f), 0f, StagePose.Kneel);
                     var elis = Act4Kit.Actor("karakter_elis", _kids, _kids.position + new Vector3(0f, 0f, 0.18f), 180f);
-                    if (vera) _portrait = vera.transform;
                     if (vera != null) Act4Kit.ArmsAround(vera, _kids.position + new Vector3(0f, 0.85f, 0.12f), 0.2f);
                     if (elis != null) Act4Kit.ArmsAround(elis, _kids.position + new Vector3(0f, 0.95f, -0.22f), 0.16f);
                     Act4Kit.Actor("karakter_callum_dalgic", _kids, _kids.position + new Vector3(0.75f, 0f, 2.0f), 200f);
@@ -130,7 +126,7 @@ namespace Undertow
                     var boat = Props.Rowboat().Spawn("boat", transform, new Vector3(0, -0.2f, 6f), Quaternion.Euler(0, 20, 0));
                     Props.MusicBox(10f, true).Spawn("box", boat.transform, new Vector3(0.05f, 0.39f, -0.5f), Quaternion.Euler(0, 170, 0));
                     Act4Kit.Actor("karakter_callum_dalgic", boat.transform, boat.transform.TransformPoint(new Vector3(0f, 0.2f, 0.6f)), 200f, StagePose.Sit);
-                    _portrait = Act4Kit.Actor("karakter_elis", transform, new Vector3(-7f, -0.15f, 26f), 164f)?.transform;
+                    Act4Kit.Actor("karakter_elis", transform, new Vector3(-7f, -0.15f, 26f), 200f, StagePose.Stand, StageMode.Ghost);
                     break;
                 }
                 default:
@@ -145,8 +141,7 @@ namespace Undertow
                     c.Quad(new Vector3(1.1f, 0, -1.2f), new Vector3(1.1f, 0, 1.2f), new Vector3(0, 1.3f, 1.2f), new Vector3(0, 1.3f, -1.2f));
                     tent.Spawn("tent", transform, new Vector3(3f, -0.05f, -22f), Quaternion.Euler(0, -25, 0));
                     LightKit.Point("tent_lamp", transform, new Vector3(3f, 0.45f, -22f), LightKit.Lantern, 160f, 5f, false, false, 1.2f, 0.1f);
-                    var keeper = Act4Kit.Actor("karakter_elis", transform, new Vector3(1.5f, -0.22f, -16f), -42f, StagePose.Stand, StageMode.Still);
-                    if (keeper) _portrait = keeper.transform;
+                    var keeper = Act4Kit.Actor("karakter_elis", transform, new Vector3(1.5f, -0.22f, -16f), 160f, StagePose.Stand, StageMode.Ghost);
                     if (keeper != null)
                     {
                         float h = CharacterStage.DefaultHeight("karakter_elis");
@@ -179,8 +174,6 @@ namespace Undertow
             // five lines, one camera move
             for (int i = 1; i <= 5; i++)
             {
-                _line = i;
-                _shotStart = Time.time;
                 string line = key + "." + i;
                 if (!Game.Loc.Has(line)) continue;
                 var who = e == EndingId.Undertow && i >= 4 ? VoiceKind.Adrian : (e == EndingId.Surface && i >= 3 && i <= 4 ? VoiceKind.Ruth : (e == EndingId.Answer && i == 4 ? VoiceKind.Callum : VoiceKind.Whisper));
@@ -193,8 +186,6 @@ namespace Undertow
                 Game.UI.Subtitles.Say(who, Game.Loc[line], hold - 0.7f);
                 yield return new WaitForSeconds(hold);
             }
-            string memory = MemoryAlbum.LastSound(_s);
-            if (memory != null) Game.Audio.Play2D(memory, Bus.Effects, .23f, .87f);
             // the title of the ending, quietly, then out
             var title = UIKit.Label(Game.UI.OverlayLayer, "EndingTitle", Game.Loc[key + ".title"], 64, FontRole.Title, TextAnchor.MiddleCenter, UIKit.Ink);
             UIKit.Anchor((RectTransform)title.transform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1600, 100));
@@ -221,17 +212,6 @@ namespace Undertow
             // long session the slow camera drifts below would have carried it hundreds of metres away
             float t = Time.time - _t0;
             var e = Ending;
-            if (_portrait && ((_line == 3 && e == EndingId.Answer) ||
-                (_line == 5 && e == EndingId.Surface) || (_line >= 4 && e == EndingId.Undertow)))
-            {
-                float k = Mathf.SmoothStep(0, 1, (Time.time - _shotStart) / 6f);
-                Vector3 face = _portrait.position + Vector3.up * (e == EndingId.Answer ? 1.01f : 1.17f);
-                Vector3 axis = e == EndingId.Answer ? new Vector3(-0.8f, 0.1f, 0.62f) : _portrait.forward;
-                float distance = _line == 5 && e == EndingId.Undertow ? 0.82f : 1.65f;
-                _cam.position = face + axis * (distance - 0.27f*k);
-                _cam.LookAt(face);
-                return;
-            }
             if (e == EndingId.Answer && _kids != null)
             {
                 // from the sea end of the pier, a slow push in on the two of them holding on, Callum at the edge of the frame

@@ -111,7 +111,7 @@ namespace Undertow.Logic
             a.AddItem("a1_reset", "a1_cargo", 9.6f, 68.7f, ItemKind.Lever, i => { i.Puzzle = "a1c"; i.Height = 1.1f; i.Prop = "lever"; });
             a.AddItem("a1_locket", "a1_bowdeck", 4.0f, 96.4f, ItemKind.Examine, i => { i.Flag = "a1_locket"; i.Height = 0.9f; i.Prop = "locket"; i.Once = true; });
             a.AddItem("a1_thorne_final", "a1_capt", 10.6f, 105.4f, ItemKind.Note, i => { i.Flag = "a1_thorne_final"; i.Height = 0.88f; i.Prop = "logbook"; i.Speaker = "thorne"; i.NoteStyle = "log"; });
-            a.AddItem("a1_exit", "a1_capt", 6.2f, 105.3f, ItemKind.Exit, i => { i.Flag = "a1_left"; i.Need = new[] { "a1_crates", "a1_locket", "a1_musicbox" }; i.Height = 0.92f; i.Prop = "twoboxes"; i.Achievement = "act1"; });
+            a.AddItem("a1_exit", "a1_capt", 6.2f, 105.3f, ItemKind.Exit, i => { i.Flag = "a1_left"; i.Need = new[] { "a1_crates", "a1_locket" }; i.Height = 0.92f; i.Prop = "twoboxes"; i.Achievement = "act1"; });
 
             // ---- voices
             a.AddVoice("a1_adrian_start", VoiceKind.Adrian, -2.05f, 2.05f, v => { v.TriggerRoom = "a1_boat"; v.Delay = 4.5f; });

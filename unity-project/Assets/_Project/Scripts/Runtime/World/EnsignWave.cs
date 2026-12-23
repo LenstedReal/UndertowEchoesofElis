@@ -23,19 +23,14 @@ namespace Undertow
         /// </summary>
         public static EnsignWave Attach(GameObject flagModel, float flyYaw, string texture)
         {
-            var tex = string.IsNullOrEmpty(texture) ? null : Resources.Load<Texture2D>("Undertow/UI/" + texture);
-            if (flagModel == null) return null;
+            var tex = Resources.Load<Texture2D>("Undertow/UI/" + texture);
+            if (flagModel == null || tex == null) return null;
 
             // the model's own cloth gives height and top; it is hidden once the waving one is up
             Renderer cloth = null;
             foreach (var r in flagModel.GetComponentsInChildren<Renderer>(true))
                 if (r.name.Contains("kumas") || (r.transform.parent != null && r.transform.parent.name.Contains("kumas"))) { cloth = r; break; }
-            if (!tex && cloth && cloth.sharedMaterial && cloth.sharedMaterial.HasProperty("_BaseColorMap"))
-                tex = cloth.sharedMaterial.GetTexture("_BaseColorMap") as Texture2D;
-            if (!tex || !cloth) return null;
             var pole = flagModel.transform.position;
-            foreach (var r in flagModel.GetComponentsInChildren<Renderer>(true))
-                if (r.name.Contains("direk")) { pole=r.bounds.center; break; }
             float h, top;
             if (cloth != null)
             {
@@ -62,7 +57,7 @@ namespace Undertow
 
             var w = go.AddComponent<EnsignWave>();
             w._h = h;
-            w._len = h * tex.width / Mathf.Max(1f,tex.height);
+            w._len = h * 1.5f;
             w._seed = Random.value * 10f;
             w.Build(tex);
             return w;
@@ -93,7 +88,6 @@ namespace Undertow
             _mesh.uv = uv;
             _mesh.triangles = tri;
             _mesh.RecalculateNormals();
-            _mesh.RecalculateTangents();
             _mesh.bounds = new Bounds(new Vector3(_len * 0.5f, -_h * 0.5f, 0f), new Vector3(_len * 1.2f, _h * 1.4f, _len * 0.8f));
             gameObject.AddComponent<MeshFilter>().sharedMesh = _mesh;
             _r = gameObject.AddComponent<MeshRenderer>();
@@ -113,26 +107,17 @@ namespace Undertow
 
         void Animate(float time)
         {
-            float gust = .55f + .66f * MaritimeWeather.Gust(Time.time);
+            float gust = 1f + 0.35f * Mathf.Sin(time * 0.37f) + 0.15f * Mathf.Sin(time * 1.13f);
             for (int j = 0; j < Ny; j++)
                 for (int i = 0; i < Nx; i++)
                 {
                     float u = i / (float)(Nx - 1), v = j / (float)(Ny - 1);
                     float amp = 0.17f * _h * Mathf.Pow(u, 1.15f) * gust;
-                    float ph = u * 8.2f - time * 5.5f + .45f * Mathf.Sin(time*.9f) + v * 0.9f;
+                    float ph = u * 8.2f - time * 6.0f * gust + v * 0.9f;
                     float z = amp * Mathf.Sin(ph) + 0.33f * amp * Mathf.Sin(u * 17f - time * 9.1f + v * 2.1f);
-                    // Conserve the length of each cloth strip. The free edge shortens in projection only.
-                    float x=0f;
-                    float y=-v*_h-.06f*_h*u*u*(1.6f-gust);
-                    if(i>0)
-                    {
-                        var last=_v[j*Nx+i-1];
-                        float segment=_len/(Nx-1);
-                        float dz=Mathf.Clamp(z-last.z,-.88f*segment,.88f*segment);
-                        z=last.z+dz;
-                        float dy=y-last.y;
-                        x=last.x+Mathf.Sqrt(Mathf.Max(0,segment*segment-dz*dz-dy*dy));
-                    }
+                    // the cloth shortens a little where it billows, and the fly end droops in the lulls
+                    float x = u * _len * (1f - 0.035f * gust * Mathf.Abs(Mathf.Sin(ph)));
+                    float y = -v * _h - 0.06f * _h * u * u * (1.6f - gust);
                     _v[j * Nx + i] = new Vector3(x, y, z);
                 }
             _mesh.vertices = _v;

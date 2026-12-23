@@ -17,13 +17,7 @@ namespace Undertow
         public World World;
         public Light Glow;                // brazier fire etc.
         public Renderer[] Visuals;
-        Vector3 _anchor;
-        public Vector3 Point
-        {
-            get => Item != null && Item.Kind == ItemKind.Crate ? transform.position + Vector3.up * .45f : _anchor;
-            set => _anchor = value;
-        }
-        public bool Sliding { get; private set; }
+        public Vector3 Point;             // world point the prompt refers to
         bool _gone;
         Coroutine _anim, _anim2;
         Quaternion _rest;
@@ -104,8 +98,6 @@ namespace Undertow
             {
                 case ItemKind.Crate:
                 {
-                    if (_anim != null) { StopCoroutine(_anim); _anim = null; }
-                    Sliding = false;
                     var slot = Item.Slots[s.CrateSlot(Item)];
                     transform.position = World.Ground(slot.X, slot.Z, transform.position.y + 0.5f);
                     break;
@@ -195,7 +187,6 @@ namespace Undertow
 
         IEnumerator Slide(Vector3 to)
         {
-            Sliding = true;
             var from = transform.position;
             Game.Audio.PlayAt("sfx_crate_scrape", from, Bus.Effects, 0.8f, Random.Range(0.92f, 1.06f));
             for (float t = 0; t < 1f; t += Time.deltaTime / 1.1f)
@@ -205,7 +196,6 @@ namespace Undertow
                 yield return null;
             }
             transform.position = to;
-            Sliding = false;
             Game.Audio.PlayAt("sfx_crate_thud", to, Bus.Effects, 0.7f);
         }
 
@@ -823,12 +813,6 @@ namespace Undertow
                     break;
             }
             ModelLib.Dress(go, it);   // 2.0: the hand-made model, if there is one
-            // The nail alone is taken. Keep the wood carving in the wreck, including after a reload.
-            if (it.Prop == "nail")
-            {
-                var carving = go.transform.Find("figurehead");
-                if (carving) carving.SetParent(parent,true);
-            }
             ia.Visuals = go.GetComponentsInChildren<Renderer>();
             return go;
         }

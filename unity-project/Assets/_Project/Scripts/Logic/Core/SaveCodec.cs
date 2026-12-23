@@ -77,19 +77,14 @@ namespace Undertow.Logic
             if (!MiniJson.TryParse(json, out var root)) return false;
             var d = MiniJson.Obj(root);
             if (d == null || MiniJson.Str(d, "magic") != Magic) return false;
-            // A truncated or malformed slot must fall through to its last valid copy.
-            double act = MiniJson.Num(d, "act", -1);
-            double seconds = MiniJson.Num(d, "playSeconds", 0);
-            if (!(act >= 1 && act <= 5 && act == Math.Floor(act)) ||
-                !(seconds >= 0 && seconds < TimeSpan.MaxValue.TotalSeconds - 1)) return false;
             var s = new GameState
             {
-                Act = (int)act,
+                Act = MathX.Clamp(MiniJson.Int(d, "act", 1), 1, 5),
                 Checkpoint = MiniJson.Str(d, "checkpoint", "start"),
                 Oil = MathX.Clamp(MiniJson.Float(d, "oil", Balance.StartOil), 0f, Balance.OilMax),
                 Sanity = MathX.Clamp(MiniJson.Float(d, "sanity", Balance.SanityStart), 0f, Balance.SanityMax),
                 LanternLit = MiniJson.Bool(d, "lantern", true),
-                PlaySeconds = seconds,
+                PlaySeconds = Math.Max(0, MiniJson.Num(d, "playSeconds", 0)),
                 Act2Path = (EchoPath)MathX.Clamp(MiniJson.Int(d, "act2Path", 0), 0, 2),
                 Answered = MathX.Clamp(MiniJson.Int(d, "answered", -1), -1, 1),
                 Altar = (AltarChoice)MathX.Clamp(MiniJson.Int(d, "altar", 0), 0, 2),
@@ -116,8 +111,6 @@ namespace Undertow.Logic
                 s.BraziersLit = MiniJson.Int(st, "braziers");
             }
             int version = MiniJson.Int(d, "version", 1);
-            // Old games allowed leaving Vera without collecting the box.
-            if (s.Act > 1 || s.Has("a1_left")) s.Set("a1_musicbox");
             s.Version = FormatVersion;   // no special handling for older files: read as they are, like any other save
             summary.Version = version;
             summary.Slot = MiniJson.Int(d, "slot", 0);
@@ -133,8 +126,7 @@ namespace Undertow.Logic
 
         public static string FormatPlayTime(double seconds)
         {
-            if (!(seconds >= 0 && seconds < TimeSpan.MaxValue.TotalSeconds - 1)) return "--:--";
-            var t = TimeSpan.FromSeconds(seconds);
+            var t = TimeSpan.FromSeconds(Math.Max(0, seconds));
             return t.TotalHours >= 1
                 ? string.Format(CultureInfo.InvariantCulture, "{0}:{1:00}:{2:00}", (int)t.TotalHours, t.Minutes, t.Seconds)
                 : string.Format(CultureInfo.InvariantCulture, "{0}:{1:00}", t.Minutes, t.Seconds);

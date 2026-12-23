@@ -110,7 +110,7 @@ namespace Undertow
         /// <summary>The state an act starts with, saved the first time a playthrough reaches it (chapter select).</summary>
         public void SaveChapterSnapshot(int act, GameState state)
         {
-            if (state == null || act < 1 || act > 4 || state.Act != act) return;
+            if (state == null) return;
             var s = state.Clone();
             s.Checkpoint = "start";
             WriteAtomic(SnapshotPath(act), SaveCodec.Encode(s, -1, DateTime.UtcNow), ValidSave);
@@ -118,15 +118,15 @@ namespace Undertow
 
         public GameState ChapterSnapshot(int act)
         {
-            if (act < 1 || act > 4) return null;
-            return TryReadSave(SnapshotPath(act), out var s, out _, act) ? s : null;
+            return TryReadSave(SnapshotPath(act), out var s, out _) ? s : null;
         }
 
         /// <summary>Act 1 is always open; a later act opens once a playthrough has reached it (its snapshot exists).</summary>
         public bool ChapterUnlocked(int act)
         {
             if (act == 1) return true;
-            return ChapterSnapshot(act) != null;
+            var p = SnapshotPath(act);
+            return File.Exists(p) || File.Exists(p + ".bak") || File.Exists(p + ".tmp");
         }
 
         // ---------------------------------------------------------------- profile
@@ -156,7 +156,7 @@ namespace Undertow
             yield return path + ".bak";
         }
 
-        static bool TryReadSave(string path, out GameState state, out SaveSummary summary, int requiredAct = 0)
+        static bool TryReadSave(string path, out GameState state, out SaveSummary summary)
         {
             state = null;
             summary = null;
@@ -167,8 +167,7 @@ namespace Undertow
                 bool isMain = first;
                 first = false;
                 if (text == null) continue;
-                if (SaveCodec.TryDecode(text, out state, out summary) &&
-                    (requiredAct == 0 || state.Act == requiredAct)) return true;
+                if (SaveCodec.TryDecode(text, out state, out summary)) return true;
                 Game.Warn("save unreadable, trying the next copy: " + p);
                 if (isMain) Quarantine(p);
             }
@@ -221,8 +220,6 @@ namespace Undertow
             string bak = path + ".bak";
             try
             {
-                // Never truncate a recoverable temporary copy with an invalid payload.
-                if (isValid != null && !isValid(text)) return false;
                 Directory.CreateDirectory(Path.GetDirectoryName(path));
                 using (var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None))
                 {
@@ -237,15 +234,14 @@ namespace Undertow
                     return true;
                 }
 
-                // A cloud client may have the file locked. Keep both previous copies intact.
+                // unreadable for now (locked by a sync tool or a virus scanner) is not the same as damaged: rotate as usual
                 string current = isValid != null ? ReadText(path) : null;
-                if (isValid != null && current == null) return false;
-                bool keepOld = isValid == null || isValid(current);
+                bool keepOld = isValid == null || current == null || isValid(current);
                 if (!keepOld)
                 {
                     // the current file is damaged: keep the backup we have, set the damaged file aside
                     Quarantine(path);
-                    if (File.Exists(path)) return false;
+                    if (File.Exists(path)) File.Delete(path);
                     File.Move(tmp, path);
                     return true;
                 }

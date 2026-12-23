@@ -57,20 +57,8 @@ namespace Undertow
             string ch = Chunk(f.Room);
             if (!f.Sloped)
             {
-                if (st.FloorVisible(f.Room))
-                {
-                    float relief = GroundRelief.Height(mat);
-                    // Retain sides and underside. Only the top becomes a continuous, world-mapped surface.
-                    kit.Box(ch, mat, new Vector3(r.X+r.W*.5f,f.Y0-.15f,r.Z+r.D*.5f),
-                        new Vector3(r.D,.3f,r.W),Quaternion.Euler(0,90,0),false,relief>0?59:63,2f);
-                    if (relief>0)
-                    {
-                        float pitch = mat=="deck" || mat=="deck_dry" ? .32f : .18f;
-                        kit.B(ch,mat,2f).Grid(new Vector3(r.X,f.Y0,r.Z),new Vector2(r.W,r.D),
-                            Mathf.CeilToInt(r.W/pitch),Mathf.CeilToInt(r.D/pitch),
-                            (x,z)=>GroundRelief.Sample(f,mat,x,z),2f);
-                    }
-                }
+                // rotated a quarter turn so the planks of a floor run along +z (fore and aft on the ship)
+                if (st.FloorVisible(f.Room)) kit.Box(ch, mat, new Vector3(r.X + r.W * 0.5f, f.Y0 - 0.15f, r.Z + r.D * 0.5f), new Vector3(r.D, 0.3f, r.W), Quaternion.Euler(0f, 90f, 0f), false, 63, 2f);
                 // As thick as the planks and no thicker: the level compiler cuts stair wells so that a floor of
                 // this thickness leaves standing headroom. A deeper collider would catch the head on the way down.
                 kit.Collider(new Vector3(r.X + r.W * 0.5f, f.Y0 - FloorThickness * 0.5f, r.Z + r.D * 0.5f), new Vector3(r.W, FloorThickness, r.D));
@@ -85,7 +73,6 @@ namespace Undertow
             Quaternion rot = f.AlongX ? Quaternion.Euler(0f, 0f, ang) : Quaternion.Euler(-ang, 0f, 0f);
             var colSize = f.AlongX ? new Vector3(len, FloorThickness, r.D) : new Vector3(r.W, FloorThickness, len);
             kit.Collider(center + rot * new Vector3(0, -FloorThickness * 0.5f, 0), colSize, rot);
-            if (!st.FloorVisible(f.Room)) return;
             if (st.Steps(f.Room))
             {
                 float rise = 0.19f;
