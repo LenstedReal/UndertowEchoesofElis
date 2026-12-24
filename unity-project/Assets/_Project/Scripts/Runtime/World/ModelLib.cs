@@ -118,6 +118,21 @@ namespace Undertow
             if (string.IsNullOrEmpty(file)) return null;
             if (Cache.TryGetValue(file, out var g)) return g;
             g = GlbLoader.Load(file);   // Resources/Undertow/Models/<file>.glb.bytes, read by the game itself (no glTF package)
+            // Both chest meshes store the lid upright about its centre. Lay it
+            // over the box and move its pivot to the rear edge before fitting.
+            if (g != null && (file == "deniz_sandigi" || file == "muhurlu_sandik"))
+            {
+                var lid = Find(g.transform, "kapak_mentese");
+                if (lid != null && lid.parent != null)
+                {
+                    var hinge = new GameObject("ChestHinge").transform;
+                    hinge.SetParent(lid.parent, false);
+                    hinge.localPosition = lid.localPosition - Vector3.forward * .25f;
+                    lid.SetParent(hinge, false);
+                    lid.localPosition = Vector3.forward * .25f;
+                    lid.localRotation = Quaternion.Euler(-90f, 0f, 0f);
+                }
+            }
             Cache[file] = g;
             if (g == null) Debug.LogWarning("[Undertow] model not found: " + file + " (old look kept)");
             return g;
@@ -307,6 +322,8 @@ namespace Undertow
                 }
                 Shadows(nr);
 
+                if (ia != null && (f.File == "deniz_sandigi" || f.File == "muhurlu_sandik"))
+                    ia.Moving = Find(inst.transform, "ChestHinge");
                 switch (f.Do)
                 {
                     case Special.Dial: Dial(inst, go.transform, ia); break;
@@ -468,7 +485,7 @@ namespace Undertow
             return false;
         }
 
-        static Transform Find(Transform root, string name)
+        internal static Transform Find(Transform root, string name)
         {
             if (root.name == name) return root;
             for (int i = 0; i < root.childCount; i++)

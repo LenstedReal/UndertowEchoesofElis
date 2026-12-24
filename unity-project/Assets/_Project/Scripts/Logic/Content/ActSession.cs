@@ -94,6 +94,28 @@ namespace Undertow.Logic
             State = state ?? throw new ArgumentNullException(nameof(state));
             Lantern = new LanternModel(state.Oil, state.LanternLit);
             Sanity = new SanityModel(state.Sanity);
+            // Repair only invalid saved positions before scene objects index their arrays.
+            foreach (var item in Act.Items)
+            {
+                switch (item.Kind)
+                {
+                    case ItemKind.Crate:
+                        RepairPosition("slot:" + item.Id, item.Slots.Length, PuzzleSolved(item.Puzzle) ? item.Goal : 0);
+                        break;
+                    case ItemKind.Clock:
+                        RepairPosition("dial:" + item.Id, item.Options.Length, PuzzleSolved(item.Puzzle) ? item.Answer : 0);
+                        break;
+                    case ItemKind.Mirror:
+                        RepairPosition("mirror:" + item.Id, 4, State.Has(item.Id) || State.Has("a4_m4") || State.Has("a4_lens") ? item.Answer : 0);
+                        break;
+                }
+            }
+        }
+
+        void RepairPosition(string key, int count, int fallback)
+        {
+            int value = State.GetInt(key);
+            if (value < 0 || value >= count) State.SetInt(key, fallback);
         }
 
         public void SyncToState()

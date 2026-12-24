@@ -91,8 +91,26 @@ namespace Undertow
         }
 
         /// <summary>Puts moving parts where the saved state says (after a load).</summary>
+        bool IsChest => Item.Prop == "chest" || Item.Prop == "sealedchest";
+
+        void OpenChest(bool instant)
+        {
+            _gone = true;
+            foreach (var c in GetComponentsInChildren<Collider>())
+                if (c.isTrigger) c.enabled = false;
+            if (Moving == null) return;
+            var open = Quaternion.Euler(-86f, 0f, 0f);
+            if (instant) Moving.localRotation = open;
+            else Animate(Turn(Moving, open, .68f));
+        }
+
         public void Sync(ActSession s)
         {
+            if (IsChest && s.IsConsumed(Item))
+            {
+                OpenChest(true);
+                return;
+            }
             if ((s.IsConsumed(Item) && (Item.Kind == ItemKind.Pickup || Item.Kind == ItemKind.Oil || Item.Kind == ItemKind.Drawing))
                 || (IsTakeable(Item) && s.State.NotesRead.Contains(Item.Id)))
             {
@@ -133,6 +151,11 @@ namespace Undertow
         // ------------------------------------------------------------------ feedback
         public void Feedback(InteractResult r)
         {
+            if (IsChest && (r.Outcome == Outcome.Pickup || r.Outcome == Outcome.Examine))
+            {
+                OpenChest(false);
+                return;
+            }
             switch (r.Outcome)
             {
                 case Outcome.BellRung:

@@ -5,6 +5,61 @@ namespace Undertow.Tests
 {
     public class CampaignTests
     {
+        static GameState Reload(GameState state)
+        {
+            Assert.IsTrue(SaveCodec.TryDecode(SaveCodec.Encode(state, 0, System.DateTime.UtcNow), out var copy, out _));
+            return copy;
+        }
+
+        [TestCase(1, "a1_crate_a", "slot:", -1)]
+        [TestCase(2, "a2_crate", "slot:", int.MaxValue)]
+        [TestCase(3, "a3_c1", "dial:", 99)]
+        [TestCase(4, "a4_m1", "mirror:", -5)]
+        public void DamagedPuzzleIndexCannotBreakSceneLoad(int chapter, string id, string prefix, int bad)
+        {
+            var act = ContentDb.Act(chapter);
+            var item = act.Item(id);
+            var state = ContentDb.ChapterStartState(chapter);
+            state.SetInt(prefix + id, bad);
+            state.SetInt("cp.yaw", 4200);
+            var session = new ActSession(act, Reload(state));
+            Assert.AreEqual(0, session.State.GetInt(prefix + id));
+            Assert.AreEqual(4200, session.State.GetInt("cp.yaw"));
+            if (item.Kind == ItemKind.Crate) Assert.AreEqual(0, session.CrateSlot(item));
+            if (item.Kind == ItemKind.Clock) Assert.AreEqual(0, session.DialValue(item));
+            if (item.Kind == ItemKind.Mirror) Assert.AreEqual(0, session.MirrorTurns(item));
+
+            state.Set(ActSession.Puzzles[item.Puzzle].Flag);
+            var solved = new ActSession(act, Reload(state));
+            int target = item.Kind == ItemKind.Crate ? item.Goal : item.Answer;
+            Assert.AreEqual(target, solved.State.GetInt(prefix + id));
+        }
+
+        [TestCase(1)]
+        [TestCase(2)]
+        [TestCase(3)]
+        [TestCase(4)]
+        public void EveryItemSurvivesAnIsolatedInteractionAndReload(int chapter)
+        {
+            var act = ContentDb.Act(chapter);
+            foreach (var item in act.Items)
+            {
+                var state = ContentDb.ChapterStartState(chapter);
+                if (item.Need != null) foreach (var need in item.Need) state.Set(need);
+                var session = new ActSession(act, state);
+                var result = session.Interact(item.Id);
+                Assert.AreNotEqual(Outcome.None, result.Outcome, item.Id);
+                Assert.AreNotEqual(Outcome.NeedMissing, result.Outcome, item.Id);
+                var loaded = new ActSession(act, Reload(state));
+                Assert.AreEqual(session.IsConsumed(item), loaded.IsConsumed(item), item.Id);
+                Assert.AreEqual(session.IsInteractable(item), loaded.IsInteractable(item), item.Id);
+                Assert.AreEqual(session.BeamPrefix, loaded.BeamPrefix, item.Id);
+                if (item.Kind == ItemKind.Crate) Assert.AreEqual(session.CrateSlot(item), loaded.CrateSlot(item), item.Id);
+                if (item.Kind == ItemKind.Clock) Assert.AreEqual(session.DialValue(item), loaded.DialValue(item), item.Id);
+                if (item.Kind == ItemKind.Mirror) Assert.AreEqual(session.MirrorTurns(item), loaded.MirrorTurns(item), item.Id);
+            }
+        }
+
         [TestCase(1)]
         [TestCase(2)]
         [TestCase(3)]

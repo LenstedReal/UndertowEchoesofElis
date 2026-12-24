@@ -251,6 +251,7 @@ namespace Undertow
             foreach (var r in nr) nb.Encapsulate(r.bounds);
             inst.transform.position += new Vector3(b.center.x - nb.center.x, b.min.y - nb.min.y, b.center.z - nb.center.z);
             foreach (var r in old) if (!r.transform.IsChildOf(inst.transform)) r.enabled = false;
+            ia.Moving = ModelLib.Find(inst.transform, "ChestHinge");
             ia.Visuals = inst.GetComponentsInChildren<Renderer>(true);
         }
 
