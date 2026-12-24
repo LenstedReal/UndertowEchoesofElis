@@ -82,7 +82,8 @@ namespace Undertow
                 if (Mathf.Abs(_target) < 1f)
                 {
                     // swing away from the side the player is coming from
-                    float side = Vector3.Dot(d, _across) >= 0f ? -1f : 1f;
+                    // Positive yaw rotates the leaf (+X) toward local -Z.
+                    float side = Vector3.Dot(d, _across) >= 0f ? 1f : -1f;
                     _target = OpenAngle * side;
                 }
             }
@@ -92,10 +93,15 @@ namespace Undertow
                 if (_away > StayOpen) _target = 0f;
             }
 
+            if (_slamming && _slamStarted && !near) return;
             float speed = (Mathf.Abs(_target) > Mathf.Abs(_angle) ? OpenAngle / OpenTime : OpenAngle / CloseTime) * Time.deltaTime;
             float before = _angle;
             _angle = Mathf.MoveTowards(_angle, _target, speed);
-            if (!Mathf.Approximately(before, _angle)) _hinge.localRotation = Quaternion.Euler(0f, _angle, 0f);
+            if (!Mathf.Approximately(before, _angle))
+            {
+                float eased = Mathf.SmoothStep(0f, OpenAngle, Mathf.Abs(_angle) / OpenAngle);
+                _hinge.localRotation = Quaternion.Euler(0f, Mathf.Sign(_angle) * eased, 0f);
+            }
 
             bool open = Mathf.Abs(_target) > 1f;
             if (open != _wasOpen)
@@ -110,7 +116,7 @@ namespace Undertow
 
         // ------------------------------------------------------------------ 2.0: chases (added for KeeperAI)
         static readonly System.Collections.Generic.List<SwingDoor> _all = new System.Collections.Generic.List<SwingDoor>();
-        bool _slamming;
+        bool _slamming, _slamStarted;
         float _slamDelay;
         bool _keeperOpen;
 
@@ -121,6 +127,7 @@ namespace Undertow
         public void Slam(float delay = 0f)
         {
             _slamming = true;
+            _slamStarted = false;
             _slamDelay = delay;
         }
 
@@ -165,7 +172,13 @@ namespace Undertow
                 _slamDelay -= Time.deltaTime;
                 if (_slamDelay > 0f || playerNear) return;
                 // a shut door jolts open a hand's width first, so the slam is seen as well as heard
-                if (Mathf.Abs(_angle) < 3f && _target == 0f) { _angle = 28f; _hinge.localRotation = Quaternion.Euler(0f, _angle, 0f); }
+                if (!_slamStarted)
+                {
+                    _slamStarted = true;
+                    _angle = Mathf.DeltaAngle(0f, _hinge.localEulerAngles.y);
+                    if (Mathf.Abs(_angle) < 3f && _target == 0f) _angle = 28f;
+                    if (_solid != null) _solid.enabled = false;
+                }
                 _target = 0f;
                 _angle = Mathf.MoveTowards(_angle, 0f, OpenAngle / 0.16f * Time.deltaTime);
                 _hinge.localRotation = Quaternion.Euler(0f, _angle, 0f);
@@ -187,19 +200,18 @@ namespace Undertow
             {
                 var dk = k.Value - _center; dk.y = 0f;
                 keeper = dk.magnitude < Reach + 0.3f && Mathf.Abs(k.Value.y - _center.y) < 2.4f;
-                if (keeper && !_keeperOpen)
+                if (keeper && !_keeperOpen && !playerNear)
                 {
                     _keeperOpen = true;
-                    _target = OpenAngle * (Vector3.Dot(dk, _across) >= 0f ? -1f : 1f);
+                    _target = OpenAngle * (Vector3.Dot(dk, _across) >= 0f ? 1f : -1f);
                     _away = 0f;
                     if (Game.Audio != null) Game.Audio.PlayAt("sfx_door_creak", _center + Vector3.up * 1.2f, Bus.Effects, 0.6f, Random.Range(0.75f, 0.85f), 1.2f, 18f);
                 }
             }
             if (!keeper) { _keeperOpen = false; return; }
             _away = 0f;
-            if (Mathf.Abs(_target) < 1f) _target = OpenAngle;
-            _angle = Mathf.MoveTowards(_angle, _target, OpenAngle / OpenTime * Time.deltaTime);
-            _hinge.localRotation = Quaternion.Euler(0f, _angle, 0f);
+            // Update advances the hinge exactly once per frame.
+            _wasOpen = true;
             if (_solid != null) _solid.enabled = false;
         }
     }

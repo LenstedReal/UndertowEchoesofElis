@@ -16,7 +16,10 @@ namespace Undertow
         /// <summary>Set by a story moment: the flame is blown out whatever the oil says.</summary>
         public bool Smothered;
         PlayerRig _p;
-        Vector3 _restPos = new Vector3(-0.27f, -0.33f, 0.46f);
+        float _ignition;
+        bool _shown = true;
+        bool _placed;
+        Transform _wick;
         Vector3 _swing;
         Vector3 _lastFwd;
         float _visible = 1f;
@@ -56,7 +59,10 @@ namespace Undertow
             body.transform.localScale = Vector3.one * 0.78f;
             var fm = new PropMesh();
             fm["flame"].Lathe(Vector3.zero, Quaternion.identity, new[] { new Vector2(0f, 0f), new Vector2(0.016f, 0.018f), new Vector2(0.011f, 0.055f), new Vector2(0f, 0.08f) }, 6);
-            var flame = fm.Spawn("flame", Model, new Vector3(0, -0.08f - 0.28f * 0.78f, 0), Quaternion.identity, false);
+            _wick = new GameObject("Wick").transform;
+            _wick.SetParent(Model, false);
+            _wick.localPosition = new Vector3(0, -0.08f - 0.28f * 0.78f, 0);
+            var flame = fm.Spawn("flame", _wick, Vector3.zero, Quaternion.identity, false);
             flame.transform.localScale = Vector3.one * 0.78f;
             _flame = flame.GetComponentInChildren<Renderer>();
             _renderers = Model.GetComponentsInChildren<Renderer>();
@@ -84,21 +90,27 @@ namespace Undertow
                 _lit = m.Lit;
                 Game.Audio.PlayAt(_lit ? "sfx_lantern_on" : "sfx_lantern_off", transform.position, Bus.Effects, 0.7f, 1f, 0.5f, 8f);
             }
-            float strength = Smothered ? 0f : m.Strength01;
+            bool burning = m.Lit && !Smothered;
+            _ignition = Mathf.MoveTowards(_ignition, burning ? 1f : 0f, Time.deltaTime / (burning ? .42f : .16f));
+            float glow = Mathf.SmoothStep(0f, 1f, _ignition);
+            _wick.localScale = new Vector3(1f, Mathf.Max(.01f, glow), 1f);
+            float strength = burning ? m.Strength01 * glow : 0f;
             if (m.Lit && m.Critical) strength *= 0.75f + 0.25f * Mathf.PerlinNoise(Time.time * 7f, 3.1f);
             Flicker.Strength = strength;
-            Flicker.Wind = wind;
-            Flicker.Amount = m.Low ? 0.16f : 0.07f;
+            bool gentle = Game.Settings != null && Game.Settings.ReduceFlashes;
+            Flicker.Wind = gentle ? 0f : wind;
+            Flicker.Amount = gentle ? .02f : m.Low ? 0.16f : 0.07f;
             Light.enabled = m.Lit && strength > 0.01f;
-            if (_flame != null) _flame.enabled = m.Lit && !Smothered;
+            if (_flame != null) _flame.enabled = _shown && burning && glow > .01f;
             _visible = Mathf.MoveTowards(_visible, 1f - hide01, Time.deltaTime * 3f);
         }
 
         /// <summary>Shows or hides the lantern itself (its light keeps shining): photo mode.</summary>
         public void SetVisible(bool on)
         {
+            _shown = on;
             if (_renderers == null) return;
-            foreach (var r in _renderers) if (r != null) r.enabled = on && (r != _flame || _lit);
+            foreach (var r in _renderers) if (r != null) r.enabled = on && (r != _flame || (_lit && !Smothered && _ignition > .01f));
         }
 
         /// <summary>Lift the lantern a little (examining, listening to a voice in the dark).</summary>
@@ -117,13 +129,26 @@ namespace Undertow
             float walk = Mathf.Clamp01(_p.Speed / Balance.SprintSpeed);
             float t = Time.time * (_p.Sprinting ? 9.5f : 6.5f);
             var bob = new Vector3(Mathf.Cos(t * 0.5f) * 0.012f, Mathf.Abs(Mathf.Sin(t * 0.5f)) * 0.018f, 0f) * walk;
-            float lower = Mathf.Lerp(0f, -0.38f, 1f - _visible);
-            var pos = _restPos + _swing + bob + new Vector3(0.06f * _raise, lower + 0.1f * _raise, 0.04f * _raise);
-            transform.localPosition = Vector3.Lerp(transform.localPosition, pos, dt * 12f);
+            // Anchor the handle in camera space. The base sits .361 m below the pivot.
+            const float depth = .42f;
+            float halfY = depth * Mathf.Tan(.5f * _p.Cam.fieldOfView * Mathf.Deg2Rad);
+            float halfX = halfY * _p.Cam.aspect;
+            float size = Mathf.Min(halfY, halfX * .78f);
+            float height = Game.Settings != null ? Game.Settings.LanternHeight : .75f;
+            float lift = _lit && !Smothered ? Mathf.Sin(_ignition * Mathf.PI) : 0f;
+            float motion = Game.Settings != null ? Game.Settings.HeadBob : 1f;
+            // Reserve a 4% side margin even at the near rim of the brass base.
+            float rimLimit = .28f * halfX / (.086f * (1f + .96f * halfX / depth));
+            Model.localScale = Vector3.one * Mathf.Min(size * 2.15f, rimLimit);
+            float y = Mathf.Lerp(-.42f, .14f, height) + .19f * _raise + .12f * lift - 1.65f * (1f - _visible);
+            var pos = new Vector3(halfX * (-.68f + .09f * _raise + .04f * lift), halfY * y, depth);
+            pos += Vector3.ClampMagnitude(_swing + bob, size * .09f) * motion;
+            transform.localPosition = _placed ? Vector3.Lerp(transform.localPosition, pos, 1f - Mathf.Exp(-16f * dt)) : pos;
+            _placed = true;
             // the lantern hangs from its handle: it swings against the movement
             float swingZ = -turn * 0.9f + Mathf.Sin(t * 0.5f) * 4f * walk;
             float swingX = pitchTurn * 0.6f + Mathf.Cos(t) * 2f * walk;
-            Model.localRotation = Quaternion.Slerp(Model.localRotation, Quaternion.Euler(Mathf.Clamp(swingX, -18f, 18f), 0f, Mathf.Clamp(swingZ, -22f, 22f)), dt * 6f);
+            Model.localRotation = Quaternion.Slerp(Model.localRotation, Quaternion.Euler(motion * Mathf.Clamp(swingX, -18f, 18f), 0f, motion * Mathf.Clamp(swingZ, -22f, 22f) + 5f * lift), dt * 6f);
         }
     }
 }

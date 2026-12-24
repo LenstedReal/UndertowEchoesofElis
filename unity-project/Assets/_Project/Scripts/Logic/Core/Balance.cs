@@ -9,8 +9,8 @@ namespace Undertow.Logic
         // Hidden sanity (0..100), never shown on screen.
         public const float SanityMax = 100f;
         public const float SanityStart = 82f;
-        public const float DarkDrain = 0.8f;        // per second, no light at all
-        public const float MoonDrain = 0.22f;       // per second, only moonlight / weak light
+        public const float DarkDrain = 0.9f;        // per second, no light at all
+        public const float MoonDrain = 0.25f;       // per second, only moonlight / weak light
         public const float SeaDrain = 1.2f;         // per second, after staring at the sea longer than SeaDelay
         public const float SeaDelay = 6f;           // seconds
         public const float SafeRegen = 1f;          // per second inside safe light
@@ -26,7 +26,7 @@ namespace Undertow.Logic
         // Lantern oil (0..100).
         public const float OilMax = 100f;
         public const float StartOil = 100f;         // 2.0: start with a full lamp
-        public const float OilBurn = 0.025f;        // per second while lit (2.0: 3x longer than 1.0; a full lamp burns ~66 min)
+        public const float OilBurn = 0.032f;        // per second while lit: 52 min 5 s at walking pace
         public const float OilSprint = 0.02f;       // extra per second while sprinting with the lantern lit
         public const float OilFlask = 42f;          // standard flask
         public const float OilLowWarning = 22f;

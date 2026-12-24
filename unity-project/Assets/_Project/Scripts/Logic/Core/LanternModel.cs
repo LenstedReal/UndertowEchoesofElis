@@ -5,7 +5,9 @@ namespace Undertow.Logic
     /// <summary>The only warm light (#FF9227). Burns oil while lit; goes out when empty.</summary>
     public sealed class LanternModel
     {
-        public float Oil { get; private set; }
+        // Keep fractional burn between frames at high refresh rates. Saves still use floats.
+        double _oil;
+        public float Oil { get => (float)_oil; private set => _oil = value; }
         public bool Lit { get; private set; }
         public int RunOuts { get; private set; }
 
@@ -20,7 +22,7 @@ namespace Undertow.Logic
         {
             if (!Lit || dt <= 0f) return false;
             float burn = Balance.OilBurn + (sprinting ? Balance.OilSprint : 0f);
-            Oil = Math.Max(0f, Oil - burn * dt);
+            _oil = Math.Max(0d, _oil - (double)burn * dt);
             if (Oil <= 0f)
             {
                 Lit = false;

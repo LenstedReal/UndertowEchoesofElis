@@ -50,6 +50,7 @@ namespace Undertow.Tests
                 options.ReduceFlashes = true;
                 options.ShowVersion = false;
                 options.CaptureActPhotos = true;
+                options.LanternHeight = .85f;
                 options.Music = .47f;
                 options.Save(path);
                 options.ApplyPreset(3);
@@ -60,6 +61,7 @@ namespace Undertow.Tests
                 Assert.AreEqual(1, previous.Quality);
                 Assert.IsTrue(previous.ReduceFlashes && previous.CaptureActPhotos);
                 Assert.IsFalse(previous.ShowVersion);
+                Assert.AreEqual(.85f, previous.LanternHeight, .0001f);
                 Assert.AreEqual(.47f, previous.Music, .0001f);
             });
         }

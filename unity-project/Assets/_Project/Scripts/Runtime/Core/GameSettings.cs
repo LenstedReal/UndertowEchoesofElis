@@ -40,6 +40,7 @@ namespace Undertow
         public bool ShowVersion = true;
         public bool CaptureActPhotos;
         public float Fov = 90f;                 // horizontal field of view, degrees
+        public float LanternHeight = 0.75f;
         public float HeadBob = 0.6f;
         public float CameraShake = 0.7f;
         public bool MotionBlur;
@@ -202,7 +203,7 @@ namespace Undertow
             ["subtitles"] = Subtitles, ["subtitleSize"] = SubtitleSize, ["subtitleBackground"] = (double)SubtitleBackground,
             ["speakerNames"] = SpeakerNames, ["soundCaptions"] = SoundCaptions, ["directionArrows"] = DirectionArrows,
             ["objectiveHints"] = ObjectiveHints, ["crosshair"] = Crosshair, ["hud"] = HudVisible, ["showVersion"] = ShowVersion, ["actPhotos"] = CaptureActPhotos,
-            ["fov"] = (double)Fov, ["headBob"] = (double)HeadBob, ["cameraShake"] = (double)CameraShake, ["motionBlur"] = MotionBlur,
+            ["fov"] = (double)Fov, ["lanternHeight"] = (double)LanternHeight, ["headBob"] = (double)HeadBob, ["cameraShake"] = (double)CameraShake, ["motionBlur"] = MotionBlur,
             ["invertY"] = InvertY, ["mouseSensitivity"] = (double)MouseSensitivity, ["padSensitivity"] = (double)PadSensitivity,
             ["toggleSprint"] = ToggleSprint, ["toggleCrouch"] = ToggleCrouch, ["toggleListen"] = ToggleListen, ["sanityEffects"] = (double)SanityEffects, ["rumble"] = Rumble,
             ["reduceFlashes"] = ReduceFlashes, ["gamma"] = (double)Gamma, ["cameraRainDrops"] = CameraRainDrops,
@@ -233,6 +234,7 @@ namespace Undertow
             ShowVersion = MiniJson.Bool(d, "showVersion", ShowVersion);
             CaptureActPhotos = MiniJson.Bool(d, "actPhotos", false);
             Fov = MathX.Clamp(MiniJson.Float(d, "fov", Fov), 70f, 120f);
+            LanternHeight = MathX.Clamp01(MiniJson.Float(d, "lanternHeight", LanternHeight));
             HeadBob = MathX.Clamp01(MiniJson.Float(d, "headBob", HeadBob));
             CameraShake = MathX.Clamp01(MiniJson.Float(d, "cameraShake", CameraShake));
             MotionBlur = MiniJson.Bool(d, "motionBlur", MotionBlur);
@@ -321,7 +323,7 @@ namespace Undertow
                 case "gameplay":
                     Subtitles = d.Subtitles; SubtitleSize = d.SubtitleSize; SubtitleBackground = d.SubtitleBackground; SpeakerNames = d.SpeakerNames;
                     SoundCaptions = d.SoundCaptions; DirectionArrows = d.DirectionArrows; ObjectiveHints = d.ObjectiveHints; Crosshair = d.Crosshair;
-                    HudVisible = d.HudVisible; Fov = d.Fov; HeadBob = d.HeadBob; CameraShake = d.CameraShake; InvertY = d.InvertY;
+                    HudVisible = d.HudVisible; Fov = d.Fov; LanternHeight = d.LanternHeight; HeadBob = d.HeadBob; CameraShake = d.CameraShake; InvertY = d.InvertY;
                     MouseSensitivity = d.MouseSensitivity; PadSensitivity = d.PadSensitivity; ToggleSprint = d.ToggleSprint; ToggleCrouch = d.ToggleCrouch;
                     ToggleListen = d.ToggleListen; SanityEffects = d.SanityEffects; ShowVersion = d.ShowVersion; CaptureActPhotos = false; Rumble = d.Rumble;
                     ReduceFlashes = d.ReduceFlashes; Mono = d.Mono; StreamerMode = d.StreamerMode;

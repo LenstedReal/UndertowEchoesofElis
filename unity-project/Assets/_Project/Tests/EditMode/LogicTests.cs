@@ -12,23 +12,23 @@ namespace Undertow.Tests
         [Test]
         public void BalanceMatchesDesignTable()
         {
-            Assert.AreEqual(0.8f, Balance.DarkDrain, 1e-6f);
+            Assert.AreEqual(0.9f, Balance.DarkDrain, 1e-6f);
             Assert.AreEqual(1.2f, Balance.SeaDrain, 1e-6f);
             Assert.AreEqual(6f, Balance.SeaDelay, 1e-6f);
             Assert.AreEqual(1f, Balance.SafeRegen, 1e-6f);
             Assert.AreEqual(4f, Balance.ExamineCost, 1e-6f);
             Assert.AreEqual(15f, Balance.MusicReward, 1e-6f);
             Assert.AreEqual(3f, Balance.Hysteresis, 1e-6f);
-            Assert.AreEqual(0.025f, Balance.OilBurn, 1e-6f);
+            Assert.AreEqual(0.032f, Balance.OilBurn, 1e-6f);
             Assert.AreEqual(100f, Balance.StartOil, 1e-6f);
         }
 
         [Test]
-        public void DarknessDrainsPointEightPerSecond()
+        public void DarknessDrainsPointNinePerSecond()
         {
             var s = new SanityModel(80f);
             for (int i = 0; i < 10; i++) s.Tick(new SanityInput { Dark = true, Dt = 1f });
-            Assert.AreEqual(72f, s.Value, 1e-3f);
+            Assert.AreEqual(71f, s.Value, 1e-3f);
         }
 
         [Test]
@@ -86,8 +86,30 @@ namespace Undertow.Tests
             var b = new LanternModel(50f, true);
             a.Tick(10f, false);
             b.Tick(10f, true);
-            Assert.AreEqual(50f - 0.25f, a.Oil, 1e-4f);
-            Assert.AreEqual(50f - 0.45f, b.Oil, 1e-4f);
+            Assert.AreEqual(50f - 0.32f, a.Oil, 1e-4f);
+            Assert.AreEqual(50f - 0.52f, b.Oil, 1e-4f);
+        }
+
+        [TestCase(30)]
+        [TestCase(60)]
+        [TestCase(144)]
+        [TestCase(240)]
+        public void OilConsumptionIsStableAcrossFrameRates(int fps)
+        {
+            var lamp = new LanternModel();
+            for (int i = 0; i < 600 * fps; i++) lamp.Tick(1f / fps, false);
+            Assert.AreEqual(80.8f, lamp.Oil, .001f);
+            lamp.Extinguish();
+            lamp.Tick(120f, true);
+            Assert.AreEqual(80.8f, lamp.Oil, .001f);
+        }
+
+        [Test]
+        public void MoonlightIsSaferThanFullDarkness()
+        {
+            var s = new SanityModel(80f);
+            s.Tick(new SanityInput { Moonlit = true, Dt = 10f });
+            Assert.AreEqual(77.5f, s.Value, .001f);
         }
 
         [Test]

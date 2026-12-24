@@ -140,6 +140,7 @@ namespace Undertow
                     Option("ui.opt.crosshair", () => On(s.Crosshair), d => { s.Crosshair = !s.Crosshair; Changed(); });
                     Option("ui.opt.hud", () => On(s.HudVisible), d => { s.HudVisible = !s.HudVisible; Changed(); }, "ui.help.hud");
                     Slider("ui.opt.fov", () => Mathf.InverseLerp(70f, 120f, s.Fov), v => { s.Fov = Mathf.Round(Mathf.Lerp(70f, 120f, v)); Changed(); }, () => Mathf.RoundToInt(s.Fov) + "°", 1f / 50f, "ui.help.fov");
+                    Slider("ui.opt.lantern_height", () => s.LanternHeight, v => { s.LanternHeight = v; Changed(); }, () => Pct(s.LanternHeight), 0.05f, "ui.help.lantern_height");
                     Slider("ui.opt.headbob", () => s.HeadBob, v => { s.HeadBob = v; Changed(); }, () => Pct(s.HeadBob), 0.1f, "ui.help.headbob");
                     Slider("ui.opt.shake", () => s.CameraShake, v => { s.CameraShake = v; Changed(); }, () => Pct(s.CameraShake), 0.1f, "ui.help.shake");
                     Option("ui.opt.photos", () => On(s.CaptureActPhotos), d => { s.CaptureActPhotos = !s.CaptureActPhotos; Changed(); }, "ui.help.photos");
@@ -356,7 +357,7 @@ namespace Undertow
             {
                 case 0:
                     s.Subtitles = d.Subtitles; s.SpeakerNames = d.SpeakerNames; s.ObjectiveHints = d.ObjectiveHints; s.Crosshair = d.Crosshair;
-                    s.HudVisible = d.HudVisible; s.Fov = d.Fov; s.HeadBob = d.HeadBob; s.CameraShake = d.CameraShake;
+                    s.HudVisible = d.HudVisible; s.Fov = d.Fov; s.LanternHeight = d.LanternHeight; s.HeadBob = d.HeadBob; s.CameraShake = d.CameraShake;
                     s.ShowVersion = d.ShowVersion; s.CaptureActPhotos = false; s.StreamerMode = d.StreamerMode;
                     s.NotifyChanged();
                     break;
