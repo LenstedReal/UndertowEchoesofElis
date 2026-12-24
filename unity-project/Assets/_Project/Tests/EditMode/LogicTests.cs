@@ -277,6 +277,35 @@ namespace Undertow.Tests
         }
 
         [Test]
+        public void NearlyFullLanternCannotFarmAFlask()
+        {
+            var s = Session(1);
+            s.Lantern.Restore(99.75f, true);
+            for (int i = 0; i < 3; i++)
+                Assert.AreEqual(Outcome.OilFull, s.Interact("a1_oil_stern").Outcome);
+            Assert.AreEqual(99.75f, s.Lantern.Oil);
+            Assert.AreEqual(99.75f, s.State.Oil);
+            Assert.IsFalse(s.IsConsumed(ContentDb.Act(1).Item("a1_oil_stern")));
+            s.Lantern.Restore(99.5f, true);
+            Assert.AreEqual(Outcome.Oil, s.Interact("a1_oil_stern").Outcome);
+            Assert.IsTrue(s.IsConsumed(ContentDb.Act(1).Item("a1_oil_stern")));
+        }
+
+        [TestCase(20f, 1)]
+        [TestCase(21f, 0)]
+        public void BrazierCountsEmptyTankOnlyOnce(float oil, int expected)
+        {
+            var s = Session(4);
+            s.Lantern.Restore(oil, true);
+            Assert.AreEqual(Outcome.BrazierLit, s.Interact("a4_brazier1").Outcome);
+            Assert.AreEqual(Outcome.AlreadyDone, s.Interact("a4_brazier1").Outcome);
+            var restored = new ActSession(ContentDb.Act(4), s.State.Clone());
+            Assert.AreEqual(expected, restored.State.ActOilRunOuts);
+            Assert.AreEqual(expected, restored.State.OilRunOuts);
+            Assert.AreEqual(expected == 0, restored.ActEndAchievements().Contains("never_dark"));
+        }
+
+        [Test]
         public void OilFlaskStaysWhenLanternIsFull()
         {
             var s = Session(1);

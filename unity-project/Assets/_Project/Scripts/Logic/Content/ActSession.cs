@@ -253,16 +253,16 @@ namespace Undertow.Logic
                     break;
                 case ItemKind.Oil:
                 {
-                    float added = Lantern.AddOil(item.Oil);
-                    if (added < 0.5f)
+                    // Reject before mutating the tank. A retained flask must never supply free oil.
+                    if (Math.Min(item.Oil, Balance.OilMax - Lantern.Oil) < 0.5f)
                     {
                         r.Outcome = Outcome.OilFull;
                         r.MessageKey = "msg.oil_full";
                         // The flask stays for later, but an objective that asks for it must not stall on a full lantern.
                         if (item.Flag != null && Act.Goals.Any(g => g.Flag == item.Flag)) SetFlag(r, item.Flag);
-                        return r;
+                        break;
                     }
-                    r.OilAdded = added;
+                    r.OilAdded = Lantern.AddOil(item.Oil);
                     SetFlag(r, item.Flag);
                     // Act I asks for oil on the stern deck: any flask the player finds first counts for it
                     if (item.Flag != null && item.Flag.StartsWith("a1_oil") && !State.Has("a1_oil_stern")) SetFlag(r, "a1_oil_stern");
@@ -312,6 +312,13 @@ namespace Undertow.Logic
                         break;
                     }
                     SetFlag(r, item.Flag);
+                    // Spending the last oil bypasses the normal burn tick. Persist the
+                    // dry tank here so a reload cannot award Never Dark.
+                    if (Lantern.Oil <= 0f && item.Oil > 0f)
+                    {
+                        State.OilRunOuts++;
+                        State.ActOilRunOuts++;
+                    }
                     State.BraziersLit++;
                     if (Act.Items.Where(x => x.Kind == ItemKind.Brazier).All(x => State.Has(x.Flag))) r.Achievements.Add("braziers");
                     r.Outcome = Outcome.BrazierLit;
