@@ -78,7 +78,9 @@ namespace Undertow
             if (state.Has("a3_choice") && state.Answered < 0) state.Clear("a3_choice");
             bool drained = state.Has("a3_clocks");
             float wl = drained ? -0.3f : Act3Content.WaterLevel;
-            _sea = WaterSurface.CreateSea(w.Root, new Vector3(40f, 0f, 30f), 420f, drained ? -0.9f : Act3Content.WaterLevel - 0.02f, 84);
+            _sea = WaterSurface.CreateSea(w.Root, new Vector3(40f, 0f, 30f), 420f, drained ? -0.9f : Act3Content.WaterLevel - 0.12f, 84);
+            // At peak wind the .07 m swell and .012 m foam rise less than .10 m.
+            // Leave clearance below the flat street flood, including while draining.
             _sea.Swell = 0.07f;
             _sea.Breakers((x,z) => Mathf.Max(Mathf.Abs(x-12f)-12f,Mathf.Max(-z,z-14f)), 2.3f);
             w.Waters.Add(_sea);
@@ -263,7 +265,11 @@ namespace Undertow
                 float total = IsMansion(r) ? 10.5f : Mathf.Max(top + 2.8f, rng.Range(6.5f, 8.5f));
                 string mat = IsStone(r) || IsMansion(r) ? "stone" : "plaster";
                 var rc = r.Rect;
+                // Ceiling meshes have only top and bottom faces. Cover their exposed
+                // edges with a continuous exterior timber band, away from door clearance.
                 var c = new Vector3(rc.X + rc.W * 0.5f, (top + total) * 0.5f, rc.Z + rc.D * 0.5f);
+                w.Kit.Box("shells", "wood_dark", new Vector3(c.x, top - 0.125f, c.z),
+                    new Vector3(rc.W + 0.44f, 0.31f, rc.D + 0.44f), Quaternion.identity, false, 63 & ~8, 2f);
                 w.Kit.Box("shells", mat, c, new Vector3(rc.W + 0.4f, total - top, rc.D + 0.4f), Quaternion.identity, false, 63 & ~8, 2f);
                 for (float y = top + 0.9f; y < total - 1f; y += 2.8f)
                 {
@@ -368,7 +374,7 @@ namespace Undertow
             w.On("a3_clocks", rt =>
             {
                 foreach (var ws in _streetWater) if (ws != null) ws.AnimateTo(-0.3f, 9f);
-                if (_sea != null) _sea.AnimateTo(-0.9f, 12f);
+                if (_sea != null) _sea.AnimateTo(-0.9f, 9f);
                 Game.Audio.Play2D("sfx_water_drain", Bus.Effects, 1f);
                 if (Game.Settings.SoundCaptions) Game.UI.Subtitles.Caption(Game.Loc["caption.water_drain"], 4f);
                 rt.Player.Shake(0.3f, 3f);

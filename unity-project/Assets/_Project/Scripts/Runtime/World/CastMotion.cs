@@ -82,7 +82,13 @@ namespace Undertow
             previous = transform.position;
             step.y = 0;
             float distance = step.magnitude;
-            if (distance > .8f) distance = 0f;
+            if (distance > .8f)
+            {
+                // A teleport must not carry the old stride or slope into a new shot.
+                distance = speed = weight = stride = 0f;
+                course = transform.forward;
+                foreach (var leg in legs) { leg.FloorEase = 0f; leg.Normal = Vector3.up; }
+            }
             float t = Time.time + offset;
             float gait = 0;
             if (Walk)
@@ -131,7 +137,9 @@ namespace Undertow
             // Ground only. A nearby actor or an interactable must not support a foot.
             if (Physics.Raycast(target+Vector3.up*.27f,Vector3.down,out var hit,.62f,
                 Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore) &&
-                hit.normal.y > .72f && !(hit.collider is CharacterController))
+                hit.normal.y > .72f && !(hit.collider is CharacterController) &&
+                !hit.collider.transform.IsChildOf(transform) &&
+                hit.collider.GetComponentInParent<Interactable>() == null)
             {
                 desired = Mathf.Clamp(hit.point.y-transform.position.y,-.21f,.21f);
                 normal = hit.normal;

@@ -419,8 +419,11 @@ namespace Undertow
         }
 
         // ------------------------------------------------------------------ distortion: things move when unseen
+        readonly Plane[] _shiftView = new Plane[6];
         void DistortTick()
         {
+            if (World.Distortables.Count == 0 || Player.Cam == null) return;
+            GeometryUtility.CalculateFrustumPlanes(Player.Cam, _shiftView);
             var tier = Session.Sanity.Tier;
             int want = tier == SanityTier.Stable ? 0 : (tier == SanityTier.Uneasy ? 1 : (tier == SanityTier.Disturbed ? 2 : 3));
             var eye = Player.EyePos;
@@ -429,6 +432,7 @@ namespace Undertow
             foreach (var d in World.Distortables)
             {
                 if (d == null || d.Level == want) continue;
+                if (GeometryUtility.TestPlanesAABB(_shiftView, d.Bounds)) continue;
                 var c = d.transform.position + Vector3.up * 0.4f;
                 var to = c - eye;
                 float dist = to.magnitude;

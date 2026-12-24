@@ -435,8 +435,15 @@ namespace Undertow
             HomeRot = transform.rotation;
             AltPos = alt;
             AltRot = altRot;
-            var r = GetComponentInChildren<Renderer>();
-            Bounds = r != null ? r.bounds : new Bounds(HomePos, Vector3.one);
+            // Conservative swept volume covers all parts and both poses, even when
+            // a chair back rotates into view while its origin stays behind a door.
+            float radius = 0.5f;
+            foreach (var r in GetComponentsInChildren<Renderer>(true))
+                radius = Mathf.Max(radius, (r.bounds.center - HomePos).magnitude + r.bounds.extents.magnitude);
+            Bounds = new Bounds(HomePos, Vector3.one * (2f * radius));
+            var swept = Bounds;
+            swept.Encapsulate(new Bounds(AltPos, Vector3.one * (2f * radius)));
+            Bounds = swept;
         }
     }
 }

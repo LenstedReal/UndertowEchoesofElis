@@ -93,9 +93,19 @@ namespace Undertow
             _busy = false;
         }
 
+        RectTransform _cameraOverlay;
+
+        void OnDestroy()
+        {
+            if (_cameraOverlay != null) Destroy(_cameraOverlay.gameObject);
+        }
+
         IEnumerator CameraFlash()
         {
             var layer = UIKit.Stretch(UIKit.Rect(Game.UI.OverlayLayer, "Act4Cam"));
+            _cameraOverlay = layer;
+            var fade = layer.gameObject.AddComponent<CanvasGroup>();
+            fade.blocksRaycasts = false;
             layer.SetAsLastSibling();
             var tint = UIKit.Image(layer, "Green", new Color(0.1f, 0.9f, 0.25f, 0.3f));
             UIKit.Stretch((RectTransform)tint.transform);
@@ -106,11 +116,20 @@ namespace Undertow
             float hold = Mathf.Max(3.2f, Act4Kit.Say(VoiceKind.Callum, "voice.a4_callum_cam"));
             for (float e = 0f; e < hold; e += Time.deltaTime)
             {
-                if (Game.Settings == null || !Game.Settings.ReduceFlashes) tint.color = new Color(0.1f, 0.9f, 0.25f, 0.26f + 0.06f * Mathf.PerlinNoise(e * 18f, 0f));
+                if (layer == null) yield break;
+                fade.alpha = Mathf.SmoothStep(0f, 1f, Mathf.Min(e, hold - e) / 0.22f);
+                if (Game.Settings != null && Game.Settings.ReduceFlashes)
+                {
+                    rec.enabled = true;
+                    yield return null;
+                    continue;
+                }
+                tint.color = new Color(0.1f, 0.9f, 0.25f, 0.26f + 0.06f * Mathf.PerlinNoise(e * 18f, 0f));
                 rec.enabled = (int)(e * 2f) % 2 == 0;
                 yield return null;
             }
             Game.Audio.Play2D("sfx_radio_click", Bus.Effects, 0.6f);
+            _cameraOverlay = null;
             Destroy(layer.gameObject);
         }
 

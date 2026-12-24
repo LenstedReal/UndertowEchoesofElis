@@ -63,8 +63,9 @@ namespace Undertow
 
         void LateUpdate()
         {
+            if (Game.Paused) { if (lens) lens.enabled = false; return; }
             var player=Game.Act?.Player;
-            bool active=player!=null && player.Cam!=null && !player.Hidden && !Game.Paused;
+            bool active=player!=null && player.Cam!=null && !player.Hidden;
             Vector3 offset=active ? player.Cam.transform.position-transform.position : Vector3.zero;
             float d=Vector3.Dot(offset,normal);
             active=active && d>.17f && offset.sqrMagnitude<64f &&

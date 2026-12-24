@@ -158,6 +158,22 @@ namespace Undertow
         /// <summary>Hand-made harbour houses close the gaps between the rooms, their fronts on the streets.</summary>
         void ModelHouses(World w)
         {
+            // Join the narrow model footprints to the existing quay boundary.
+            // Leave the boats and the Water Street entrance open. Visuals only.
+            foreach (float side in new[] { -1f, 1f })
+            {
+                float x = 12f + side * 12.62f;
+                w.Kit.Box("quay_returns", "stone", new Vector3(x, 0.27f, 7f), new Vector3(1.16f, 1.84f, 14.04f));
+                w.Kit.Box("quay_returns", "wood_dark", new Vector3(x, 1.25f, 7f), new Vector3(1.2f, 0.13f, 14.04f));
+                for (int i = 0; i <= 4; ++i)
+                    w.Kit.Box("quay_returns", "wood_dark", new Vector3(x - side * 0.48f, 0.63f, 0.25f + i * 3.375f),
+                        new Vector3(0.23f, 1.88f, 0.26f));
+                // Recessed timber wings connect the houses to the rear street wall.
+                w.Kit.Box("quay_returns", "wood_dark", new Vector3(x + side * 0.21f, 2.14f, 12.15f),
+                    new Vector3(0.22f, 3.76f, 3.8f));
+                w.Kit.Box("quay_returns", "stone", new Vector3(x + side * 0.21f, 4.08f, 12.15f),
+                    new Vector3(0.36f, 0.16f, 3.86f));
+            }
             // (centre, yaw the front faces, width along the front, depth)
             var slots = new[]
             {

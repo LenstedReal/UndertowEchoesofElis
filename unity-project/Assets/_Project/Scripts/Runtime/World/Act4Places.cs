@@ -317,7 +317,17 @@ namespace Undertow
         {
             var r = w.Act.Room("a4_gate");
             float f = r.Floor;
+            // The visible portal is placed at the choice item, 60 cm before GatePos.
+            // Keep the gameplay anchor independent from the light aperture.
             var g = new Vector3(Act4Content.GatePos.X, f, Act4Content.GatePos.Z);
+            var gate = w.Act.Item("a4_choice_mimic");
+            var frame = gate == null ? g : new Vector3(gate.Pos.X, f, gate.Pos.Z);
+            float depth = r.Rect.MaxZ - frame.z;
+            foreach (float side in new[] { -1f, 1f })
+                w.Kit.Box("a4_gate", "temple", frame + new Vector3(side * 1.56f, 1.85f, depth * 0.5f),
+                    new Vector3(0.52f, 3.7f, depth + 0.04f));
+            w.Kit.Box("a4_gate", "temple", frame + new Vector3(0, 3.78f, depth * 0.5f),
+                new Vector3(3.64f, 0.2f, depth + 0.04f));
             // a causeway of flat stones to the gate, the sea grey on both sides
             for (int i = 0; i < 9; i++)
                 w.Kit.Box("a4_gate", "temple", new Vector3(42f + rng.Range(-0.3f, 0.3f), f + 0.03f, 130f + i * 1.9f), new Vector3(rng.Range(1.6f, 2.2f), 0.06f, 1.4f), Yaw(rng.Range(-8, 8)));
@@ -325,8 +335,8 @@ namespace Undertow
             LightKit.Spot("gate_light", w.Root, g + new Vector3(0, 3.4f, 3.2f), Quaternion.LookRotation(new Vector3(0, -0.35f, -1f)), new Color(1f, 0.88f, 0.7f), 9000f, 24f, 70f, true, true, 1.6f);
             LightKit.Point("gate_glow", w.Root, g + new Vector3(0, 1.6f, 0.6f), new Color(1f, 0.9f, 0.74f), 2400f, 10f, false, false, 1.4f, 0.8f);
             var glow = new PropMesh();
-            glow["glow_warm"].Box(new Vector3(0, 1.8f, 0.3f), new Vector3(2.6f, 3.6f, 0.02f), Quaternion.identity, 63);
-            glow.Spawn("gate_veil", w.Root, g, Quaternion.identity, false);
+            glow["glow_warm"].Box(new Vector3(0, 1.85f, 0.26f), new Vector3(2.64f, 3.72f, 0.02f), Quaternion.identity, 63);
+            glow.Spawn("gate_veil", w.Root, frame, Quaternion.identity, false);
             w.LightZones.Add(new LightZone { Pos = g + Vector3.up, Radius = 5f, Safe = true });
             // the children's things left on the causeway by the ones who went through
             string[] mats = { "cloth_red", "cloth_blue", "cloth", "bone" };

@@ -5,6 +5,38 @@ namespace Undertow.Tests
 {
     public class CampaignTests
     {
+        [TestCase(1)]
+        [TestCase(2)]
+        [TestCase(3)]
+        [TestCase(4)]
+        public void StoryObjectsHaveUniqueIdsAndValidRooms(int chapter)
+        {
+            var act = ContentDb.Act(chapter);
+            var ids = new System.Collections.Generic.HashSet<string>();
+            var misplaced = new System.Collections.Generic.List<string>();
+            foreach (var item in act.Items)
+            {
+                Assert.IsTrue(ids.Add(item.Id), item.Id);
+                var room = act.Room(item.Room);
+                Assert.IsNotNull(room, item.Id);
+                if (!room.Rect.Contains(item.Pos)) misplaced.Add(item.Id);
+            }
+            Assert.IsEmpty(misplaced, string.Join(", ", misplaced));
+        }
+
+        [Test]
+        public void LocketIsTakenOnlyOnceAcrossReload()
+        {
+            var act = ContentDb.Act(1);
+            var state = ContentDb.ChapterStartState(1);
+            var session = new ActSession(act, state);
+            Assert.AreEqual(Outcome.Examine, session.Interact("a1_locket").Outcome);
+            Assert.IsTrue(state.Has("a1_locket"));
+            Assert.IsTrue(SaveCodec.TryDecode(SaveCodec.Encode(state,0,System.DateTime.UtcNow),out var copy,out _));
+            Assert.IsTrue(copy.NotesRead.Contains("a1_locket"));
+            Assert.AreEqual(Outcome.AlreadyDone, new ActSession(act,copy).Interact("a1_locket").Outcome);
+        }
+
         [Test]
         public void RoutesSurviveSaveBoundaries()
         {

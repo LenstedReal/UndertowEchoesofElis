@@ -216,8 +216,9 @@ namespace Undertow
             Vector3 B(float y) => c + inner + Vector3.up * y;
             Vector3 Ao(float y) => a + outer + Vector3.up * y;
             Vector3 Bo(float y) => c + outer + Vector3.up * y;
-            // decide orientation so the inner face looks along n
-            var test = Vector3.Cross(c - a, Vector3.up);
+            // MeshBuilder.Quad uses Cross(d-a,b-a). The first face goes up
+            // from A and along the edge to B. Its normal must point into the room.
+            var test = Vector3.Cross(Vector3.up, c - a);
             bool flip = Vector3.Dot(test, n) < 0f;
             if (!flip)
             {

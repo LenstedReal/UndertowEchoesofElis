@@ -505,7 +505,7 @@ namespace Undertow
             }
             tex.wrapMode = TextureWrapMode.Repeat;
             tex.filterMode = FilterMode.Trilinear;
-            tex.anisoLevel = 4;
+            tex.anisoLevel = 8;   // oblique chart and facade details, subject to quality settings
             tex.Apply(true, true);   // mip maps, then free the CPU copy
             d.TexCache[key] = tex;
             return tex;

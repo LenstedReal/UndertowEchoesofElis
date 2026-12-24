@@ -46,6 +46,8 @@ namespace Undertow
             _vy = Speed = _stepAcc = _bobAmp = _bobT = 0f;
             _impact = _impactVelocity = _jumpCooldown = _jumpBuffer = _groundGrace = 0f;
             _inJump = _rightFoot = Sprinting = _sprintLatched = false;
+            _roll = _fovKick = _fovListen = _shakeAmp = _shakeUntil = 0f;
+            if (Shaker != null) Shaker.localRotation = Quaternion.identity;
         }
         int _lastStep;
         float _jumpBuffer, _jumpCooldown, _groundGrace;
@@ -194,13 +196,15 @@ namespace Undertow
         {
             _hidden = false;
             transform.position = feet;
-            Body.enabled = true;
             _yaw = yaw;
             _pitch = 0f;
             ResetMotion();
             _height = CrouchHeight;
             Body.height = _height;
             Body.center = new Vector3(0, _height * 0.5f, 0);
+            Body.enabled = true;
+            _eye = CrouchEye;
+            Head.localPosition = Vector3.up * _eye;
             _crouch = !CanStand() || _crouch;
             ApplyLook();
         }

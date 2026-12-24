@@ -438,7 +438,7 @@ namespace Undertow
                     float top = it.Height - 0.01f;
                     if (it.Prop != "childnote" && it.Prop != "bunknote" && it.Prop != "counternote") Support(w, it, floorPos, top);
                     go = Root(w, it, parent, floorPos + Vector3.up * top, out ia);
-                    var paper = Props.Paper(it.Prop == "map" ? "parchment" : "paper", it.Prop == "map" ? 0.42f : 0.21f, it.Prop == "map" ? 0.32f : 0.28f);
+                    var paper = Props.Paper(it.Prop == "map" ? "parchment" : "paper", it.Prop == "map" ? 0.42f : 0.21f, it.Prop == "map" ? 0.32f : 0.28f, -2f);
                     paper.Spawn("paper", go.transform, Vector3.zero, Quaternion.Euler(0, 12f, 0));
                     if (it.Prop == "sealedletter")
                     {
@@ -588,7 +588,7 @@ namespace Undertow
                     go = Root(w, it, parent, floorPos + Vector3.up * top, out ia);
                     if (it.Prop == "pact")
                     {
-                        Props.Paper("parchment", 0.36f, 0.48f, 2f).Spawn("pact", go.transform, Vector3.zero, Quaternion.Euler(0, -8, 0));
+                        Props.Paper("parchment", 0.36f, 0.48f, -2f).Spawn("pact", go.transform, Vector3.zero, Quaternion.Euler(0, -8, 0));
                         var quill = new PropMesh();
                         quill["bone"].Tube(new[] { new Vector3(0.25f, 0.01f, -0.1f), new Vector3(0.35f, 0.03f, 0.15f) }, 0.004f, 4, 0.1f);
                         quill["black"].Cylinder(new Vector3(0.3f, 0, -0.18f), Quaternion.identity, 0.05f, 0.025f, 0.025f, 8);
@@ -823,6 +823,13 @@ namespace Undertow
                     break;
             }
             ModelLib.Dress(go, it);   // 2.0: the hand-made model, if there is one
+            // Detach only after dressing, so both the fallback and the imported coil
+            // remain on deck when the locket shrinks, is inspected or loads as taken.
+            if (it.Prop == "locket")
+            {
+                var coil = go.transform.Find("coil");
+                if (coil) coil.SetParent(parent, true);
+            }
             // The nail alone is taken. Keep the wood carving in the wreck, including after a reload.
             if (it.Prop == "nail")
             {

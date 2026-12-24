@@ -484,8 +484,6 @@ namespace Undertow
             bool tr=Game.Loc.Language.Code=="tr";
             Line(tr?"YENİDEN YAPIM ARAÇLARI":"UPDATE TOOLCHAIN",26,FontRole.Ui,UIKit.Dim);
             Line("Blender  ·  Python  ·  NumPy  ·  SciPy  ·  Pillow",32,FontRole.Document,UIKit.Ink);
-            Line(tr?"Kod ve görsellerde yapay zekâ desteği":"AI-assisted programming and artwork",29,FontRole.Document,UIKit.Ink);
-            Line("OpenAI  ·  Codex  ·  ChatGPT",30,FontRole.Document,UIKit.Ink,32);
             Line(tr?"GÖRÜNTÜ VE ETKİLEŞİM":"RENDERING AND INTERACTION",26,FontRole.Ui,UIKit.Dim);
             Line("Unity 6.3  ·  HDRP 17.3.0  ·  Shader Graph 17.3.0",30,FontRole.Document,UIKit.Ink);
             Line("Unity Input System 1.11.2  ·  Unity UI 2.0.0",30,FontRole.Document,UIKit.Ink);

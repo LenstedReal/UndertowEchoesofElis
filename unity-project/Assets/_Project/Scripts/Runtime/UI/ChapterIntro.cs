@@ -93,6 +93,7 @@ namespace Undertow
             var stage = new GameObject("SpearStage");
             stage.transform.position = new Vector3(0f, -800f, 0f);
             RenderTexture rt = null;
+            Camera stageCamera = null;
             RectTransform view = null;
             try
             {
@@ -121,6 +122,7 @@ namespace Undertow
                 var camGo = new GameObject("SpearCam");
                 camGo.transform.SetParent(stage.transform, false);
                 var cam = camGo.AddComponent<Camera>();
+                stageCamera = cam;
                 cam.fieldOfView = 42f;
                 cam.nearClipPlane = 0.05f;
                 cam.farClipPlane = 200f;
@@ -165,18 +167,21 @@ namespace Undertow
                         }
                     }
                     if (hit && e < 5.4f) shake = 0.06f * Mathf.Clamp01((5.4f - e) / 1.0f);
-                    camGo.transform.position = basePos + Random.insideUnitSphere * shake;
-                    camGo.transform.rotation = baseRot * Quaternion.Euler(Random.Range(-1f, 1f) * shake * 40f, Random.Range(-1f, 1f) * shake * 40f, 0f);
+                    if (Game.Settings != null) shake *= Mathf.Clamp01(Game.Settings.CameraShake);
+                    float Wave(float seed) => Mathf.PerlinNoise(e * 14f, seed) * 2f - 1f;
+                    camGo.transform.position = basePos + new Vector3(Wave(1f), Wave(2f), Wave(3f)) * shake;
+                    camGo.transform.rotation = baseRot * Quaternion.Euler(Wave(4f) * shake * 40f, Wave(5f) * shake * 40f, 0f);
                     // slow push in
                     camGo.transform.position += (look - basePos).normalized * e * 0.12f;
-                    if (run.Skipped) break;
-                    yield return run.Wait(0.001f);   // one frame, and lets the player skip
+                    if (run.Step()) break;
+                    yield return null;
                 }
                 if (!run.Skipped) yield return run.Wait(0.5f);
             }
             finally
             {
-                if (view != null) Object.Destroy(view.gameObject);
+                if (stageCamera != null) { stageCamera.enabled = false; stageCamera.targetTexture = null; }
+                if (view != null) { view.gameObject.SetActive(false); Object.Destroy(view.gameObject); }
                 Object.Destroy(stage);
                 if (rt != null) { rt.Release(); Object.Destroy(rt); }
             }
@@ -240,7 +245,7 @@ namespace Undertow
             float _elapsed;
 
             /// <summary>Advances the clock one frame; true when the player skipped.</summary>
-            bool Step()
+            public bool Step()
             {
                 _elapsed += Mathf.Min(Time.unscaledDeltaTime, 0.1f);
                 // the hint comes up gently once skipping is allowed

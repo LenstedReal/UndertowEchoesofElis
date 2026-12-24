@@ -283,6 +283,13 @@ namespace Undertow
         }
 
         // ------------------------------------------------------------------ Act IV: Callum's helmet camera
+        RectTransform _cameraOverlay;
+
+        void OnDestroy()
+        {
+            if (_cameraOverlay != null) Destroy(_cameraOverlay.gameObject);
+        }
+
         IEnumerator CallumCamera(ActRuntime rt)
         {
             // wait until the chapter card is gone and the player is in control
@@ -291,6 +298,9 @@ namespace Undertow
             if (rt == null || rt.State.Has("pov_callum")) yield break;
             rt.State.Set("pov_callum");
             var layer = UIKit.Stretch(UIKit.Rect(Game.UI.OverlayLayer, "CallumCam"));
+            _cameraOverlay = layer;
+            var fade = layer.gameObject.AddComponent<CanvasGroup>();
+            fade.blocksRaycasts = false;
             layer.SetAsLastSibling();
             var tint = UIKit.Image(layer, "Green", new Color(0.1f, 0.9f, 0.25f, 0.33f));
             UIKit.Stretch((RectTransform)tint.transform);
@@ -308,6 +318,14 @@ namespace Undertow
             Game.Audio.Play2D("sfx_undertow_breath", Bus.Effects, 0.6f, 0.75f);
             for (float e = 0f; e < 8f; e += Time.deltaTime)
             {
+                if (layer == null) yield break;
+                fade.alpha = Mathf.SmoothStep(0f, 1f, Mathf.Min(e, 8f - e) / 0.22f);
+                if (Game.Settings != null && Game.Settings.ReduceFlashes)
+                {
+                    rec.enabled = true;
+                    yield return null;
+                    continue;
+                }
                 tint.color = new Color(0.1f, 0.9f, 0.25f, 0.3f + 0.05f * Mathf.PerlinNoise(e * 20f, 0f));
                 noise.color = new Color(0.6f, 1f, 0.6f, 0.04f + 0.05f * Random.value);
                 rec.enabled = (int)(e * 2f) % 2 == 0;
@@ -316,6 +334,7 @@ namespace Undertow
                 yield return null;
             }
             Game.Audio.Play2D("sfx_radio_click", Bus.Effects, 0.7f);
+            _cameraOverlay = null;
             Destroy(layer.gameObject);
         }
     }
